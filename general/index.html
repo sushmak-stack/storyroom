@@ -638,7 +638,7 @@ function frameJpeg(s){return new Promise(res=>{
   if(s.image&&/^data:image\/jpeg;base64,/.test(s.image))return res(s.image.split(",")[1]);
   const src=frameSrc(s);if(!src)return res(null);
   const im=new Image();im.onload=()=>{const [W,H]=arOf(S.project);const k=Math.min(1,1024/Math.max(W,H));const c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext("2d");x.fillStyle="#f3f0e8";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.82).split(",")[1])};im.onerror=()=>res(null);im.src=src})}
-function mcpErrText(e){const c=e&&e.code;if(c==="server_not_connected")return`${e.server||"Google"} isn't connected. Add it in claude.ai Settings → Connectors, then try again.`;if(c==="needs_reauth")return`Reconnect ${e.server||"Google"} in claude.ai Settings → Connectors.`;if(c==="approval_required"||c==="not_in_manifest")return"Storyroom needs your OK to use Google Drive and Slides. Allow it when claude.ai asks, then try again.";if(c==="blocked_by_policy")return"Your organisation blocks this Google action.";return (e&&e.message)?String(e.message).slice(0,200):"Something went wrong talking to Google."}
+function mcpErrText(e){const c=e&&e.code;if(c==="server_not_connected")return`${e.server||"Google"} isn't connected. Add it in claude.ai Settings → Connectors, then try again.`;if(c==="needs_reauth")return`Reconnect ${e.server||"Google"} in claude.ai Settings → Connectors.`;if(c==="approval_required"||c==="not_in_manifest")return"Storyroom needs your OK to use Google Drive, Slides and Gmail. Allow it when claude.ai asks, then try again.";if(c==="blocked_by_policy")return"Your organisation blocks this Google action.";return (e&&e.message)?String(e.message).slice(0,200):"Something went wrong talking to Google."}
 function exportFallback(why){const p=S.project||{};const cmd=`Export the "${p.name}" film from Storyroom to a Google Slides storyboard deck.`;
   openModal(`<h2>Export to Google Slides</h2><p class="muted small">${esc(why||"Google export isn't available in this view.")}</p><p class="small">You can also ask Claude in chat to build the deck:</p><pre class="prompt">${esc(cmd)}</pre><div class="row"><button data-close>Close</button><button class="primary" id="copyExp">Copy message</button></div>`);$("#copyExp").onclick=()=>copyText(cmd,"Message")}
 async function exportDeck(){
@@ -707,27 +707,41 @@ async function exportDeck(){
     const deckUrl="https://docs.google.com/presentation/d/"+pid+"/edit";
     S.project=Object.assign({},S.project,{deckId:pid,deckUrl,deckAt:Date.now()});saveProject(0);renderTop();if(S.step===4)renderBrief();
     step(`<b style="color:var(--ok)">Done.</b> ${S.shots.length+1+((S.products.length||continuityLock())?1:0)+(S.locs.length?1:0)} slides.`);
-    $("#expBtns").innerHTML=`<button data-close>Close</button><a class="btnlink" href="${esc(deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button class="primary" data-act="share">Share deck</button>`;
+    $("#expBtns").innerHTML=`<button data-close>Close</button><a class="btnlink" href="${esc(deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button class="primary" data-act="share">Share &amp; email deck</button>`;
   }catch(e){
     for(const fid of temp){try{await mcp.callTool("Google Drive","trash_file",{fileId:fid},{cache:false})}catch(x){}}
     step(`<span style="color:var(--bad)">${esc(mcpErrText(e))}</span>`);if(e&&(e.code==="server_not_connected"||e.code==="not_granted"||e.code==="capability_disabled"))step("You can still ask Claude in chat to export it.");
     $("#expBtns").innerHTML=`<button data-close>Close</button><button class="primary" data-act="export">Try again</button>`;
   }
 }
+function shareMail(p,note){const c=clientOf(p),w=sellOf(p),ap=approverName(p);const N=S.shots.length;
+  const subject=`Storyboard for review: ${p.name||"Untitled film"}${c?" · "+c:""}`;
+  const facts=[c&&["Client",c],w&&["Product",w],["Shots",`${N} · ${fmtTime(runtime())} runtime · ${p.aspect||"16:9"}`],ap&&["Approver",ap],p.deadline&&["Feedback by",p.deadline]].filter(Boolean);
+  const text=`Hi,\n\n${note?note+"\n\n":""}The storyboard for ${p.name||"the film"}${c?" ("+c+")":""} is ready for review:\n${p.deckUrl}\n\n${facts.map(f=>f[0]+": "+f[1]).join("\n")}\n\nYou can comment directly on the slides.\n`;
+  const html=`<p>Hi,</p>${note?`<p>${esc(note).replace(/\n/g,"<br>")}</p>`:""}<p>The storyboard for <b>${esc(p.name||"the film")}</b>${c?` (${esc(c)})`:""} is ready for review.</p><p><a href="${esc(p.deckUrl)}" style="display:inline-block;background:#FFB547;color:#1a1206;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Open the storyboard deck</a></p><table style="border-collapse:collapse;font-size:14px">${facts.map(f=>`<tr><td style="padding:2px 14px 2px 0;color:#666">${esc(f[0])}</td><td style="padding:2px 0">${esc(f[1])}</td></tr>`).join("")}</table><p>You can comment directly on the slides.</p>`;
+  return{subject,text,html}}
 function shareModal(){const p=S.project||{};if(!p.deckUrl){toast("Export the deck first.");return}
   openModal(`<h2>Share deck</h2><p class="muted small" style="margin:0">${esc(p.name)} · <a class="lnk" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">open deck ↗</a></p>
-  <div class="lbl">Email addresses (comma separated)</div><input id="shEmails" placeholder="approver@client.com, team@socialbeat.in">
+  <div class="lbl">Email addresses (comma separated)</div><input id="shEmails" value="${esc((p.sharedWith||[]).join(", "))}" placeholder="approver@client.com, team@socialbeat.in">
   <div class="lbl">Access</div><select id="shRole"><option value="commenter">Can comment (recommended for client review)</option><option value="reader">Can view</option><option value="writer">Can edit</option></select>
-  <div class="row"><button class="primary" id="shSend">Share with these people</button></div>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="shMail" checked style="width:auto"> Also email them the link from my Gmail</label>
+  <div id="shMsgWrap"><div class="lbl">Note in the email (optional)</div><textarea id="shMsg" rows="3" placeholder="e.g. Sharing the storyboard for the trail shoe film. Comments on the deck by Friday please."></textarea></div>
+  <div class="row"><button class="primary" id="shSend">Share and email</button></div>
   <div class="sec">Or share by link</div><p class="hint">Anyone with the link can view. Use this for WhatsApp or email, but remember anyone it's forwarded to can open it.</p>
   <div class="row"><button id="shLink">Create view link</button><button id="shCopy">Copy deck link</button></div><div id="shOut" class="small" style="margin-top:8px"></div>
   <div class="row"><button data-close>Done</button></div>`);
   $("#shCopy").onclick=()=>copyText(p.deckUrl,"Deck link");
+  $("#shMail").onchange=e=>{$("#shMsgWrap").classList.toggle("hidden",!e.target.checked);$("#shSend").textContent=e.target.checked?"Share and email":"Share only (no email)"};
   $("#shSend").onclick=async()=>{const mcp=await getMcp();if(!mcp){$("#shOut").textContent="Sharing needs Google Drive connected in this view. Open the deck and use Google's Share button instead.";return}
     const emails=$("#shEmails").value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));if(!emails.length){$("#shOut").textContent="Add at least one valid email.";return}
     const role=$("#shRole").value;const ok=[],bad=[];$("#shSend").disabled=true;
     for(const em of emails){try{await mcp.callTool("Google Drive","share_file",{fileId:p.deckId,emailAddress:em,role},{cache:false});ok.push(em)}catch(e){bad.push(em+" ("+mcpErrText(e)+")")}}
-    $("#shSend").disabled=false;$("#shOut").innerHTML=(ok.length?`<div style="color:var(--ok)">Shared with ${esc(ok.join(", "))}. Google emails them the link.</div>`:"")+(bad.length?`<div style="color:var(--bad)">Couldn't share with ${esc(bad.join("; "))}</div>`:"");
+    let mailed=false,mailErr="";
+    if(ok.length&&$("#shMail").checked){$("#shOut").innerHTML=`<div class="muted"><span class="spin"></span>Emailing ${esc(ok.join(", "))}…</div>`;
+      try{const m=shareMail(p,$("#shMsg").value.trim());await mcp.callTool("Gmail","send_message",{to:ok,subject:m.subject,body:m.text,htmlBody:m.html,includeSignature:true},{cache:false});mailed=true}catch(e){mailErr=mcpErrText(e)}}
+    $("#shSend").disabled=false;$("#shOut").innerHTML=(ok.length?`<div style="color:var(--ok)">Shared with ${esc(ok.join(", "))} (${esc(role==="writer"?"can edit":role==="reader"?"can view":"can comment")}).</div>`:"")
+      +(mailed?`<div style="color:var(--ok)">Emailed them the deck link from your Gmail.</div>`:ok.length&&$("#shMail").checked?`<div style="color:var(--bad)">The deck is shared, but the email didn't send: ${esc(mailErr)} Copy the deck link and send it yourself.</div>`:ok.length?`<div class="muted">No email sent. Google may not notify them, so send them the deck link.</div>`:"")
+      +(bad.length?`<div style="color:var(--bad)">Couldn't share with ${esc(bad.join("; "))}</div>`:"");
     if(ok.length){S.project=Object.assign({},S.project,{sharedWith:Array.from(new Set((S.project.sharedWith||[]).concat(ok)))});saveProject(0)}};
   $("#shLink").onclick=async()=>{const mcp=await getMcp();if(!mcp){$("#shOut").textContent="Open the deck and use Google's Share button to create a link.";return}
     try{const r=await mcp.callTool("Google Drive","share_file",{fileId:p.deckId,permissionId:"anyoneWithLink",role:"reader"},{cache:false});const link=(r.payload&&r.payload.shareableLink)||p.deckUrl.replace("/edit","/view");
@@ -816,7 +830,7 @@ function exportPage(){const p=S.project||{};const N=S.shots.length;const fr=S.sh
   ${N?`<div class="egrid">${cards}</div>`:`<div class="empty" style="margin-top:18px">No shots yet. <button data-step="2">Go to step 2</button></div>`}${stepNav()}</div>
   <aside class="expact"><button class="primary" data-act="export" ${N?"":"disabled"}>⇪ Export to Google Slides</button>
   <p class="hint" style="margin:0">Builds the deck in your Google Drive: a cover, products &amp; continuity, locations, then one slide per shot with its frame, camera, action, super and status.</p>
-  ${p.deckUrl?`<div class="deck">Deck built ${esc(ago(p.deckAt))} · <a class="lnk" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a></div><button data-act="share">Share deck</button>`:""}
+  ${p.deckUrl?`<div class="deck">Deck built ${esc(ago(p.deckAt))} · <a class="lnk" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a></div><button data-act="share">Share &amp; email deck</button>`:""}
   <div class="lbl">Before you send</div>${toRev?`<button data-act="allreview">Mark ${toRev} shot${toRev>1?"s":""} ⚑ With ${esc(approverName()||"approver")}</button>`:""}
   <button data-act="present" ${N?"":"disabled"}>▶ Play animatic</button><button data-act="shotlist" ${N?"":"disabled"}>Copy shot list</button><button data-act="prompts" ${N?"":"disabled"}>Copy all video prompts</button></aside></div></div>`}
 function renderHome(){
@@ -912,7 +926,7 @@ function renderTop(){
   const st=S.step;const play=`<button class="primary" data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`;
   $("#topActions").innerHTML=st===2?`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button>${play}`
    :st===3?`<button data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button><button data-act="prompts" ${has?"":"disabled"} title="Video prompts for Flow / Veo">Copy all prompts</button>${play}`
-   :st===4?`${p.deckUrl?`<button data-act="share">Share deck</button>`:""}${play}`:"";
+   :st===4?`${p.deckUrl?`<button data-act="share">Share &amp; email deck</button>`:""}${play}`:"";
   renderSteps();
 }
 function grp(key,title,note,body){return `<details class="grp" data-grp="${key}" ${S.grp[key]?"open":""}><summary><span class="t">${title}</span>${note?`<span class="n">${note}</span>`:""}</summary><div class="body">${body}</div></details>`}
