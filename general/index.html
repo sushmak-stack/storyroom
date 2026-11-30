@@ -837,6 +837,7 @@ function opts(list,cur,ph,fmt){return (ph?`<option value="">${esc(ph)}</option>`
 function castCard(m){return `<div class="castcard"><div class="ctop"><div class="pic ${imgUrl(m.photo)?"has":""}" ${imgUrl(m.photo)?`data-view="cast:${esc(m.id)}" title="Click to view full size" style="background-image:url('${imgUrl(m.photo)}');border-style:solid"`:`data-castphoto="${esc(m.id)}" title="Upload face photo"`}>${imgUrl(m.photo)?"":"+ Face<br>photo"}</div>
   <div class="col"><div class="hd"><span class="mno">Model ${m.no}</span><button class="ghost" style="padding:2px 8px" data-delcast="${esc(m.id)}" title="Remove model">×</button></div>
   <input data-castf="name" data-cid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Name, e.g. Ananya">
+  <button data-castgen="${esc(m.id)}" title="Write a casting prompt from the look, costume and hair, then paste the generated image back">${imgUrl(m.photo)?"✦ New image":"✦ Generate image"}</button>
   ${S.sample&&imgUrl(m.photo)?`<button data-castdesc="${esc(m.id)}" ${S.busy["d"+m.id]?"disabled":""}>${S.busy["d"+m.id]?'<span class="spin"></span>Reading photo…':"✦ Describe look"+estLabel("desc",6800)}</button>`:""}</div></div>
   <div class="lbl">Look notes</div><input data-castf="look" data-cid="${esc(m.id)}" value="${esc(m.look)}" placeholder="Late 20s, long wavy hair, warm brown skin">
   <div class="grid2"><div><div class="lbl">Costume</div><input list="costumeList" data-castf="dress" data-cid="${esc(m.id)}" value="${esc(m.dress)}" placeholder="e.g. Smart casual"></div><div><div class="lbl">Colour</div><input list="colourList" data-castf="dressColor" data-cid="${esc(m.id)}" value="${esc(m.dressColor)}" placeholder="e.g. Navy"></div></div>
@@ -864,7 +865,7 @@ function renderBrief(){
     <div class="lbl">What happens / mood</div><input data-scf="note" data-scid="${esc(sc.id)}" value="${esc(sc.note)}" placeholder="e.g. Rushed and noisy; she can't find her keys">
     <div class="row"><button data-act="add" data-scene="${esc(sc.id)}">+ Add shot to this scene</button></div></div>`).join("")+`<div class="row"><button data-act="addscene">+ Add scene</button></div><p class="hint">Shots take their location, cast and light from their scene unless the shot overrides them. Continuity checks reset at each new scene.</p>`
    :`<p class="hint">This film is one scene. Split it when the story moves to another location, time of day or set of people.</p><div class="row"><button data-act="addscene">+ Split into scenes</button></div>`;
-  const cast=`${S.cast.map(castCard).join("")}<div class="row"><button data-act="addcast">+ Add model</button></div>${S.cast.length?`<p class="hint">Tag who's in each shot in its Continuity section. Check the contracts cover AI likeness.</p>`:`<p class="hint">Add each model or influencer with a face photo, costume and hair so every frame keeps them consistent.</p>`}`;
+  const cast=`${S.cast.map(castCard).join("")}<div class="row"><button data-act="addcast">+ Add model</button></div>${S.cast.length?`<p class="hint">Tag who's in each shot in its Continuity section. Check the contracts cover AI likeness.</p>`:`<p class="hint">Add each model or influencer with a face photo, costume and hair so every frame keeps them consistent. No photo yet? ✦ Generate image writes a casting prompt you can run in Gemini and paste back.</p>`}`;
   const prods=`${S.products.length?`<div class="pgrid">${S.products.map(pr=>`<div class="pcell"><div class="pimg" data-view="prod:${esc(pr.id)}" title="Click to view full size" style="background-image:url('${imgUrl(pr.photo)}')"></div><span class="pno">Prd ${pr.no}</span><button class="pdel" data-delprod="${esc(pr.id)}" title="Remove">×</button><input data-prod="${esc(pr.id)}" value="${esc(pr.name)}" placeholder="Name"></div>`).join("")}</div>`:`<p class="hint">Upload the exact pieces the film must show.</p>`}<div class="row"><button data-act="addprod">+ Upload product photos</button></div>`;
   const locs=`${S.locs.length?`<div class="pgrid">${S.locs.map(l=>`<div class="pcell wide"><div class="pimg" data-view="loc:${esc(l.id)}" title="Click to view full size" style="background-image:url('${imgUrl(l.photo)}')"></div><span class="lno">Loc ${l.no}</span><button class="pdel" data-delloc="${esc(l.id)}" title="Remove">×</button><input data-locn="${esc(l.id)}" value="${esc(l.name)}" placeholder="e.g. Living room"></div>`).join("")}</div>`:""}
   <div class="drop" id="recceDrop" data-act="addloc"><b>Drop location photos here</b><br>or click to upload. Tag each shot with its location so frames match the real space.</div>`;
@@ -1075,7 +1076,7 @@ $("#present").addEventListener("click",e=>{const b=e.target.closest("[data-pa]")
 
 /* ---------- modal ---------- */
 function openModal(html){const m=$("#modal");m.innerHTML=`<div class="modal">${html}</div>`;m.classList.remove("hidden")}
-function closeModal(){$("#modal").classList.add("hidden");$("#modal").innerHTML=""}
+function closeModal(){S.castPaste=null;$("#modal").classList.add("hidden");$("#modal").innerHTML=""}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))closeModal();if(e.target.closest("#driveOpen")){$("#drivePane").classList.toggle("hidden");const q=$("#driveQ");if(q&&!$("#drivePane").classList.contains("hidden")){q.focus();driveSearch()}}if(e.target.closest("#driveGo"))driveSearch();const df=e.target.closest("[data-drivefile]");if(df)driveRead(df.dataset.drivefile,df.dataset.title||"");if(e.target.id==="npCreate")createProject();if(e.target.closest("#scriptAI"))importScript(true);if(e.target.closest("#scriptSimple"))importScript(false)});
 $("#modal").addEventListener("change",e=>{if(e.target.id==="npClientSel"){const nw=e.target.value==="__new";$("#npClient").classList.toggle("hidden",!nw);if(nw)$("#npClient").focus()}if(e.target.id==="npTpl"&&e.target.checked&&$("#npBreak"))$("#npBreak").checked=false;if(e.target.id==="npBreak"&&e.target.checked)$("#npTpl").checked=false});
 $("#modal").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="npName")createProject();if(e.key==="Enter"&&e.target.id==="driveQ"){e.preventDefault();driveSearch()}});
@@ -1126,6 +1127,7 @@ document.addEventListener("click",e=>{
   const tc=e.target.closest("[data-tcast]");if(tc){const s=selShot();if(!s)return;const id=tc.dataset.tcast;const cur=castOf(s).map(m=>m.id);const k=cur.indexOf(id);if(k>=0)cur.splice(k,1);else cur.push(id);saveShot(Object.assign({},s,{cast:cur}),300);renderInspector();renderSB();return}
   const cp=e.target.closest("[data-castphoto]");if(cp){S.fileTarget="cast:"+cp.dataset.castphoto;$("#fileInput").click();return}
   const cd=e.target.closest("[data-castdesc]");if(cd){describeCast(cd.dataset.castdesc);return}
+  const cg=e.target.closest("[data-castgen]");if(cg){castGenModal(cg.dataset.castgen);return}
   const dc=e.target.closest("[data-delcast]");if(dc){const id=dc.dataset.delcast;if(dc.dataset.sure!=="1"){dc.dataset.sure="1";dc.textContent="?";toast("Click × again to remove this model.");return}S.cast=S.cast.filter(x=>x.id!==id);Store.delCast(S.pid,id);renderBrief();renderInspector();return}
   const tp=e.target.closest("[data-tprod]");if(tp){const s=selShot();if(!s)return;const id=tp.dataset.tprod;const cur=(s.prods||[]).slice();const k=cur.indexOf(id);if(k>=0)cur.splice(k,1);else cur.push(id);saveShot(Object.assign({},s,{prods:cur}),300);renderInspector();renderSB();return}
   const pc=e.target.closest("[data-pchip]");if(pc&&S.project){const k=pc.dataset.pchip,v=pc.dataset.v;S.project=Object.assign({},S.project,{[k]:S.project[k]===v?"":v});saveProject();renderBrief();renderInspector();return}
@@ -1143,10 +1145,11 @@ async function readClipboardImage(){
   toast("Now press Ctrl/Cmd+V to paste the image onto shot "+(S.shots.findIndex(x=>x.id===S.pasteTarget)+1));
 }
 document.addEventListener("paste",e=>{
+  if(S.castPaste&&!$("#modal").classList.contains("hidden")){const its=(e.clipboardData&&e.clipboardData.items)||[];for(const it of its){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f){e.preventDefault();castImageIn(S.castPaste,f);return}}}if(!(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))toast("No image on the clipboard. Copy the generated image first (right-click → Copy image).");return}
   if(!S.pid||P)return;const t=e.target;if((t.tagName==="TEXTAREA"||t.tagName==="INPUT")&&!S.pasteTarget)return;
   const items=(e.clipboardData&&e.clipboardData.items)||[];for(const it of items){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f){e.preventDefault();const reopen=!$("#modal").classList.contains("hidden");if(S.pasteTarget){S.sel=S.pasteTarget;S.pasteTarget=null;closeModal()}setImage(f).then(()=>advance(reopen));return}}}
 });
-$("#fileInput").addEventListener("change",e=>{const fl=Array.from(e.target.files||[]);const f=fl[0];e.target.value="";const tgt=S.fileTarget;S.fileTarget=null;e.target.multiple=false;if(!f)return;if(tgt&&tgt.startsWith("re:")){replaceImg(tgt.slice(3),f);return}if(tgt&&tgt.startsWith("cast:")){setCastPhoto(tgt.slice(5),f);return}if(tgt==="prod"){addProducts(fl);return}if(tgt==="loc"){addLocs(fl);return}if(tgt==="infl")setInfl(f);else setImage(f)});
+$("#fileInput").addEventListener("change",e=>{const fl=Array.from(e.target.files||[]);const f=fl[0];e.target.value="";const tgt=S.fileTarget;S.fileTarget=null;e.target.multiple=false;if(!f)return;if(tgt&&tgt.startsWith("re:")){replaceImg(tgt.slice(3),f);return}if(tgt&&tgt.startsWith("cast:")){const cid=tgt.slice(5);setCastPhoto(cid,f).then(()=>{if(S.castPaste===cid){S.castPaste=null;closeModal()}});return}if(tgt==="prod"){addProducts(fl);return}if(tgt==="loc"){addLocs(fl);return}if(tgt==="infl")setInfl(f);else setImage(f)});
 async function addLocs(files){let no=S.locs.reduce((m,x)=>Math.max(m,x.no||0),0);let n=0;
   for(const file of files.slice(0,12)){if(!/^image\//.test(file.type))continue;try{const d=await resizeImage(file);no+=1;const id=uid();const l={no,name:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/^(img|dsc|pxl)\s*\d+.*$/i,"").slice(0,40),photo:d,createdAt:Date.now()};S.locs.push(Object.assign({id},l));await Store.putLoc(S.pid,id,l);n++}catch(e){}}
   renderBrief();renderInspector();renderSB();toast(n?`${n} location photo${n>1?"s":""} added. Name them, then tag each shot's location.`:"Couldn't use those images.")}
@@ -1156,6 +1159,32 @@ document.addEventListener("drop",e=>{const d=e.target.closest&&e.target.closest(
 async function addProducts(files){let no=S.products.reduce((m,x)=>Math.max(m,x.no||0),0);let n=0;
   for(const file of files.slice(0,20)){if(!/^image\//.test(file.type))continue;try{const d=await resizeImage(file);no+=1;const id=uid();const pr={no,name:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,40),photo:d,createdAt:Date.now()};S.products.push(Object.assign({id},pr));await Store.putProduct(S.pid,id,pr);n++}catch(e){}}
   renderBrief();renderInspector();toast(n?`${n} product photo${n>1?"s":""} added. Name them, then tag them per shot.`:"Couldn't use those images.")}
+/* ---------- cast image generator ---------- */
+const CAST_KINDS={head:"Headshot (face reference)",full:"Full body in costume",sheet:"Character sheet (front, 3/4, profile)"};
+function castPrompt(m,kind){const p=S.project||{};const look=String(m.look||"").trim();const dress=dressOf(m);
+  const frame=kind==="full"?"Full-body shot, standing relaxed, the whole outfit and shoes visible, camera at chest height, 4:5 vertical.":kind==="sheet"?"Character reference sheet in one 16:9 image: the same person three times side by side (front view, three-quarter view, profile), head and shoulders, identical face, hair and outfit in all three.":"Head-and-shoulders portrait facing the camera, neutral expression with a slight natural smile, eyes to lens, 4:5 vertical.";
+  return ["Photoreal casting reference photo of one person for an ad film.",look?`Appearance: ${look}.`:"Appearance: a natural, relatable person who suits the brief.",dress?`Wearing ${dress.charAt(0).toLowerCase()+dress.slice(1)}.`:"",m.hair?`Hair & makeup: ${m.hair}.`:"",frame,"Plain light-grey studio backdrop, soft even key light with gentle fill, sharp focus, natural skin texture, no beauty-filter gloss.",`Cast in the ${filmFor()}${p.cast?` (${String(p.cast).slice(0,200)})`:""}.`,"Must not resemble any real celebrity or public figure. No text, logos or watermarks."].filter(Boolean).join(" ")}
+function castGenModal(id){const m=castById(id);if(!m)return;S.castPaste=id;const g=S.castGen||genOf();const k=S.castKind||"head";const pr=castPrompt(m,k);
+  const [w,h]=k==="sheet"?[1280,720]:[832,1040];
+  const link=g==="pollinations"?"https://image.pollinations.ai/prompt/"+encodeURIComponent(pr.slice(0,1400))+"?width="+w+"&height="+h+"&seed="+((seedOf()+m.no*101)%999999)+"&nologo=true":GEN_URL[g];
+  openModal(`<h2>Generate image · ${esc(mLabel(m))}</h2><p class="muted small" style="margin:0 0 6px">Writes a casting prompt from this model's look notes, costume and hair. Generate it in your image tool, then paste the picture back here. It becomes ${esc(mLabel(m))}'s face reference for every frame.</p>
+  ${String(m.look||"").trim()?"":`<p class="flag">Add look notes (age, face, skin tone, hair) in the Cast card first, or the image will be generic.</p>`}
+  <div class="grid2"><div><div class="lbl">Image</div><select id="cgKind">${Object.keys(CAST_KINDS).map(x=>`<option value="${x}" ${x===k?"selected":""}>${CAST_KINDS[x]}</option>`).join("")}</select></div><div><div class="lbl">Generator</div><select id="cgGen">${Object.keys(GENS).map(x=>`<option value="${x}" ${x===g?"selected":""}>${esc(GENS[x].short)}</option>`).join("")}</select></div></div>
+  <div class="lbl">Prompt</div><pre class="prompt" id="cgPrompt">${esc(pr)}</pre>
+  <div class="row"><button id="cgCopy">Copy prompt</button><a class="btnlink primary" id="cgOpen" href="${esc(link)}" target="_blank" rel="noopener">✦ ${g==="pollinations"?"Open image":"Open "+esc(GENS[g].short)} ↗</a></div>
+  <p class="hint">${g==="pollinations"?"Opens the generated image in a new tab. Right-click it → Copy image, then come back and paste. Change the look notes and reopen for a different face.":`Open also copies the prompt. Paste it in ${esc(GENS[g].short)}, then copy the image it makes (right-click → Copy image).`}</p>
+  <div class="drop" id="cgDrop" tabindex="0"><b>Paste the image here</b> (Ctrl/Cmd+V)<br>or drop it, or click to upload</div>
+  ${imgUrl(m.photo)?`<p class="hint">This replaces the current photo.</p>`:""}
+  <div class="row"><button data-close>Close</button></div>`);
+  $("#cgKind").onchange=e=>{S.castKind=e.target.value;castGenModal(id)};
+  $("#cgGen").onchange=e=>{S.castGen=e.target.value;castGenModal(id)};
+  $("#cgCopy").onclick=()=>copyText(pr,"Prompt");
+  $("#cgOpen").addEventListener("click",()=>{if(g!=="pollinations"){try{navigator.clipboard.writeText(pr).then(()=>toast("Prompt copied. Paste it in "+GENS[g].short),()=>{})}catch(e){}}});
+  const d=$("#cgDrop");d.onclick=()=>{S.fileTarget="cast:"+id;$("#fileInput").multiple=false;$("#fileInput").click()};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();e.stopPropagation();d.classList.remove("over");const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)castImageIn(id,f)};
+}
+async function castImageIn(id,f){await setCastPhoto(id,f);if(S.castPaste===id){S.castPaste=null;closeModal()}}
 async function setCastPhoto(id,file){const m=castById(id);if(!m||!/^image\//.test(file.type)){toast("Pick an image file.");return}
   try{m.photo=await resizeImage(file);await Store.putCast(S.pid,m.id,strip(m));renderBrief();renderInspector();toast(`Face photo saved for ${mLabel(m)}`)}catch(e){toast("Couldn't use that image.")}}
 async function describeCast(id){const m=castById(id);if(!S.sample||!m||!m.photo)return;if(!canSpend("desc"))return;S.busy["d"+id]=true;renderBrief();
