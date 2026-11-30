@@ -652,7 +652,7 @@ async function exportDeck(){
     const sub=p.kind==="topical"?`${p.festival||"Festival"} topical${p.festDate?" · "+p.festDate:""}${p.tier?" · Tier "+p.tier:""}`:(p.row||"BAU");
     reqs.push({createSlide:{objectId:"sr_cover",insertionIndex:0,slideLayoutReference:{predefinedLayout:"BLANK"}}},bg("sr_cover",MAROON),
       box("sr_ct","sr_cover",50,120,620,80),{insertText:{objectId:"sr_ct",text:p.name||"Storyboard"}},style("sr_ct",CREAM,36,true),
-      box("sr_cs","sr_cover",50,205,620,90),{insertText:{objectId:"sr_cs",text:`GRT Jewellers · ${p.product||""} · ${sub}\n${S.shots.length} shots · ${fmtTime(rt)} runtime · ${p.aspect||"16:9"}${S.cast.length?" · Cast: "+S.cast.map(m=>m.name||"Model "+m.no).join(", "):""}\nStoryboard for approval · ${new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}`}},style("sr_cs",hexRgb("#f2b8bb"),14,false));
+      box("sr_cs","sr_cover",50,205,620,90),{insertText:{objectId:"sr_cs",text:`GRT Jewellers · ${p.product||""} · ${sub}\n${S.shots.length} shots · ${fmtTime(rt)} runtime · ${p.aspect||"16:9"}${S.cast.length?" · Cast: "+S.cast.map(m=>m.name||"Model "+m.no).join(", "):""}\nStoryboard · ${new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}`}},style("sr_cs",hexRgb("#f2b8bb"),14,false));
     const look=(S.products.length||continuityLock())?1:0;const rec=S.locs.length?1:0;const off=look+rec;
     if(rec){const at=1+look;reqs.push({createSlide:{objectId:"sr_rec",insertionIndex:at,slideLayoutReference:{predefinedLayout:"BLANK"}}},bg("sr_rec",CREAM),box("sr_rh","sr_rec",25,18,670,34),{insertText:{objectId:"sr_rh",text:"Locations"}},style("sr_rh",MAROON,20,true));
       S.locs.slice(0,6).forEach((l,j)=>{const col=j%3,row=Math.floor(j/3);const x=25+col*228,y=62+row*165;if(lUrls[l.id])reqs.push({createImage:{objectId:"sr_ri"+j,url:lUrls[l.id],elementProperties:{pageObjectId:"sr_rec",size:{width:pt(214),height:pt(130)},transform:{scaleX:1,scaleY:1,translateX:x,translateY:y,unit:"PT"}}}});
@@ -672,7 +672,7 @@ async function exportDeck(){
       const cam=`${s.size} · ${s.angle} · ${s.lens}mm · ${s.move} · ${s.duration}s`;
       const sup=(s.dlg?`\n\nDialogue: “${s.dlg}”`:"")+(s.vo?`\n\nSuper: “${s.vo}”`:"")+(needsQC(s)?"  [TO QC]":"");
       const prl=shotProds(s).map(x=>"Prd "+x.no+(x.name?" ("+x.name+")":"")).join(", ");const oc=(castOf(s).length?`\nTalent: ${castOf(s).map(mLabel).join(", ")}`:"")+(shotLoc(s)?`\nLocation: ${locLabel(shotLoc(s))}`:"")+(s.outfit&&s.outfit.trim()?`\nOutfit change: ${s.outfit}`:"");const cn=s.cont&&s.cont.trim()?`\nContinuity: ${s.cont}`:"";
-      const body=`${cam}\n\n${s.action||"(action to be written)"}${sup}${prl?"\n\nProducts: "+prl:""}${oc}${cn}\n\nStatus: ${STATUS[s.status]||s.status}`;
+      const body=`${cam}\n\n${s.action||"(action to be written)"}${sup}${prl?"\n\nProducts: "+prl:""}${oc}${cn}`;
       reqs.push(box(tid,sid,tx,iy+42,tw,ih-42),{insertText:{objectId:tid,text:body}},style(tid,INK,12,false),style(tid,RED,11,true,{type:"FIXED_RANGE",startIndex:0,endIndex:cam.length}));
     });
     reqs.push({deleteObject:{objectId:"p"}});
@@ -775,7 +775,7 @@ function renderHome(){
   else if(!ps.length)body=`<div class="empty"><p style="font-size:16px;color:var(--text);margin:0 0 6px">No GRT films yet</p><p style="margin:0 0 16px">Start from the 30s product film structure, or paste a brief and let Claude break it into shots.</p><button class="primary" data-act="new">+ New GRT film</button></div>`;
   else{const F=S.filter||"All";const shown=ps.filter(p=>F==="All"||(F==="Topicals"?p.kind==="topical":p.product===F));
   body=`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))}</span></div></div>`}).join("")}</div>`:`<div class="empty">Nothing in ${esc(F)} yet.</div>`)}
-  $("#home").innerHTML=`<div class="homeHead"><div><h1>GRT Jewellers storyboards</h1><p class="muted">BAU rows and festival topicals for the production team. Build boards free, get Yogesh's approval, then take approved shots to Flow or Veo for video.</p></div>${ps&&ps.length?`<button class="primary" data-act="new">+ New GRT film</button>`:""}</div>${body}`;
+  $("#home").innerHTML=`<div class="homeHead"><div><h1>GRT Jewellers storyboards</h1><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div>${ps&&ps.length?`<button class="primary" data-act="new">+ New GRT film</button>`:""}</div>${body}`;
 }
 function newProjectModal(){
   openModal(`<h2>New GRT film</h2><p class="muted small" style="margin:0 0 4px">You can change all of this later.</p>
@@ -839,7 +839,7 @@ function goHome(){
   try{history.replaceState(null,"","#")}catch(e){}
   renderHome();
 }
-const STEPS=[{n:1,t:"Setup",d:"Cast, products, locations, look"},{n:2,t:"Shot briefs",d:"Script, scenes, camera"},{n:3,t:"Frames",d:"Generate and check frames"},{n:4,t:"Export",d:"Review, approve, Slides"}];
+const STEPS=[{n:1,t:"Setup",d:"Cast, products, locations, look"},{n:2,t:"Shot briefs",d:"Script, scenes, camera"},{n:3,t:"Frames",d:"Generate and check frames"},{n:4,t:"Export",d:"Review and export to Slides"}];
 function stepKey(){return "storyroom-step-"+S.pid}
 function initStep(p){let v=0;try{v=+localStorage.getItem(stepKey())||0}catch(e){}if(!v)v=p&&p.shotCount?((p.frames||0)>0?3:2):1;S.step=Math.min(4,Math.max(1,v))}
 function goStep(n){n=Math.min(4,Math.max(1,n));if(n===S.step)return;S.step=n;try{localStorage.setItem(stepKey(),String(n))}catch(e){}
@@ -848,7 +848,7 @@ function stepInfo(n){const sh=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).l
   if(n===1)return{done:!!(S.cast.length||S.products.length||S.locs.length),sub:`${S.cast.length} model${S.cast.length===1?"":"s"} · ${S.products.length} prod · ${S.locs.length} loc`};
   if(n===2)return{done:sh>0,sub:sh?`${sh} shots · ${fmtTime(runtime())}`:"No shots yet"};
   if(n===3)return{done:sh>0&&fr===sh,sub:sh?`${fr}/${sh} frames in`:"Needs shots"};
-  return{done:!!p.deckUrl,sub:p.deckUrl?"Deck exported":S.shots.filter(x=>x.status==="approved").length+" approved"}}
+  return{done:!!p.deckUrl,sub:p.deckUrl?"Deck exported":"Not exported yet"}}
 function renderSteps(){const el=$("#steps");if(!S.pid){el.innerHTML="";return}const k=S.step||1;
   el.innerHTML=`<div class="shome"><button class="ghost" data-act="home" title="All storyboards">← Storyboards</button></div><span class="sep">›</span>`
    +STEPS.map((x,i)=>{const inf=stepInfo(x.n);return `${i?'<span class="sep">›</span>':""}<button class="st ${x.n===k?"on":""} ${inf.done&&x.n!==k?"done":""}" data-step="${x.n}" ${x.n===k?'aria-current="step"':""} title="${esc(x.d)}"><span class="no">${inf.done&&x.n!==k?"✓":x.n}</span><span style="min-width:0"><b>${x.t}</b><small>${esc(inf.sub)}</small></span></button>`}).join("")
@@ -1012,20 +1012,19 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
   const isReel=p.format==="reel";const rtBad=n&&!isReel&&(rt<20||rt>40);
   const chk=(ok,txt,btn)=>`<div class="chk"><span class="ic">${ok?'<span style="color:var(--ok)">✓</span>':'<span class="warn">⚠</span>'}</span><span class="tx">${txt}</span>${btn||""}</div>`;
   const [W,H]=arOf(p);
-  return `<div class="pagehead"><h2>Step 4 · Review &amp; export</h2><p>Check the board, set approvals, then export the deck to Google Slides and share it.</p></div>
+  return `<div class="pagehead"><h2>Step 4 · Review &amp; export</h2><p>Check the board, then export the deck to Google Slides and share it.</p></div>
   <div class="expGrid"><div class="vstack">
    <div class="card"><h3>Ready to send?</h3>
     ${chk(n>0,`${n} shot${n===1?"":"s"}${scenes().length?` in ${scenes().length} scenes`:""}`,n?"":`<button data-step="2">Add shots</button>`)}
     ${chk(n&&fr===n,`${fr} of ${n} frames in`,fr<n?`<button data-step="3">Finish frames</button>`:"")}
     ${chk(!cf,cf?`${cf} shot${cf>1?"s have":" has"} continuity warnings`:"No continuity warnings",cf?`<button data-gofirst="cont">Review</button>`:"")}
-    ${chk(!qc,qc?`${qc} shot${qc>1?"s mention":" mentions"} a number, offer or claim. QC before it goes to Yogesh.`:"Nothing to QC",qc?`<button data-gofirst="qc">Review</button>`:"")}
+    ${chk(!qc,qc?`${qc} shot${qc>1?"s mention":" mentions"} a number, offer or claim. QC before it goes to the client.`:"Nothing to QC",qc?`<button data-gofirst="qc">Review</button>`:"")}
     ${chk(!rtBad,`${fmtTime(rt)} runtime${rtBad?" (GRT films run 20–40s)":""}`)}
     ${p.kind==="topical"?chk(!!p.festDate,`${esc(p.festival||"Festival")} date ${p.festDate?esc(p.festDate):"not set"} <span class="warn">⚑ Yogesh confirms</span>`,p.festDate?"":`<button data-step="1">Set date</button>`):""}
    </div>
-   <div class="card" style="--arr:${W} / ${H}"><h3>Shots · approvals <span class="muted small" style="font-weight:400">${Object.keys(STATUS).map(k=>`${STATUS[k]}: ${cnt[k]||0}`).join(" · ")}</span></h3>
+   <div class="card" style="--arr:${W} / ${H}"><h3>Shots</h3>
     <div class="revGrid">${S.shots.map(x=>{const src=frameSrc(x);return `<div class="rev"><div class="th" ${src?`data-view="frame:${esc(x.id)}" style="background-image:url('${src}')" title="View full size"`:`data-goshot="${esc(x.id)}" title="Open in step 3"`}>${src?"":"No frame"}</div>
-     <div class="mt"><b>Shot ${shotCode(x)} · ${x.duration}s</b><span class="muted">${esc(x.size)}${x.action?" · "+esc(x.action.length>50?x.action.slice(0,50)+"…":x.action):""}</span><select data-st4="${esc(x.id)}" aria-label="Status for shot ${shotCode(x)}">${Object.keys(STATUS).map(k=>`<option value="${k}" ${x.status===k?"selected":""}>${STATUS[k]}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No shots yet.</p>'}</div>
-    ${n?`<div class="row"><button data-allst="yogesh">Send all to Yogesh</button><button data-allst="approved">Mark all approved</button></div>`:""}</div>
+     <div class="mt"><b>Shot ${shotCode(x)} · ${x.duration}s</b><span class="muted">${esc(x.size)}${x.action?" · "+esc(x.action.length>50?x.action.slice(0,50)+"…":x.action):""}</span></div></div>`}).join("")||'<p class="muted">No shots yet.</p>'}</div>
   </div><div class="vstack">
    <div class="card vstack"><h3>Google Slides</h3>
     <button class="primary" data-act="export" ${n?"":"disabled"}>⇪ ${p.deckUrl?"Re-export":"Export"} to Google Slides</button>
@@ -1035,16 +1034,14 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
     <button data-act="present" ${n?"":"disabled"}>▶ Play animatic</button>
     <button data-act="shotlist" ${n?"":"disabled"}>Copy shot list for Sheets</button>
     <button data-act="prompts" ${n?"":"disabled"}>Copy video prompts for Flow / Veo</button>
-    <p class="hint" style="margin:0">Take only approved shots to Flow or Veo, where video generation is paid.</p>
+    <p class="hint" style="margin:0">Video generation in Flow or Veo is paid, so take only the final shots there.</p>
    </div></div></div>`}
 document.addEventListener("click",e=>{
   const st=e.target.closest("[data-step]");if(st&&S.pid){e.preventDefault();goStep(+st.dataset.step);return}
   const gs=e.target.closest("[data-goshot]");if(gs){S.sel=gs.dataset.goshot;goStep(3);return}
   const gf=e.target.closest("[data-gofirst]");if(gf){const t=S.shots.find(x=>gf.dataset.gofirst==="qc"?needsQC(x):continuityFlags(x).length);if(t){S.sel=t.id;S.igrp.cont=true;S.igrp.script=true;goStep(2)}return}
-  const al=e.target.closest("[data-allst]");if(al){const v=al.dataset.allst;S.shots.forEach(x=>{if(x.status!==v&&!(v==="yogesh"&&x.status==="approved"))saveShot(Object.assign({},x,{status:v}),0)});renderProject();toast(v==="approved"?"All shots marked approved":"All shots sent to Yogesh");return}
   const nm=e.target.closest('[data-act="nextmissing"]');if(nm){const i=S.shots.indexOf(selShot());const t=S.shots.slice(i+1).concat(S.shots.slice(0,i+1)).find(x=>!frameSrc(x));if(t){S.sel=t.id;renderProject()}return}
 });
-document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.st4)return;const x=S.shots.find(y=>y.id===t.dataset.st4);if(x){saveShot(Object.assign({},x,{status:t.value}),0);renderSteps();renderSB()}});
 
 function renderViewer(){
   const v=$("#viewer");const [W,H]=arOf(S.project);
@@ -1096,8 +1093,8 @@ function renderInspector(force){
   <div class="row">${S.sample?`<button data-act="sketch" ${busy||overBudget()?"disabled":""}>${busy?'<span class="spin"></span>Sketching…':(s.sketch?"Re-sketch":"Pencil sketch")+estLabel("sketch",2000)}</button>`:""}<button data-act="upload">Upload image</button>${frameSrc(s)?`<button data-view="frame:${esc(s.id)}">⤢ View full size</button><button class="ghost" data-act="clearframe">Remove</button>`:""}</div>
   ${s.canvaUrl&&/^https:\/\/([a-z0-9-]+\.)*canva\.com\//i.test(s.canvaUrl)?`<p style="margin:10px 0 0"><a class="lnk" href="${esc(s.canvaUrl)}" target="_blank" rel="noopener">Open Canva frame ↗</a></p>`:""}`;
   const prompts=`<div class="lbl">Image prompt</div><pre class="prompt">${esc(framePrompt(s))}</pre><div class="row"><button data-act="copyimg">Copy image prompt</button></div>
-  <div class="lbl">Video prompt <span>Flow / Veo, after approval</span></div><pre class="prompt" id="promptBox">${esc(videoPrompt(s))}</pre><div class="row"><button data-act="copyprompt">Copy video prompt</button></div>`;
-  el.innerHTML=`<div class="insHead"><b>Shot ${shotCode(s)}</b><select data-s="status">${Object.keys(STATUS).map(k=>`<option value="${k}" ${s.status===k?"selected":""}>${STATUS[k]}</option>`).join("")}</select></div>`
+  <div class="lbl">Video prompt <span>for Flow / Veo</span></div><pre class="prompt" id="promptBox">${esc(videoPrompt(s))}</pre><div class="row"><button data-act="copyprompt">Copy video prompt</button></div>`;
+  el.innerHTML=`<div class="insHead"><b>Shot ${shotCode(s)}</b></div>`
    +((S.step||1)===3?igrp("frame","Frame",frameSrc(s)?"✓ in":"",frame)+igrp("prompts","Prompts","copy",prompts)+(fl.length?igrp("cont","Continuity",`<span class="warn">⚠ ${fl.length}</span>`,cont):"")
      :igrp("script","Script","",script)+igrp("camera","Camera",`${s.size} · ${s.lens}mm`,camera)+igrp("cont","Continuity",fl.length?`<span class="warn">⚠ ${fl.length}</span>`:"✓",cont))
    +`<div class="row" style="margin-top:12px"><button data-act="dup">Duplicate shot</button><button class="ghost danger" data-act="delshot">Delete shot</button></div>`;
@@ -1108,11 +1105,11 @@ function renderSB(){renderSteps();if(S.step===4&&S.pid&&!$("#briefPane").contain
   const sel=selShot();const si=sel?S.shots.indexOf(sel):-1;
   let t=0;
   const clipOf=(s,i)=>{const tc=fmtTime(t);t+=+s.duration||0;const w=Math.max(118,Math.min(300,s.duration*30));
-    return`<div class="clip ${s.id===S.sel?"sel":""}" draggable="true" data-id="${esc(s.id)}" style="width:${w}px" title="${esc(s.action)}"><div class="th">${thumb(s)}<span class="num">${shotCode(s)}</span><span class="mv">${ICON[s.move]||""}</span>${needsQC(s)?'<span class="qc">QC</span>':""}${continuityFlags(s).length?'<span class="cf">⚠</span>':""}${frameSrc(s)?"":`<span class="act">${esc(s.size)}${s.action?" · "+esc(s.action):""}</span>`}</div><div class="cap"><span>${tc}</span><span><i class="dot ${esc(s.status)}"></i>${s.duration}s</span></div></div>`};
+    return`<div class="clip ${s.id===S.sel?"sel":""}" draggable="true" data-id="${esc(s.id)}" style="width:${w}px" title="${esc(s.action)}"><div class="th">${thumb(s)}<span class="num">${shotCode(s)}</span><span class="mv">${ICON[s.move]||""}</span>${needsQC(s)?'<span class="qc">QC</span>':""}${continuityFlags(s).length?'<span class="cf">⚠</span>':""}${frameSrc(s)?"":`<span class="act">${esc(s.size)}${s.action?" · "+esc(s.action):""}</span>`}</div><div class="cap"><span>${tc}</span><span>${s.duration}s</span></div></div>`};
   const scs=scenes();const curSc=sceneOf(sel)||null;
   const clips=scs.length?scs.map(sc=>{const ss=sceneShots(sc);const l=sc.loc&&locById(sc.loc);return `<div class="scg ${sc===curSc?"on":""}"><div class="sch" data-selscene="${esc(sc.id)}" title="${esc(scLabel(sc))}"><b>Sc ${scNo(sc)}</b>${sc.name?`<span>${esc(sc.name.length>28?sc.name.slice(0,28)+"…":sc.name)}</span>`:""}${l?`<span>· Loc ${l.no}</span>`:""}<span>· ${fmtTime(sceneRuntime(sc))}</span></div><div class="scc">${ss.map(x=>clipOf(x,S.shots.indexOf(x))).join("")}<button class="addClip" data-act="add" data-scene="${esc(sc.id)}" title="Add a shot to ${esc(scLabel(sc))}">+</button></div></div>`}).join(""):S.shots.map(clipOf).join("");
   const approved=S.shots.filter(s=>s.status==="approved").length;const rt=runtime();const isReel=(S.project||{}).format==="reel";const rtWarn=S.shots.length&&!isReel&&(rt<20||rt>40);const qcN=S.shots.filter(needsQC).length;const cfN=S.shots.filter(x=>continuityFlags(x).length).length;
-  el.innerHTML=`<div class="sbHead"><b>Scenebuilder</b><span class="muted small">${scenes().length?`${scenes().length} scenes · `:""}${S.shots.length} shots · <span class="${rtWarn?"warn":""}">${fmtTime(rt)} runtime${rtWarn?" (GRT films run 20–40s)":""}</span>${S.shots.length?` · ${approved} approved by Yogesh`:""}${qcN?` · <span class="warn">${qcN} to QC</span>`:""}${cfN?` · <span class="warn">⚠ ${cfN} continuity</span>`:""}</span><span class="sp"></span>
+  el.innerHTML=`<div class="sbHead"><b>Scenebuilder</b><span class="muted small">${scenes().length?`${scenes().length} scenes · `:""}${S.shots.length} shots · <span class="${rtWarn?"warn":""}">${fmtTime(rt)} runtime${rtWarn?" (GRT films run 20–40s)":""}</span>${qcN?` · <span class="warn">${qcN} to QC</span>`:""}${cfN?` · <span class="warn">⚠ ${cfN} continuity</span>`:""}</span><span class="sp"></span>
   ${S.sample?`<button data-act="extend" ${S.busy.ext?"disabled":""}>${S.busy.ext?'<span class="spin"></span>Extending…':(sel?`✦ Extend from shot ${si+1}`:"✦ Write opening shot")}</button>`:""}<button data-act="addscene">+ Add scene</button><button data-act="add">+ Add shot${curSc?" to Sc "+scNo(curSc):""}</button></div>
   <div class="track" id="track">${clips}${scenes().length?"":`<button class="addClip" data-act="add" title="Add shot">+</button>`}</div>`;
   const c=el.querySelector(".clip.sel");if(c&&!renderSB.noScroll)c.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -1331,8 +1328,8 @@ document.addEventListener("click",e=>{
     case"overlay":S.overlay=!S.overlay;renderViewer();break;
     case"copyprompt":{const s=selShot();if(s)copyText(videoPrompt(s),"Prompt");break}
     case"prompts":copyText(S.shots.map((s,i)=>`${sceneOf(s)?scLabel(sceneOf(s))+" · ":""}Shot ${shotCode(s)} (${s.duration}s)\n${videoPrompt(s)}`).join("\n\n"),"All prompts");break;
-    case"shotlist":{const pj=S.project||{};const label=pj.kind==="topical"?`${pj.festival||"Topical"}${pj.festDate?" ("+pj.festDate+")":""} · ${TIERS[pj.tier]||""}`:(pj.row||"");const rows=[["Film","Product","Scene","#","Start","Duration","Shot size","Angle","Movement","Lens","Action","Super (EN)","QC","Status","Image prompt","Canva frame","Video prompt"]];let t=0;
-      S.shots.forEach((s,i)=>{rows.push([label||pj.name,pj.product||"",sceneOf(s)?scLabel(sceneOf(s)):"",shotCode(s),fmtTime(t),s.duration+"s",s.size,s.angle,s.move,s.lens+"mm",s.action,s.vo,needsQC(s)?"To QC":"",STATUS[s.status]||s.status,framePrompt(s),s.canvaUrl||"",videoPrompt(s)]);t+=+s.duration||0});
+    case"shotlist":{const pj=S.project||{};const label=pj.kind==="topical"?`${pj.festival||"Topical"}${pj.festDate?" ("+pj.festDate+")":""} · ${TIERS[pj.tier]||""}`:(pj.row||"");const rows=[["Film","Product","Scene","#","Start","Duration","Shot size","Angle","Movement","Lens","Action","Super (EN)","QC","Image prompt","Canva frame","Video prompt"]];let t=0;
+      S.shots.forEach((s,i)=>{rows.push([label||pj.name,pj.product||"",sceneOf(s)?scLabel(sceneOf(s)):"",shotCode(s),fmtTime(t),s.duration+"s",s.size,s.angle,s.move,s.lens+"mm",s.action,s.vo,needsQC(s)?"To QC":"",framePrompt(s),s.canvaUrl||"",videoPrompt(s)]);t+=+s.duration||0});
       copyText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]+/g," ")).join("\t")).join("\n"),"Shot list");break}
     case"present":present();break;
     case"export":exportDeck();break;
