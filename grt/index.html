@@ -617,8 +617,27 @@ function frameJpeg(s){return new Promise(res=>{
 function mcpErrText(e){const c=e&&e.code;if(c==="server_not_connected")return`${e.server||"Google"} isn't connected. Add it in claude.ai Settings → Connectors, then try again.`;if(c==="needs_reauth")return`Reconnect ${e.server||"Google"} in claude.ai Settings → Connectors.`;if(c==="approval_required"||c==="not_in_manifest")return"Storyroom needs your OK to use Google Drive and Slides. Allow it when claude.ai asks, then try again.";if(c==="blocked_by_policy")return"Your organisation blocks this Google action.";return (e&&e.message)?String(e.message).slice(0,200):"Something went wrong talking to Google."}
 function exportFallback(why){const p=S.project||{};const cmd=`Export the "${p.name}" film from Storyroom · GRT to a Google Slides storyboard deck.`;
   openModal(`<h2>Export to Google Slides</h2><p class="muted small">${esc(why||"Google export isn't available in this view.")}</p><p class="small">You can also ask Claude in chat to build the deck:</p><pre class="prompt">${esc(cmd)}</pre><div class="row"><button data-close>Close</button><button class="primary" id="copyExp">Copy message</button></div>`);$("#copyExp").onclick=()=>copyText(cmd,"Message")}
+// Every section must be filled before the deck can be exported.
+function exportGaps(){const p=S.project||{};const g=[];const add=(step,t,goto)=>g.push({step,t,goto});
+  if(!(p.name||"").trim())add(1,"Film name");
+  if(p.kind==="topical"){if(!(p.festival||"").trim())add(1,"Festival name");if(!p.festDate)add(1,"Festival date");}
+  if(!S.cast.length)add(1,"Cast: add at least one model");
+  S.cast.forEach(m=>{const miss=[!imgUrl(m.photo)&&"face photo",!(m.name||"").trim()&&"name",!(m.look||"").trim()&&"look notes",!m.dress&&"dress",!m.dressColor&&"colour",!(m.hair||"").trim()&&"hair & makeup"].filter(Boolean);if(miss.length)add(1,`${mLabel(m)}: ${miss.join(", ")}`)});
+  if(!S.products.length)add(1,"Products: upload at least one product photo");
+  S.products.forEach(pr=>{if(!(pr.name||"").trim())add(1,`Prd ${pr.no}: name`)});
+  if(!S.locs.length)add(1,"Location photos: add at least one");
+  S.locs.forEach(l=>{if(!(l.name||"").trim())add(1,`Loc ${l.no}: name`)});
+  const lk=[!(p.setLoc||"").trim()&&"set dressing",!p.tod&&"time & light"].filter(Boolean);if(lk.length)add(1,`Look & continuity: ${lk.join(", ")}`);
+  const tr=[!(p.bg||"").trim()&&"background",!(p.props||"").trim()&&"props",!(p.light||"").trim()&&"lights & shadows",!(p.place||"").trim()&&"product placement",!(p.style||"").trim()&&"look & feel"].filter(Boolean);if(tr.length)add(1,`Treatment: ${tr.join(", ")}`);
+  if(!(p.brief||"").trim())add(2,"Brief / script");
+  if(!S.shots.length)add(2,"Shots: add or break the brief into shots");
+  scenes().forEach(sc=>{if(!(sc.name||"").trim())add(2,`Scene ${scNo(sc)}: name`);if(!sceneShots(sc).length)add(2,`Scene ${scNo(sc)}: no shots`)});
+  const noAct=S.shots.filter(x=>!(x.action||"").trim());if(noAct.length)add(2,`Action missing on shot${noAct.length>1?"s":""} ${noAct.map(shotCode).join(", ")}`,noAct[0].id);
+  const noImg=S.shots.filter(x=>!imgUrl(x.image));if(S.shots.length&&noImg.length)add(3,`Frame image missing on shot${noImg.length>1?"s":""} ${noImg.map(shotCode).join(", ")}${noImg.some(x=>x.sketch)?" (pencil sketches don't count)":""}`,noImg[0].id);
+  return g}
 async function exportDeck(){
   const p=S.project;if(!p||!S.shots.length)return;
+  const gaps=exportGaps();if(gaps.length){toast(`Fill every section before exporting: ${gaps.length} item${gaps.length>1?"s":""} left.`);if(S.step!==4)goStep(4);return}
   const mcp=await getMcp();if(!mcp)return exportFallback();
   const log=[];const step=t=>{log.push(t);const b=$("#expLog");if(b)b.innerHTML=log.map(x=>`<div>${x}</div>`).join("")};
   openModal(`<h2>Exporting to Google Slides</h2><p class="muted small">Building the deck in your Google Drive. Keep this tab open.</p><div id="expLog" class="small" style="font-family:var(--mono);line-height:1.7;margin-top:8px"></div><div class="row" id="expBtns"></div>`);
@@ -845,7 +864,7 @@ function initStep(p){let v=0;try{v=+localStorage.getItem(stepKey())||0}catch(e){
 function goStep(n){n=Math.min(4,Math.max(1,n));if(n===S.step)return;S.step=n;try{localStorage.setItem(stepKey(),String(n))}catch(e){}
   if(n===2||n===3){if(!selShot()&&S.shots[0])S.sel=S.shots[0].id}renderProject();const b=$("#briefPane");if(b)b.scrollTop=0;const st=$(`#steps [data-step="${n}"]`);if(st)st.focus()}
 function stepInfo(n){const sh=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).length,p=S.project||{};
-  if(n===1)return{done:!!(S.cast.length||S.products.length||S.locs.length),sub:`${S.cast.length} model${S.cast.length===1?"":"s"} · ${S.products.length} prod · ${S.locs.length} loc`};
+  if(n===1)return{done:S.pid&&!exportGaps().some(x=>x.step===1),sub:`${S.cast.length} model${S.cast.length===1?"":"s"} · ${S.products.length} prod · ${S.locs.length} loc`};
   if(n===2)return{done:sh>0,sub:sh?`${sh} shots · ${fmtTime(runtime())}`:"No shots yet"};
   if(n===3)return{done:sh>0&&fr===sh,sub:sh?`${fr}/${sh} frames in`:"Needs shots"};
   return{done:!!p.deckUrl,sub:p.deckUrl?"Deck exported":"Not exported yet"}}
@@ -1014,7 +1033,9 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
   const [W,H]=arOf(p);
   return `<div class="pagehead"><h2>Step 4 · Review &amp; export</h2><p>Check the board, then export the deck to Google Slides and share it.</p></div>
   <div class="expGrid"><div class="vstack">
-   <div class="card"><h3>Ready to send?</h3>
+   ${(()=>{const gp=exportGaps();return `<div class="card"><h3>${gp.length?`<span class="warn">⚠</span> ${gp.length} section${gp.length>1?"s":""} to fill before export`:'<span style="color:var(--ok)">✓</span> Every section is filled'}</h3>
+    ${gp.length?gp.map(x=>`<div class="chk"><span class="ic"><span class="warn">•</span></span><span class="tx"><span class="muted small">Step ${x.step} ·</span> ${esc(x.t)}</span><button ${x.goto?`data-goshot2="${esc(x.goto)}" data-to="${x.step}"`:`data-step="${x.step}"`}>Fill in</button></div>`).join(""):'<p class="hint" style="margin:0">The deck can be exported.</p>'}</div>`})()}
+   <div class="card"><h3>Checks</h3>
     ${chk(n>0,`${n} shot${n===1?"":"s"}${scenes().length?` in ${scenes().length} scenes`:""}`,n?"":`<button data-step="2">Add shots</button>`)}
     ${chk(n&&fr===n,`${fr} of ${n} frames in`,fr<n?`<button data-step="3">Finish frames</button>`:"")}
     ${chk(!cf,cf?`${cf} shot${cf>1?"s have":" has"} continuity warnings`:"No continuity warnings",cf?`<button data-gofirst="cont">Review</button>`:"")}
@@ -1027,8 +1048,8 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
      <div class="mt"><b>Shot ${shotCode(x)} · ${x.duration}s</b><span class="muted">${esc(x.size)}${x.action?" · "+esc(x.action.length>50?x.action.slice(0,50)+"…":x.action):""}</span></div></div>`}).join("")||'<p class="muted">No shots yet.</p>'}</div>
   </div><div class="vstack">
    <div class="card vstack"><h3>Google Slides</h3>
-    <button class="primary" data-act="export" ${n?"":"disabled"}>⇪ ${p.deckUrl?"Re-export":"Export"} to Google Slides</button>
-    ${p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button data-act="share">Share deck</button><p class="hint" style="margin:0">Last exported ${esc(ago(p.deckAt||0))}. Re-export after changes to make a fresh deck.</p>`:`<p class="hint" style="margin:0">Makes a deck in your Google Drive: cover, products and continuity, locations, then one slide per shot with its frame.</p>`}
+    <button class="primary" data-act="export" ${n&&!exportGaps().length?"":"disabled"} ${exportGaps().length?'title="Fill every section first"':""}>⇪ ${p.deckUrl?"Re-export":"Export"} to Google Slides</button>
+    ${p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button data-act="share">Share deck</button><p class="hint" style="margin:0">Last exported ${esc(ago(p.deckAt||0))}. Re-export after changes to make a fresh deck.</p>`:`<p class="hint" style="margin:0">${exportGaps().length?"Locked until every section above is filled, including a frame image for every shot.":"Makes a deck in your Google Drive: cover, products and continuity, locations, then one slide per shot with its frame."}</p>`}
    </div>
    <div class="card vstack"><h3>Other outputs</h3>
     <button data-act="present" ${n?"":"disabled"}>▶ Play animatic</button>
@@ -1038,6 +1059,7 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
    </div></div></div>`}
 document.addEventListener("click",e=>{
   const st=e.target.closest("[data-step]");if(st&&S.pid){e.preventDefault();goStep(+st.dataset.step);return}
+  const g2=e.target.closest("[data-goshot2]");if(g2){S.sel=g2.dataset.goshot2;S.igrp.script=true;S.igrp.frame=true;goStep(+g2.dataset.to);return}
   const gs=e.target.closest("[data-goshot]");if(gs){S.sel=gs.dataset.goshot;goStep(3);return}
   const gf=e.target.closest("[data-gofirst]");if(gf){const t=S.shots.find(x=>gf.dataset.gofirst==="qc"?needsQC(x):continuityFlags(x).length);if(t){S.sel=t.id;S.igrp.cont=true;S.igrp.script=true;goStep(2)}return}
   const nm=e.target.closest('[data-act="nextmissing"]');if(nm){const i=S.shots.indexOf(selShot());const t=S.shots.slice(i+1).concat(S.shots.slice(0,i+1)).find(x=>!frameSrc(x));if(t){S.sel=t.id;renderProject()}return}
