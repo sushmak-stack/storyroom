@@ -50,12 +50,16 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 .project.full>.stage,.project.full>.inspector,.project.full>.sb,.project.full>.rz{display:none}
 .project.full>.brief{grid-column:1;grid-row:1;border-right:0;padding:22px 28px 40px}
 .project.full>.meter{grid-row:2}
-.pagehead{max-width:1400px;margin:0 auto 14px}.pagehead h2{margin:0 0 4px;font-size:20px}.pagehead p{margin:0;color:var(--muted);font-size:13px}
-.setupGrid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
-.setupGrid>.grp{border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel);margin:0}
+.pagehead{max-width:880px;margin:0 auto 16px}.pagehead h2{margin:0 0 4px;font-size:20px}.pagehead p{margin:0;color:var(--muted);font-size:13px}
+.setupGrid{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.setupGrid>.grp{border:1px solid var(--line);border-radius:12px;padding:0 18px;background:var(--panel);margin:0}
+.setupGrid>.grp>summary{font-size:15px;padding:14px 0 10px}
+.setupGrid .pgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.setupGrid .castcard{padding:12px}
 .setupGrid>.grp.wide{grid-column:1/-1}
-.stepFoot{max-width:1400px;margin:18px auto 0;display:flex;justify-content:flex-end;gap:8px}
-.expGrid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.stepFoot{max-width:880px;margin:18px auto 0;display:flex;justify-content:flex-end;gap:8px}
+.expGrid{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.expGrid>.vstack{gap:12px}
 .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
 .card h3{margin:0 0 10px;font-size:14px}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.chk:first-of-type{border-top:0}
@@ -297,7 +301,7 @@ function grtTemplate(product){const P=product||"Gold";const hero={"Gold":"gold n
  {action:`Occasion moment: family or festive setting, the ${hero} catches the light as she turns.`,vo:"",size:"Medium",angle:"Eye level",move:"Orbit",lens:35,duration:6},
  {action:`End frame: ${hero} hero on cream with GRT logo and super in the copy space.`,vo:"GRT Jewellers. (super to be written)",size:"Close-up",angle:"Eye level",move:"Static",lens:85,duration:4}
 ].map(normShot)}
-const S={cast:[],grp:{film:true,script:true,scenes:true,cast:true,prods:true,locs:true,look:true},igrp:{script:true,camera:true,cont:true,frame:true},locs:[],products:[],db:null,sample:null,projects:null,pid:null,project:null,shots:[],shotsLoaded:false,sel:null,unsub:[],pending:{},projPending:false,guides:true,overlay:true,busy:{},dragId:null};
+const S={cast:[],grp:{film:true,script:true,scenes:true,cast:true,prods:true,locs:true,look:true,treat:true},igrp:{script:true,camera:true,cont:true,frame:true},locs:[],products:[],db:null,sample:null,projects:null,pid:null,project:null,shots:[],shotsLoaded:false,sel:null,unsub:[],pending:{},projPending:false,guides:true,overlay:true,busy:{},dragId:null};
 let Store=null;
 
 /* ---------- helpers ---------- */
