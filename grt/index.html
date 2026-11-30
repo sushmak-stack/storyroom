@@ -769,10 +769,24 @@ async function exportDeck(confirmed){
     $("#expBtns").innerHTML=`<button data-close>Close</button><button class="primary" data-act="export">Try again</button>`;
   }
 }
+function shareEmailHtml(p,role){const e=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const url=p.deckUrl,n=readyShots().length,rt=fmtTime(runtime());const can=role==="commenter"?"You can comment on any slide directly in the deck.":role==="writer"?"You can edit the deck directly.":"You have view access to the deck.";
+  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#2a1b1c;font-size:15px;line-height:1.55;max-width:560px">
+<p style="margin:0 0 14px">Hi,</p>
+<p style="margin:0 0 20px">The storyboard for <b>${e(p.name||"the film")}</b> is ready for review${n?` (${n} shot${n===1?"":"s"} · ${rt})`:""}.</p>
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px"><tr><td style="background:#681015;border-radius:8px">
+<a href="${e(url)}" target="_blank" style="display:inline-block;padding:15px 30px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#FFF7DE;text-decoration:none;border-radius:8px;letter-spacing:.3px">&#9654;&nbsp; Open the storyboard deck</a>
+</td></tr></table>
+<p style="margin:0 0 6px;font-size:13px;color:#6b5a55">Can't click the button? Copy this link:</p>
+<p style="margin:0 0 20px;font-size:13px;word-break:break-all"><a href="${e(url)}" target="_blank" style="color:#B8292F;text-decoration:underline;font-weight:bold">${e(url)}</a></p>
+<p style="margin:0 0 20px">${can}</p>
+<p style="margin:0">Thanks,</p></div>`}
+function shareEmailText(p,role){return `Hi,\n\nThe storyboard for ${p.name||"the film"} is ready for review.\n\nOPEN THE STORYBOARD DECK:\n${p.deckUrl}\n\n${role==="commenter"?"You can comment on any slide directly in the deck.":role==="writer"?"You can edit the deck directly.":"You have view access to the deck."}\n\nThanks,`}
 function shareModal(){const p=S.project||{};if(!p.deckUrl){toast("Export the deck first.");return}
   openModal(`<h2>Share deck</h2><p class="muted small" style="margin:0">${esc(p.name)} · <a class="lnk" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">open deck ↗</a></p>
   <div class="lbl">Email addresses (comma separated)</div><input id="shEmails" placeholder="yogesh@grtjewels.com, team@socialbeat.in">
   <div class="lbl">Access</div><select id="shRole"><option value="commenter">Can comment (recommended for client review)</option><option value="reader">Can view</option><option value="writer">Can edit</option></select>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="shDraft" checked style="width:auto"> Also make a Gmail draft with a big <b>Open the deck</b> button, for me to check and send</label>
   <div class="row"><button class="primary" id="shSend">Share with these people</button></div>
   <div class="sec">Or share by link</div><p class="hint">Anyone with the link can view. Use this for WhatsApp or email, but remember anyone it's forwarded to can open it.</p>
   <div class="row"><button id="shLink">Create view link</button><button id="shCopy">Copy deck link</button></div><div id="shOut" class="small" style="margin-top:8px"></div>
@@ -783,7 +797,11 @@ function shareModal(){const p=S.project||{};if(!p.deckUrl){toast("Export the dec
     const role=$("#shRole").value;const ok=[],bad=[];$("#shSend").disabled=true;
     for(const em of emails){try{await mcp.callTool("Google Drive","share_file",{fileId:p.deckId,emailAddress:em,role},{cache:false});ok.push(em)}catch(e){bad.push(em+" ("+mcpErrText(e)+")")}}
     $("#shSend").disabled=false;$("#shOut").innerHTML=(ok.length?`<div style="color:var(--ok)">Shared with ${esc(ok.join(", "))}. Google emails them the link.</div>`:"")+(bad.length?`<div style="color:var(--bad)">Couldn't share with ${esc(bad.join("; "))}</div>`:"");
-    if(ok.length){S.project=Object.assign({},S.project,{sharedWith:Array.from(new Set((S.project.sharedWith||[]).concat(ok)))});saveProject(0)}};
+    if(ok.length){S.project=Object.assign({},S.project,{sharedWith:Array.from(new Set((S.project.sharedWith||[]).concat(ok)))});saveProject(0)}
+    if(ok.length&&$("#shDraft")&&$("#shDraft").checked){try{const d=await mcp.callTool("Gmail","create_draft",{to:ok,subject:`GRT · ${p.name||"Film"} · storyboard for review`,htmlBody:shareEmailHtml(p,role),body:shareEmailText(p,role),includeSignature:true},{cache:false});
+      const pl=d&&d.payload||{};const v=pl.viewUrl||(pl.draft&&pl.draft.viewUrl)||"https://mail.google.com/mail/#drafts";
+      $("#shOut").innerHTML+=`<div style="margin-top:6px">Draft ready in Gmail with the button. <a class="lnk" href="${esc(v)}" target="_blank" rel="noopener">Open draft to check and send ↗</a></div>`}
+      catch(e){$("#shOut").innerHTML+=`<div style="color:var(--bad);margin-top:6px">Couldn't make the Gmail draft: ${esc(mcpErrText(e))}. Access was still shared.</div>`}}};
   $("#shLink").onclick=async()=>{const mcp=await getMcp();if(!mcp){$("#shOut").textContent="Open the deck and use Google's Share button to create a link.";return}
     try{const r=await mcp.callTool("Google Drive","share_file",{fileId:p.deckId,permissionId:"anyoneWithLink",role:"reader"},{cache:false});const link=(r.payload&&r.payload.shareableLink)||p.deckUrl.replace("/edit","/view");
       $("#shOut").innerHTML=`<div style="color:var(--ok)">View link ready:</div><pre class="prompt">${esc(link)}</pre>`;copyText(link,"View link")}catch(e){$("#shOut").textContent=mcpErrText(e)}};
