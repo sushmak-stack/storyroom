@@ -53,13 +53,16 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 .pmeta span{color:var(--muted);font-size:12px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:40px;text-align:center;color:var(--muted)}
 /* project */
-.project{--lw:290px;--rw:330px;--sbh:196px;flex:1;display:grid;grid-template-columns:var(--lw) var(--rw) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--sbh) auto;min-height:0}
-.project>.brief{grid-column:1;grid-row:1}.project>.inspector{grid-column:2;grid-row:1}.project>.stage{grid-column:3;grid-row:1}.project>.sb{grid-row:2}.project>.meter{grid-row:3}
+.project{--lw:380px;--rw:330px;--sbh:150px;flex:1;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) var(--sbh) auto;min-height:0}
+.project>.side{grid-column:1;grid-row:1/3;overflow:auto;min-height:0;background:var(--panel);border-right:1px solid var(--line);scroll-padding-top:8px}
+.side>.brief{overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding-bottom:10px}.side>.brief:empty{display:none}.side>.inspector{overflow:visible;border:0;padding-top:0}.project>.stage{grid-column:2;grid-row:1/3}.project>.sb{grid-row:3}.project>.meter{grid-row:4}
+.project:not(.s1):not(.s4) .stage{padding:20px 28px 12px;background:#0b0c0e}
+.project:not(.s1):not(.s4) .viewer{border-radius:10px;border-color:#24272d;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .rz{z-index:6;position:relative;background:transparent;border:0;padding:0;border-radius:0;transition:background .12s}
 .rz:hover,.rz:focus-visible,.rz.on{background:var(--gold);outline:none}
-.rz.l,.rz.r{grid-row:1;width:7px;cursor:col-resize;align-self:stretch}
-.rz.l{grid-column:1;justify-self:end;margin-right:-4px}.rz.r{grid-column:2;justify-self:end;margin-right:-4px}
-.rz.b{grid-row:2;grid-column:1/-1;height:7px;align-self:start;margin-top:-4px;cursor:row-resize}
+.rz.l,.rz.r{grid-row:1/3;width:7px;cursor:col-resize;align-self:stretch}
+.rz.l{grid-column:1;justify-self:end;margin-right:-4px}.rz.r{display:none!important}
+.rz.b{grid-row:3;grid-column:1/-1;height:7px;align-self:start;margin-top:-4px;cursor:row-resize}
 body.resizing{user-select:none}body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 body.resizing iframe,body.resizing .viewer{pointer-events:none}
 .meter{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:7px 16px;border-top:1px solid var(--line);background:#0c0d10;font:11.5px var(--mono);color:var(--muted)}
@@ -90,7 +93,7 @@ body.resizing iframe,body.resizing .viewer{pointer-events:none}
 .chip{padding:4px 9px;border-radius:999px;font-size:12px;background:#101216;border:1px solid var(--line);color:#cfd2d8}
 .chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:700}
 .insHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 2px}
-.insHead b{font:800 20px var(--serif)}
+.insHead{padding:16px 0 4px}.insHead b{font:800 26px/1.1 var(--serif);letter-spacing:-.01em}
 .insHead select{width:auto}
 pre.prompt{white-space:pre-wrap;font:12px/1.5 var(--mono);background:#0f1114;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;color:#cfd2d8;max-height:180px;overflow:auto}
 .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
@@ -204,26 +207,37 @@ a.lnk{color:var(--gold)}
 .spin{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* steps */
-.stepbar{display:flex;align-items:center;gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
-.stepbar .st{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;border-radius:10px;padding:6px 12px;text-align:left;flex:none}
+.stepbar{display:flex;align-items:center;gap:4px;padding:7px 16px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
+.stepbar .st{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;text-align:left;flex:none}
 .stepbar .st:hover{border-color:var(--line)}
-.stepbar .st .n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);color:var(--muted);flex:none}
-.stepbar .st b{display:block;font-size:13px}.stepbar .st small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.stepbar .st .n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);color:var(--muted);flex:none}
+.stepbar .st b{font-size:13px}.stepbar .st small{font:11px var(--mono);color:var(--muted);white-space:nowrap;margin-left:6px}
 .stepbar .st.on{border-color:var(--acc);background:#211b10}.stepbar .st.on .n{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .stepbar .st.done .n{border-color:var(--ok);color:var(--ok)}
 .stepbar .sep{width:18px;height:1px;background:var(--line);flex:none}
 .stepbar .sp{flex:1;min-width:12px}
 .project.s1,.project.s4{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-.project.s1>.brief,.project.s4>.brief{grid-column:1;grid-row:1;border-right:0;padding:4px clamp(16px,4vw,48px) 40px}
-.project.s1>.stage,.project.s1>.inspector,.project.s1>.sb,.project.s1>.rz,.project.s4>.stage,.project.s4>.inspector,.project.s4>.sb,.project.s4>.rz{display:none}
+.project.s1>.side,.project.s4>.side{grid-column:1;grid-row:1;border-right:0;background:var(--bg)}.project.s1 .brief,.project.s4 .brief{border-bottom:0;background:transparent;padding:4px clamp(16px,4vw,48px) 40px}
+.project.s1>.stage,.project.s1 .inspector,.project.s1>.sb,.project.s1>.rz,.project.s4>.stage,.project.s4 .inspector,.project.s4>.sb,.project.s4>.rz{display:none}
 .project.s1>.meter,.project.s4>.meter{grid-row:2}
 .stepwrap{max-width:1240px;margin:0 auto}
 .stephead{padding:18px 0 6px}.stephead h2{margin:0 0 4px;font:800 24px/1.2 var(--serif)}.stephead p{margin:0;color:var(--muted);max-width:760px}
-.cols{columns:2 440px;column-gap:32px}.cols>.grp{break-inside:avoid;display:block}
+.project.s1 .stepwrap,.project.s4 .stepwrap{max-width:880px}
+.stack{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.stack>.grp,.xcard{border:1px solid var(--line);border-radius:14px;padding:0 18px;background:var(--panel);margin:0;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.stack>.grp>summary{padding:15px 0 11px}.stack>.grp>summary .t{font-size:18px;font-weight:800}
+.stack .pgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.xcard{padding:16px 18px}.xcard h3{margin:0 0 6px;font:800 18px/1.2 var(--serif)}.xcard>.hint:first-of-type{margin-top:0}
+.chkrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.chkrow:first-of-type{border-top:0}
+.chkrow>span:first-child{font-weight:800;width:16px;text-align:center}.chkrow.ok>span:first-child{color:var(--ok)}.chkrow.no>span:first-child{color:var(--gold)}
+.chkrow .t{flex:1}.chkrow button{padding:4px 10px;font-size:12px}
+.xbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.xbtns>*{flex:1}
+.xcard .bigx{width:100%;padding:13px;font-size:15px;margin-top:4px}
 .stepnav{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
 .stepnav .primary{flex:2}
 .stepintro{font-size:12.5px;color:var(--muted);margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .stepintro b{color:var(--text)}
+.fbar{display:flex;align-items:center;gap:10px;padding:12px 0 6px}.fbar .prog{flex:1;margin:0}.fbar small{font:12px var(--mono);color:var(--muted);white-space:nowrap}
 .prog{height:6px;border-radius:3px;background:#262a31;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--acc)}
 .flist{display:flex;flex-direction:column;gap:4px;margin-top:10px}
 .fitem{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 8px 4px 4px;background:transparent}
@@ -248,10 +262,10 @@ a.lnk{color:var(--gold)}
 .ecard select{padding:5px 8px;font-size:12px}
 .expact{position:sticky;top:12px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
 .expact .primary{padding:12px;font-size:15px}
-.expact .deck{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.expdeck{font-size:13px;color:var(--muted);margin-top:12px}.expact .deck{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
 @media (max-width:900px){.expgrid{grid-template-columns:minmax(0,1fr)}.expact{position:static}}
 @media (max-width:820px){.rz{display:none}}
-@media (max-width:820px){.project>*{grid-column:auto;grid-row:auto}.project{display:flex;flex-direction:column;overflow:auto}.brief,.inspector{border:0;overflow:visible}.stage{min-height:60vh}.sb{min-height:200px}}
+@media (max-width:820px){.project>*{grid-column:auto;grid-row:auto}.project>.side{overflow:visible;border-right:0}.project{display:flex;flex-direction:column;overflow:auto}.brief,.inspector{border:0;overflow:visible}.stage{min-height:60vh}.sb{min-height:200px}}
 </style>
 </head>
 <body>
@@ -265,12 +279,11 @@ a.lnk{color:var(--gold)}
   <nav id="stepbar" class="stepbar hidden" aria-label="Film steps"></nav>
   <main id="home" class="home"></main>
   <main id="project" class="project hidden">
-    <aside class="brief" id="briefPane"></aside>
+    <div class="side" id="side"><aside class="brief" id="briefPane"></aside><aside class="inspector" id="inspector"></aside></div>
     <section class="stage">
       <div class="viewerWrap"><div class="viewer" id="viewer"></div></div>
       <div class="vnav" id="vnav"></div>
     </section>
-    <aside class="inspector" id="inspector"></aside>
     <footer class="sb" id="sb"></footer>
     <button class="rz l" data-rz="lw" aria-label="Resize step panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
     <button class="rz r" data-rz="rw" aria-label="Resize shot panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
@@ -423,9 +436,10 @@ function saveShot(shot,delay){
 function saveProject(delay){
   if(!S.project)return;
   S.projPending=true;clearTimeout(timers._p);
-  const pid=S.pid;
+  const pid=S.pid,snap=S.project,snapN=S.shots.length,snapRt=runtime();
   timers._p=setTimeout(async()=>{
-    const p=Object.assign({},S.project,{updatedAt:Date.now(),shotCount:S.shots.length,runtime:runtime()});
+    const here=S.pid===pid&&S.project;if(!here&&!snap){S.projPending=false;return}
+    const p=Object.assign({},here?S.project:snap,{updatedAt:Date.now(),shotCount:here?S.shots.length:snapN,runtime:here?runtime():snapRt});
     await Store.putProject(pid,p);S.projPending=false;
   },delay==null?700:delay);
 }
@@ -808,7 +822,7 @@ const STEPS=[null,{t:"Setup",d:"Film, cast, products, locations"},{t:"Shot brief
 const STEP_KEY="storyroom-steps";
 function savedStep(pid){try{const o=JSON.parse(localStorage.getItem(STEP_KEY))||{};const n=+o[pid];return n>=1&&n<=4?n:0}catch(e){return 0}}
 function rememberStep(pid,n){try{const o=JSON.parse(localStorage.getItem(STEP_KEY))||{};o[pid]=n;const ks=Object.keys(o);if(ks.length>200)delete o[ks[0]];localStorage.setItem(STEP_KEY,JSON.stringify(o))}catch(e){}}
-function setStep(n){n=Math.max(1,Math.min(4,+n||1));if(!S.pid)return;S.step=n;rememberStep(S.pid,n);if(!selShot()&&S.shots[0])S.sel=S.shots[0].id;renderProject();const b=$("#briefPane");if(b)b.scrollTop=0}
+function setStep(n){n=Math.max(1,Math.min(4,+n||1));if(!S.pid)return;S.step=n;rememberStep(S.pid,n);if(!selShot()&&S.shots[0])S.sel=S.shots[0].id;renderProject();const b=$("#side");if(b)b.scrollTop=0}
 function stepInfo(){const N=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).length,ap=S.shots.filter(x=>x.status==="approved").length,p=S.project||{};
   return[null,
     {s:`${S.cast.length} cast · ${S.products.length} product${S.products.length===1?"":"s"} · ${S.locs.length} location${S.locs.length===1?"":"s"}`,done:!!(clientOf()&&sellOf()&&(S.cast.length||S.products.length||S.locs.length))},
@@ -821,18 +835,18 @@ function renderSteps(){const el=$("#stepbar");if(!el||!S.pid)return;const inf=st
   $("#project").classList.toggle("s1",st===1);$("#project").classList.toggle("s4",st===4)}
 function stepNav(){const st=S.step;return `<div class="row stepnav">${st>1?`<button data-step="${st-1}">← ${STEPS[st-1].t}</button>`:""}${st<4?`<button class="primary" data-step="${st+1}">Next: ${st+1} · ${STEPS[st+1].t} →</button>`:""}</div>`}
 function exportPage(){const p=S.project||{};const N=S.shots.length;const fr=S.shots.filter(x=>frameSrc(x)).length;const ap=S.shots.filter(x=>x.status==="approved").length;const qc=S.shots.filter(needsQC).length;const cf=S.shots.filter(x=>continuityFlags(x).length).length;const rt=runtime();const [a,b]=rtTarget();const rtOk=N>0&&rt>=a&&rt<=b;const [W,H]=arOf(p);
-  const item=(ok,txt,fix)=>`<div class="chk ${ok?"ok":"no"}"><span>${ok?"✓":"⚠"}</span><span class="t">${txt}</span>${!ok&&fix?`<button class="ghost" data-step="${fix}">Fix in step ${fix}</button>`:""}</div>`;
+  const row=(ok,txt,fix,lbl)=>`<div class="chkrow ${ok?"ok":"no"}"><span>${ok?"✓":"⚠"}</span><span class="t">${txt}</span>${!ok&&fix?`<button class="ghost" data-step="${fix}">${lbl||"Fix in step "+fix}</button>`:""}</div>`;
   const cards=S.shots.map(s=>{const src=frameSrc(s);return `<div class="ecard"><div class="eth" style="--arr:${W}/${H}" ${src?`data-view="frame:${esc(s.id)}" title="View full size"`:`data-goshot="${esc(s.id)}" title="Make this frame in step 3"`}>${src?`<img alt="" src="${src}">`:"No frame yet · step 3"}<span class="num">${shotCode(s)}</span>${needsQC(s)?'<span class="qc">QC</span>':""}</div>
     <div class="emeta"><b>${sceneOf(s)?"Sc "+scNo(sceneOf(s))+" · ":""}Shot ${shotCode(s)} · ${esc(s.size)}</b><span title="${esc(s.action)}">${s.duration}s · ${esc(s.action||"(no action)")}</span><select data-shotstatus="${esc(s.id)}" aria-label="Status of shot ${shotCode(s)}">${STATUS_KEYS.map(k=>`<option value="${k}" ${s.status===k?"selected":""}>${esc(statusLabel(k))}</option>`).join("")}</select></div></div>`}).join("");
   const toRev=S.shots.filter(s=>s.status==="draft"||s.status==="internal").length;
-  return `<div class="stepwrap"><div class="stephead"><h2>4 · Export to Google Slides</h2><p>Check the board, set each shot's status, then build the deck${approverName()?` for ${esc(approverName())}`:""}. Click a frame to see it full size.</p></div>
-  <div class="expgrid"><div><div class="checks">${item(N>0,`${N} shot${N===1?"":"s"}${scenes().length?` in ${scenes().length} scenes`:""}`,2)}${item(N>0&&fr===N,`${fr} of ${N} frames in`,3)}${item(rtOk,`${fmtTime(rt)} runtime · target ${a}–${b}s`,2)}${item(!qc,qc?`${qc} shot${qc>1?"s":""} to QC (numbers, prices, offers, claims)`:"Nothing to QC",2)}${item(!cf,cf?`${cf} shot${cf>1?"s":""} with continuity flags`:"No continuity flags",2)}${item(N>0&&ap===N,`${ap} of ${N} approved${approverName()?" by "+esc(approverName()):""}`,0)}</div>
-  ${N?`<div class="egrid">${cards}</div>`:`<div class="empty" style="margin-top:18px">No shots yet. <button data-step="2">Go to step 2</button></div>`}${stepNav()}</div>
-  <aside class="expact"><button class="primary" data-act="export" ${N?"":"disabled"}>⇪ Export to Google Slides</button>
-  <p class="hint" style="margin:0">Builds the deck in your Google Drive: a cover, products &amp; continuity, locations, then one slide per shot with its frame, camera, action, super and status.</p>
-  ${p.deckUrl?`<div class="deck">Deck built ${esc(ago(p.deckAt))} · <a class="lnk" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a></div><button data-act="share">Share &amp; email deck</button>`:""}
-  <div class="lbl">Before you send</div>${toRev?`<button data-act="allreview">Mark ${toRev} shot${toRev>1?"s":""} ⚑ With ${esc(approverName()||"approver")}</button>`:""}
-  <button data-act="present" ${N?"":"disabled"}>▶ Play animatic</button><button data-act="shotlist" ${N?"":"disabled"}>Copy shot list</button><button data-act="prompts" ${N?"":"disabled"}>Copy all video prompts</button></aside></div></div>`}
+  return `<div class="stepwrap"><div class="stephead"><h2>Step 4 · Export to Google Slides</h2><p>Check the board, set each shot's status, then build the deck${approverName()?` for ${esc(approverName())}`:""}.</p></div><div class="stack">
+  <section class="xcard"><h3>Checks</h3>${row(N>0,`${N} shot${N===1?"":"s"}${scenes().length?` in ${scenes().length} scenes`:""}`,2)}${row(N>0&&fr===N,`${fr} of ${N} frames in`,3)}${row(rtOk,`${fmtTime(rt)} runtime · target ${a}–${b}s`,2)}${row(!qc,qc?`${qc} shot${qc>1?"s":""} to QC (numbers, prices, offers, claims)`:"Nothing to QC",2)}${row(!cf,cf?`${cf} shot${cf>1?"s":""} with continuity flags`:"No continuity flags",2)}${row(N>0&&ap===N,`${ap} of ${N} approved${approverName()?" by "+esc(approverName()):""}`,0)}</section>
+  <section class="xcard"><h3>Shots &amp; approval</h3><p class="hint">Set each shot's status. Click a frame to see it full size.</p>${N?`<div class="egrid">${cards}</div>${toRev?`<div class="xbtns"><button data-act="allreview">Mark ${toRev} shot${toRev>1?"s":""} ⚑ With ${esc(approverName()||"approver")}</button></div>`:""}`:`<div class="empty" style="margin-top:12px">No shots yet. <button data-step="2">Go to step 2</button></div>`}</section>
+  <section class="xcard"><h3>Export</h3><p class="hint">Builds the deck in your Google Drive: a cover, products &amp; continuity, locations, then one slide per shot with its frame, camera, action, super and status.</p>
+  <button class="primary bigx" data-act="export" ${N?"":"disabled"}>⇪ Export to Google Slides</button>
+  ${p.deckUrl?`<div class="expdeck">Deck built ${esc(ago(p.deckAt))} · <a class="lnk" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a></div><div class="xbtns"><button data-act="share">Share &amp; email deck</button></div>`:""}
+  <div class="xbtns"><button data-act="present" ${N?"":"disabled"}>▶ Play animatic</button><button data-act="shotlist" ${N?"":"disabled"}>Copy shot list</button><button data-act="prompts" ${N?"":"disabled"}>Copy all video prompts</button></div></section>
+  </div>${stepNav()}</div>`}
 function renderHome(){
   showView("home");
   $("#crumb").innerHTML="";
@@ -886,9 +900,9 @@ function openProject(pid,initial){
   S.unsub.forEach(f=>{try{f()}catch(e){}});S.unsub=[];
   S.pid=pid;S.project=initial||null;S.shots=[];S.shotsLoaded=false;S.sel=null;S.pending={};
   if(location.hash!=="#p-"+pid){try{history.replaceState(null,"","#p-"+pid)}catch(e){location.hash="p-"+pid}}
-  S.step=savedStep(pid)||1;S.newClient=false;
+  S.step=savedStep(pid)||1;S.newClient=false;S.castEdits={};
   S.infl=null;S.products=[];S.locs=[];S.cast=[];S.castLoaded=false;S.migrated=false;showView("project");renderProject();
-  S.unsub.push(Store.subCast(pid,list=>{if(S.pid!==pid)return;S.cast=list;S.castLoaded=true;migrateCast();if(!$("#briefPane").contains(document.activeElement))renderBrief();if(!$("#inspector").contains(document.activeElement))renderInspector();renderSB()},()=>{}));
+  S.unsub.push(Store.subCast(pid,list=>{if(S.pid!==pid)return;const ed=S.castEdits||{};S.cast=list.map(x=>ed[x.id]?Object.assign(x,ed[x.id]):x);S.castLoaded=true;migrateCast();if(!$("#briefPane").contains(document.activeElement))renderBrief();if(!$("#inspector").contains(document.activeElement))renderInspector();renderSB()},()=>{}));
   S.unsub.push(Store.subLocs(pid,list=>{if(S.pid!==pid)return;S.locs=list;if(!$("#briefPane").contains(document.activeElement))renderBrief();if(!$("#inspector").contains(document.activeElement))renderInspector();renderSB()},()=>{}));
   S.products=[];S.unsub.push(Store.subProducts(pid,list=>{if(S.pid!==pid)return;S.products=list;if(!$("#briefPane").contains(document.activeElement))renderBrief();if(!$("#inspector").contains(document.activeElement))renderInspector();renderSB()},()=>{}));
   Store.getRef(pid,"influencer").then(r=>{if(S.pid!==pid)return;S.infl=r||{};migrateCast();renderBrief()});
@@ -929,7 +943,8 @@ function renderTop(){
    :st===4?`${p.deckUrl?`<button data-act="share">Share &amp; email deck</button>`:""}${play}`:"";
   renderSteps();
 }
-function grp(key,title,note,body){return `<details class="grp" data-grp="${key}" ${S.grp[key]?"open":""}><summary><span class="t">${title}</span>${note?`<span class="n">${note}</span>`:""}</summary><div class="body">${body}</div></details>`}
+const GRP_DEF={s2script:()=>!S.shots.length,s2scenes:()=>false,s3gen:()=>false};
+function grp(key,title,note,body){const o=key in S.grp?S.grp[key]:(GRP_DEF[key]?GRP_DEF[key]():false);return `<details class="grp" data-grp="${key}" ${o?"open":""}><summary><span class="t">${title}</span>${note?`<span class="n">${note}</span>`:""}</summary><div class="body">${body}</div></details>`}
 function imgUrl(x){return x&&/^data:image\//.test(x)?x:""}
 function opts(list,cur,ph,fmt){return (ph?`<option value="">${esc(ph)}</option>`:"")+list.map(v=>`<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(fmt?fmt(v):v)}</option>`).join("")}
 function castCard(m){return `<div class="castcard"><div class="ctop"><div class="pic ${imgUrl(m.photo)?"has":""}" ${imgUrl(m.photo)?`data-view="cast:${esc(m.id)}" title="Click to view full size" style="background-image:url('${imgUrl(m.photo)}');border-style:solid"`:`data-castphoto="${esc(m.id)}" title="Upload face photo"`}>${imgUrl(m.photo)?"":"+ Face<br>photo"}</div>
@@ -978,19 +993,15 @@ function renderBrief(){
   <div class="lbl">Other notes</div><textarea data-p="cast" rows="2" placeholder="Anything else the frames should know">${esc(p.cast)}</textarea>`;
   const danger=grp("danger","Danger zone","",`<button class="ghost danger" data-act="delproj" style="width:100%">${S.confirmDel?"Click again to delete this film":"Delete film"}</button>`);
   const st=S.step;
-  if(st===1){el.innerHTML=`<div class="stepwrap"><div class="stephead"><h2>1 · Setup</h2><p>Who and what is in this film. Everything here is locked into every frame prompt, so faces, products, places and light stay consistent.</p></div><div class="cols">`
+  if(st===1){el.innerHTML=`<div class="stepwrap"><div class="stephead"><h2>Step 1 · Setup</h2><p>Who and what is in this film. Everything here is locked into every frame prompt, so faces, products, places and light stay consistent.</p></div><div class="stack">`
      +grp("film","Film","",film)+grp("cast","Cast",`${S.cast.length} model${S.cast.length===1?"":"s"}`,cast)+grp("prods","Products",`${S.products.length}`,prods)
      +grp("locs","Location photos",`${S.locs.length}`,locs)+grp("look","Look &amp; continuity","locked",look)+grp("treat","Treatment","in every prompt",treat)
-     +`</div>${stepNav()}<div style="max-width:420px;margin-top:22px">${danger}</div></div>`;return}
+     +danger+`</div>${stepNav()}</div>`;return}
   if(st===4){el.innerHTML=exportPage();return}
-  if(st===2){el.innerHTML=`<p class="stepintro"><b>Step 2 · Shot briefs.</b> Paste the script or break the brief into shots, split scenes, then set each shot's camera and continuity on the right.</p>`
-     +grp("script","Script &amp; brief","",script)+grp("scenes","Scenes",scs.length?`${scs.length} scenes`:"1 scene",scenesB)+stepNav();return}
-  const done=S.shots.filter(x=>frameSrc(x)).length;const N=S.shots.length;
-  const flist=`<div class="lbl"><span>Frames</span><span>${done} of ${N} in</span></div><div class="prog"><i style="width:${N?Math.round(done/N*100):0}%"></i></div>
-  <div class="row"><button class="primary" data-act="frames" ${N?"":"disabled"}>✦ ${genOf()==="gemini"?"Start Gemini session":"Generate frames"}</button></div>
-  <div class="flist">${S.shots.map(x=>{const src=frameSrc(x);return `<button class="fitem ${x.id===S.sel?"on":""}" data-selshot="${esc(x.id)}"><span class="fth">${src?`<img alt="" src="${src}">`:"—"}</span><span class="ft">${shotCode(x)} · ${esc(x.size)}${x.action?" · "+esc(x.action):""}</span>${src?`<span class="fok">${x.image?"✓":"sketch"}</span>`:'<span class="fno">to do</span>'}</button>`}).join("")}</div>`;
-  el.innerHTML=`<p class="stepintro"><b>Step 3 · Frames.</b> Pick a generator, work down the list and paste each image back. The prompts already carry the cast, products, locations and continuity from steps 1 and 2.</p>`
-     +grp("gen","Frame generator",GENS[genOf()].short,gen)+flist+stepNav();
+  if(st===2){el.innerHTML=grp("s2script","Script &amp; brief",(p.brief||"").trim()?"brief in":"",script)+grp("s2scenes","Scenes",scs.length?`${scs.length} scenes`:"1 scene",scenesB);return}
+  const done=S.shots.filter(x=>frameSrc(x)).length;const N=S.shots.length;const nextEmpty=S.shots.some(x=>!frameSrc(x));
+  el.innerHTML=`<div class="fbar"><small>${done}/${N} frames</small><div class="prog"><i style="width:${N?Math.round(done/N*100):0}%"></i></div><button data-act="nextempty" ${nextEmpty?"":"disabled"} title="Jump to the next shot without a frame">Next empty ›</button></div>`
+     +grp("s3gen","Frame generator",GENS[genOf()].short,gen);
 }
 function overlaySVG(s){
   const st=`stroke="#e3c27a" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"`;
@@ -1059,7 +1070,7 @@ document.addEventListener("keydown",e=>{if(!LB.open)return;e.stopImmediatePropag
   else if(e.key==="Tab"){const f=[...$("#lb").querySelectorAll("button:not([disabled])")];if(!f.length)return;const k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus()}},true);
 
 // ---------- Resizable panels (saved per browser)
-const LAYOUT_KEY="storyroom-layout";const LAYOUT_DEF={lw:290,rw:330,sbh:196};
+const LAYOUT_KEY="storyroom-layout-v2";const LAYOUT_DEF={lw:380,rw:330,sbh:150};
 function layoutLimits(k){const W=innerWidth,H=innerHeight;return k==="sbh"?[120,Math.max(140,H-320)]:[220,Math.max(240,Math.floor(W*0.42))]}
 function getLayout(){let o={};try{o=JSON.parse(localStorage.getItem(LAYOUT_KEY))||{}}catch(e){}return Object.assign({},LAYOUT_DEF,o)}
 function applyLayout(o,save){const p=$("#project");for(const k of Object.keys(LAYOUT_DEF)){const [a,b]=layoutLimits(k);o[k]=Math.round(Math.max(a,Math.min(b,+o[k]||LAYOUT_DEF[k])));p.style.setProperty("--"+k,o[k]+"px")}
@@ -1242,7 +1253,7 @@ document.addEventListener("click",e=>{
   const dl=e.target.closest("[data-delloc]");if(dl){const id=dl.dataset.delloc;if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="?";toast("Click × again to remove this location photo.");return}S.locs=S.locs.filter(x=>x.id!==id);Store.delLoc(S.pid,id);renderBrief();renderInspector();return}
   const dp=e.target.closest("[data-delprod]");if(dp){const id=dp.dataset.delprod;if(dp.dataset.sure!=="1"){dp.dataset.sure="1";dp.textContent="?";toast("Click × again to remove this product.");return}S.products=S.products.filter(x=>x.id!==id);Store.delProduct(S.pid,id);renderBrief();renderInspector();return}
 });
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.castf){const m=castById(t.dataset.cid);if(!m)return;m[t.dataset.castf]=t.value;clearTimeout(timers["cm"+m.id]);timers["cm"+m.id]=setTimeout(()=>Store.putCast(S.pid,m.id,strip(m)),600);if(t.tagName==="SELECT")renderInspector();else{const pb=$("#promptBox");const sh=selShot();if(pb&&sh)pb.textContent=videoPrompt(sh)}}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.castf){const m=castById(t.dataset.cid);if(!m)return;const id=m.id;m[t.dataset.castf]=t.value;S.castEdits=S.castEdits||{};S.castEdits[id]=Object.assign(S.castEdits[id]||{},{[t.dataset.castf]:t.value});clearTimeout(timers["cm"+id]);const pid=S.pid;timers["cm"+id]=setTimeout(()=>{const cur=castById(id)||m;const ed=S.castEdits[id]||{};Object.assign(cur,ed);delete S.castEdits[id];Store.putCast(pid,id,strip(cur))},600);if(t.tagName==="SELECT")renderInspector();else{const pb=$("#promptBox");const sh=selShot();if(pb&&sh)pb.textContent=videoPrompt(sh)}}});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.locn){const l=locById(t.dataset.locn);if(!l)return;l.name=t.value;clearTimeout(timers["lc"+l.id]);timers["lc"+l.id]=setTimeout(()=>Store.putLoc(S.pid,l.id,l),600)}});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.prod){const pr=prodById(t.dataset.prod);if(!pr)return;pr.name=t.value;clearTimeout(timers["pr"+pr.id]);timers["pr"+pr.id]=setTimeout(()=>Store.putProduct(S.pid,pr.id,pr),600)}});
 document.addEventListener("click",e=>{const c=e.target.closest("[data-copygem]");if(!c)return;const sh=S.shots.find(x=>x.id===c.dataset.copygem);if(!sh)return;S.pasteTarget=sh.id;
@@ -1452,10 +1463,11 @@ document.addEventListener("click",e=>{
       <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="scriptReplace" ${S.shots.every(x=>!frameSrc(x)&&x.status==="draft")?"checked":""} style="width:auto"> Replace the current shots</label>
       <div class="row"><button data-close>Cancel</button><button id="scriptSimple">Import as written</button>${S.sample?`<button class="primary" id="scriptAI">✦ Import + Claude picks camera</button>`:""}</div>`);break;
     case"allreview":{let n=0;S.shots.forEach(s=>{if(s.status==="draft"||s.status==="internal"){saveShot(Object.assign({},s,{status:"review"}),0);n++}});renderBrief();renderSB();toast(`${n} shot${n===1?"":"s"} marked ⚑ With ${approverName()||"approver"}`);break}
+    case"nextempty":{const i=S.shots.indexOf(selShot());const nx=S.shots.slice(i+1).concat(S.shots.slice(0,i+1)).find(x=>!frameSrc(x));if(nx){S.sel=nx.id;renderBrief();renderViewer();renderInspector();renderSB()}break}
     case"pickclient":e.preventDefault();S.newClient=false;renderBrief();break;
     case"inflPhoto":S.fileTarget="infl";$("#fileInput").click();break;
     case"inflDescribe":describeInfl();break;
-    case"delproj":if(!S.confirmDel){S.confirmDel=true;renderBrief();setTimeout(()=>{if(S.confirmDel){S.confirmDel=false;if(S.pid)renderBrief()}},4000)}else{S.confirmDel=false;const pid=S.pid;S.projPending=true;goHome();Store.delProject(pid).then(ok=>{S.projPending=false;if(ok)toast("Storyboard deleted")})}break;
+    case"delproj":if(!S.confirmDel){S.confirmDel=true;renderBrief();setTimeout(()=>{if(S.confirmDel){S.confirmDel=false;if(S.pid)renderBrief()}},4000)}else{S.confirmDel=false;const pid=S.pid;clearTimeout(timers._p);S.projPending=true;goHome();Store.delProject(pid).then(ok=>{S.projPending=false;if(ok)toast("Storyboard deleted")})}break;
   }
 });
 document.addEventListener("input",e=>{
