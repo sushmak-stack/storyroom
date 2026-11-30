@@ -53,12 +53,12 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 .pmeta span{color:var(--muted);font-size:12px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:40px;text-align:center;color:var(--muted)}
 /* project */
-.project{--lw:290px;--rw:330px;--sbh:196px;flex:1;display:grid;grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);grid-template-rows:minmax(0,1fr) var(--sbh) auto;min-height:0}
-.project>.brief{grid-column:1;grid-row:1}.project>.stage{grid-column:2;grid-row:1}.project>.inspector{grid-column:3;grid-row:1}.project>.sb{grid-row:2}.project>.meter{grid-row:3}
+.project{--lw:290px;--rw:330px;--sbh:196px;flex:1;display:grid;grid-template-columns:var(--lw) var(--rw) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--sbh) auto;min-height:0}
+.project>.brief{grid-column:1;grid-row:1}.project>.inspector{grid-column:2;grid-row:1}.project>.stage{grid-column:3;grid-row:1}.project>.sb{grid-row:2}.project>.meter{grid-row:3}
 .rz{z-index:6;position:relative;background:transparent;border:0;padding:0;border-radius:0;transition:background .12s}
 .rz:hover,.rz:focus-visible,.rz.on{background:var(--gold);outline:none}
 .rz.l,.rz.r{grid-row:1;width:7px;cursor:col-resize;align-self:stretch}
-.rz.l{grid-column:1;justify-self:end;margin-right:-4px}.rz.r{grid-column:3;justify-self:start;margin-left:-4px}
+.rz.l{grid-column:1;justify-self:end;margin-right:-4px}.rz.r{grid-column:2;justify-self:end;margin-right:-4px}
 .rz.b{grid-row:2;grid-column:1/-1;height:7px;align-self:start;margin-top:-4px;cursor:row-resize}
 body.resizing{user-select:none}body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
 body.resizing iframe,body.resizing .viewer{pointer-events:none}
@@ -70,7 +70,7 @@ body.resizing iframe,body.resizing .viewer{pointer-events:none}
 .meter .sp{flex:1}
 .meter button{font:11px var(--mono);padding:3px 8px}
 .brief,.inspector{overflow:auto;padding:4px 16px 20px;background:var(--panel);border-right:1px solid var(--line);min-height:0}
-.inspector{border-right:0;border-left:1px solid var(--line)}
+.inspector{border-right:1px solid var(--line)}
 .stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 18px 10px;gap:10px}
 .viewerWrap{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
 .viewer{position:relative;width:min(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--arr);background:#08090a;border:1px solid var(--line);border-radius:6px;overflow:hidden}
@@ -272,8 +272,8 @@ a.lnk{color:var(--gold)}
     </section>
     <aside class="inspector" id="inspector"></aside>
     <footer class="sb" id="sb"></footer>
-    <button class="rz l" data-rz="lw" aria-label="Resize left panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
-    <button class="rz r" data-rz="rw" aria-label="Resize right panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
+    <button class="rz l" data-rz="lw" aria-label="Resize step panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
+    <button class="rz r" data-rz="rw" aria-label="Resize shot panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
     <button class="rz b" data-rz="sbh" aria-label="Resize Scenebuilder height (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
     <div class="meter" id="meter"></div>
   </main>
@@ -1054,12 +1054,12 @@ let LAY=getLayout();
 (function initResize(){const p=$("#project");applyLayout(LAY);
   p.addEventListener("pointerdown",e=>{const h=e.target.closest(".rz");if(!h)return;e.preventDefault();const k=h.dataset.rz;const x0=e.clientX,y0=e.clientY,v0=LAY[k];
     h.setPointerCapture(e.pointerId);h.classList.add("on");document.body.classList.add("resizing",k==="sbh"?"row":"col");
-    const mv=ev=>{const d=k==="lw"?ev.clientX-x0:k==="rw"?x0-ev.clientX:y0-ev.clientY;LAY[k]=v0+d;applyLayout(LAY)};
+    const mv=ev=>{const d=k==="sbh"?y0-ev.clientY:ev.clientX-x0;LAY[k]=v0+d;applyLayout(LAY)};
     const up=()=>{h.classList.remove("on");document.body.classList.remove("resizing","row","col");h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);applyLayout(LAY,true)};
     h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)});
   p.addEventListener("dblclick",e=>{const h=e.target.closest(".rz");if(!h)return;LAY[h.dataset.rz]=LAYOUT_DEF[h.dataset.rz];applyLayout(LAY,true);toast("Panel size reset")});
   p.addEventListener("keydown",e=>{const h=e.target.closest(".rz");if(!h)return;const k=h.dataset.rz;const step=e.shiftKey?60:20;
-    const dir=k==="lw"?{ArrowRight:1,ArrowLeft:-1}:k==="rw"?{ArrowLeft:1,ArrowRight:-1}:{ArrowUp:1,ArrowDown:-1};
+    const dir=k==="sbh"?{ArrowUp:1,ArrowDown:-1}:{ArrowRight:1,ArrowLeft:-1};
     if(dir[e.key]){e.preventDefault();e.stopPropagation();LAY[k]+=dir[e.key]*step;applyLayout(LAY,true)}else if(e.key==="Home"){e.preventDefault();LAY[k]=LAYOUT_DEF[k];applyLayout(LAY,true)}});
   let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>applyLayout(LAY),150)})})();
 
