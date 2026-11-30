@@ -36,6 +36,38 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .row>button{flex:1}
 .hidden{display:none!important}
+.steps{display:flex;align-items:stretch;gap:6px;padding:8px 16px;flex:none;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
+.steps.hidden{display:none}
+.steps .shome{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.steps .st{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);text-align:left;cursor:pointer;min-width:150px;flex:1;max-width:240px}
+.steps .st .no{width:26px;height:26px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px var(--mono);border:1px solid var(--line);color:var(--muted)}
+.steps .st.done .no{background:var(--ok);border-color:var(--ok);color:#1b1112}
+.steps .st.on{border-color:var(--gold);background:#3a2526}.steps .st.on .no{background:var(--gold);border-color:var(--gold);color:#1b1112}
+.steps .st b{display:block;font-size:13px}.steps .st small{display:block;font:11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps .sep{align-self:center;color:var(--muted)}.steps .sp{flex:1;min-width:8px}
+.steps .nav2{display:flex;gap:6px;align-items:center}
+.project.full{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.project.full>.stage,.project.full>.inspector,.project.full>.sb,.project.full>.rz{display:none}
+.project.full>.brief{grid-column:1;grid-row:1;border-right:0;padding:22px 28px 40px}
+.project.full>.meter{grid-row:2}
+.pagehead{max-width:1400px;margin:0 auto 14px}.pagehead h2{margin:0 0 4px;font-size:20px}.pagehead p{margin:0;color:var(--muted);font-size:13px}
+.setupGrid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
+.setupGrid>.grp{border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel);margin:0}
+.setupGrid>.grp.wide{grid-column:1/-1}
+.stepFoot{max-width:1400px;margin:18px auto 0;display:flex;justify-content:flex-end;gap:8px}
+.expGrid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.chk:first-of-type{border-top:0}
+.chk .ic{width:20px;flex:none;text-align:center}.chk .tx{flex:1}.chk button{padding:3px 10px;font-size:12px}
+.revGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.rev{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#1f1314}
+.rev .th{aspect-ratio:var(--arr,16/9);background:#140c0d center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;cursor:zoom-in}
+.rev .mt{padding:6px 8px;display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+.rev .mt b{font:600 11px var(--mono)}
+.rev select{padding:3px 6px;font-size:11.5px}
+.vstack{display:flex;flex-direction:column;gap:8px}.vstack>button,.vstack>a{width:100%}
+@media (max-width:900px){.expGrid{grid-template-columns:1fr}}
 .banner{padding:8px 16px;background:#3a2410;color:var(--gold);font-size:13px;border-bottom:1px solid #5a3a1a}
 /* home */
 .home{flex:1;overflow:auto;padding:32px clamp(16px,4vw,48px)}
@@ -214,6 +246,7 @@ a.lnk{color:var(--gold)}
     <div class="crumb" id="crumb"></div>
     <div class="topActions" id="topActions"></div>
   </header>
+  <nav id="steps" class="steps hidden" aria-label="Storyboard steps"></nav>
   <div id="banner" class="banner hidden"></div>
   <main id="home" class="home"></main>
   <main id="project" class="project hidden">
@@ -368,7 +401,7 @@ function saveProject(delay){
   S.projPending=true;clearTimeout(timers._p);
   const pid=S.pid;
   timers._p=setTimeout(async()=>{
-    const p=Object.assign({},S.project,{updatedAt:Date.now(),shotCount:S.shots.length,runtime:runtime()});
+    const p=Object.assign({},S.project,{updatedAt:Date.now(),shotCount:S.shots.length,runtime:runtime(),frames:S.shots.filter(x=>frameSrc(x)).length});
     await Store.putProject(pid,p);S.projPending=false;
   },delay==null?700:delay);
 }
@@ -731,7 +764,7 @@ function moveShot(dragId,targetId,before){
 }
 
 /* ---------- rendering: home ---------- */
-function showView(v){$("#home").classList.toggle("hidden",v!=="home");$("#project").classList.toggle("hidden",v!=="project")}
+function showView(v){$("#home").classList.toggle("hidden",v!=="home");$("#project").classList.toggle("hidden",v!=="project");$("#steps").classList.toggle("hidden",v!=="project")}
 function renderHome(){
   showView("home");
   $("#crumb").innerHTML="";
@@ -764,7 +797,7 @@ async function createProject(){
   const p={name,client:"GRT Jewellers",product,kind,row:kind==="bau"?($("#npRow").value.trim()||product+" Row 1"):"",festival:kind==="topical"?$("#npFest").value.trim():"",festDate:kind==="topical"?$("#npDate").value:"",tier:kind==="topical"?$("#npTier").value:"",aspect:$("#npAspect").value,brief:$("#npBrief").value.trim(),style:DEFAULT_STYLE,cast:PRODUCT_CAST[product]||"",bg:"",props:"",light:"",place:"",createdAt:Date.now(),updatedAt:Date.now(),shotCount:0,runtime:0};
   const doBreak=$("#npBreak")&&$("#npBreak").checked&&p.brief;
   const doTpl=!doBreak&&$("#npTpl")&&$("#npTpl").checked;
-  const pid=uid();closeModal();
+  const pid=uid();closeModal();try{localStorage.setItem("storyroom-step-"+pid,"1")}catch(e){}
   const ok=await Store.putProject(pid,p);if(!ok)return;
   if(doTpl){let o=0;for(const sh of grtTemplate(product)){o+=1;const s=Object.assign(blankShot(o),sh);await Store.putShot(pid,s.id,s)}p.shotCount=6;p.runtime=28;await Store.putProject(pid,p)}
   openProject(pid,Object.assign({id:pid},p));
@@ -776,7 +809,7 @@ function openProject(pid,initial){
   S.unsub.forEach(f=>{try{f()}catch(e){}});S.unsub=[];
   S.pid=pid;S.project=initial||null;S.shots=[];S.shotsLoaded=false;S.sel=null;S.pending={};
   if(location.hash!=="#p-"+pid){try{history.replaceState(null,"","#p-"+pid)}catch(e){location.hash="p-"+pid}}
-  S.infl=null;S.products=[];S.locs=[];S.cast=[];S.castLoaded=false;S.migrated=false;showView("project");renderProject();
+  S.infl=null;S.products=[];S.locs=[];S.cast=[];S.castLoaded=false;S.migrated=false;if(!S.stepSet)initStep(initial);S.stepSet=false;showView("project");renderProject();
   S.unsub.push(Store.subCast(pid,list=>{if(S.pid!==pid)return;S.cast=list;S.castLoaded=true;migrateCast();if(!$("#briefPane").contains(document.activeElement))renderBrief();if(!$("#inspector").contains(document.activeElement))renderInspector();renderSB()},()=>{}));
   S.unsub.push(Store.subLocs(pid,list=>{if(S.pid!==pid)return;S.locs=list;if(!$("#briefPane").contains(document.activeElement))renderBrief();if(!$("#inspector").contains(document.activeElement))renderInspector();renderSB()},()=>{}));
   S.products=[];S.unsub.push(Store.subProducts(pid,list=>{if(S.pid!==pid)return;S.products=list;if(!$("#briefPane").contains(document.activeElement))renderBrief();if(!$("#inspector").contains(document.activeElement))renderInspector();renderSB()},()=>{}));
@@ -806,13 +839,30 @@ function goHome(){
   try{history.replaceState(null,"","#")}catch(e){}
   renderHome();
 }
-function renderProject(){renderTop();renderBrief();renderViewer();renderInspector();renderSB();renderMeter()}
+const STEPS=[{n:1,t:"Setup",d:"Cast, products, locations, look"},{n:2,t:"Shot briefs",d:"Script, scenes, camera"},{n:3,t:"Frames",d:"Generate and check frames"},{n:4,t:"Export",d:"Review, approve, Slides"}];
+function stepKey(){return "storyroom-step-"+S.pid}
+function initStep(p){let v=0;try{v=+localStorage.getItem(stepKey())||0}catch(e){}if(!v)v=p&&p.shotCount?((p.frames||0)>0?3:2):1;S.step=Math.min(4,Math.max(1,v))}
+function goStep(n){n=Math.min(4,Math.max(1,n));if(n===S.step)return;S.step=n;try{localStorage.setItem(stepKey(),String(n))}catch(e){}
+  if(n===2||n===3){if(!selShot()&&S.shots[0])S.sel=S.shots[0].id}renderProject();const b=$("#briefPane");if(b)b.scrollTop=0;const st=$(`#steps [data-step="${n}"]`);if(st)st.focus()}
+function stepInfo(n){const sh=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).length,p=S.project||{};
+  if(n===1)return{done:!!(S.cast.length||S.products.length||S.locs.length),sub:`${S.cast.length} model${S.cast.length===1?"":"s"} · ${S.products.length} prod · ${S.locs.length} loc`};
+  if(n===2)return{done:sh>0,sub:sh?`${sh} shots · ${fmtTime(runtime())}`:"No shots yet"};
+  if(n===3)return{done:sh>0&&fr===sh,sub:sh?`${fr}/${sh} frames in`:"Needs shots"};
+  return{done:!!p.deckUrl,sub:p.deckUrl?"Deck exported":S.shots.filter(x=>x.status==="approved").length+" approved"}}
+function renderSteps(){const el=$("#steps");if(!S.pid){el.innerHTML="";return}const k=S.step||1;
+  el.innerHTML=`<div class="shome"><button class="ghost" data-act="home" title="All storyboards">← Storyboards</button></div><span class="sep">›</span>`
+   +STEPS.map((x,i)=>{const inf=stepInfo(x.n);return `${i?'<span class="sep">›</span>':""}<button class="st ${x.n===k?"on":""} ${inf.done&&x.n!==k?"done":""}" data-step="${x.n}" ${x.n===k?'aria-current="step"':""} title="${esc(x.d)}"><span class="no">${inf.done&&x.n!==k?"✓":x.n}</span><span style="min-width:0"><b>${x.t}</b><small>${esc(inf.sub)}</small></span></button>`}).join("")
+   +`<span class="sp"></span><div class="nav2">${k>1?`<button data-step="${k-1}">‹ Back</button>`:""}${k<4?`<button class="primary" data-step="${k+1}">Next: ${STEPS[k].t} ›</button>`:""}</div>`}
+function renderProject(){renderSteps();$("#project").classList.toggle("full",S.step===1||S.step===4);renderTop();renderBrief();renderViewer();renderInspector();renderSB();renderMeter()}
 function renderTop(){
   if(!S.pid)return;
   const p=S.project||{};
   $("#crumb").innerHTML=`<b>${esc(p.name||"Loading…")}</b>${p.product?" · "+esc(p.product):""}${p.kind==="topical"&&p.festival?" · "+esc(p.festival):p.row?" · "+esc(p.row):""}`;
   const has=S.shots.length>0;
-  $("#topActions").innerHTML=`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button><button data-act="prompts" ${has?"":"disabled"} title="Video prompts for Flow / Veo">Copy all prompts</button><button data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button><button data-act="export" ${has?"":"disabled"}>⇪ Export to Slides</button>${p.deckUrl?`<button data-act="share">Share deck</button>`:""}<button class="primary" data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`;
+  const k=S.step||1;
+  $("#topActions").innerHTML=k===2?`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button><button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`
+   :k===3?`<button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button><button class="primary" data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button>`
+   :k===4&&p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener" style="flex:none">Open deck ↗</a>`:"";
 }
 function grp(key,title,note,body){return `<details class="grp" data-grp="${key}" ${S.grp[key]?"open":""}><summary><span class="t">${title}</span>${note?`<span class="n">${note}</span>`:""}</summary><div class="body">${body}</div></details>`}
 function imgUrl(x){return x&&/^data:image\//.test(x)?x:""}
@@ -858,15 +908,19 @@ function renderBrief(){
   <div class="grid2"><div><div class="lbl">Lights &amp; shadows</div><input data-p="light" value="${esc(p.light)}" placeholder="Hard key from left"></div><div><div class="lbl">Product placement</div><input data-p="place" value="${esc(p.place)}" placeholder="Right third"></div></div>
   <div class="lbl">Look &amp; feel</div><textarea data-p="style" rows="3">${esc(p.style)}</textarea>
   <div class="lbl">Other notes</div><textarea data-p="cast" rows="2" placeholder="Anything else the frames should know">${esc(p.cast)}</textarea>`;
-  el.innerHTML=grp("film","Film","",film)+grp("script","Script &amp; brief","",script)
-   +grp("scenes","Scenes",scs.length?`${scs.length} scenes`:"1 scene",scenesB)
-   +grp("cast","Cast",`${S.cast.length} model${S.cast.length===1?"":"s"}`,cast)
-   +grp("prods","Products",`${S.products.length}`,prods)
-   +grp("locs","Location photos",`${S.locs.length}`,locs)
-   +grp("look","Look &amp; continuity","locked",look)
-   +grp("gen","Frame generator",GENS[genOf()].short,gen)
-   +grp("treat","Treatment","in every prompt",treat)
-   +grp("danger","Danger zone","",`<button class="ghost danger" data-act="delproj" style="width:100%">${S.confirmDel?"Click again to delete this film":"Delete film"}</button>`);
+  const k=S.step||1;
+  const danger=grp("danger","Danger zone","",`<button class="ghost danger" data-act="delproj" style="width:100%">${S.confirmDel?"Click again to delete this film":"Delete film"}</button>`);
+  if(k===1){el.innerHTML=`<div class="pagehead"><h2>Step 1 · Setup</h2><p>Who's in the film, what we're selling, where we shoot and how it should look. Everything here is locked into every frame prompt.</p></div>
+   <div class="setupGrid">${grp("film","Film","",film)+grp("cast","Cast",`${S.cast.length} model${S.cast.length===1?"":"s"}`,cast)+grp("prods","Products",`${S.products.length}`,prods)+grp("locs","Location photos",`${S.locs.length}`,locs)+grp("look","Look &amp; continuity","locked",look)+grp("treat","Treatment","in every prompt",treat)+danger}</div>
+   <div class="stepFoot"><button class="primary" data-step="2">Next: Shot briefs ›</button></div>`;return}
+  if(k===4){el.innerHTML=exportPage();return}
+  if(k===2){el.innerHTML=`<p class="hint" style="margin:12px 0 0">Step 2 · Write the shots: paste the script or break the brief, split into scenes, then set each shot's camera on the right.</p>`+grp("script","Script &amp; brief","",script)+grp("scenes","Scenes",scs.length?`${scs.length} scenes`:"1 scene",scenesB);return}
+  const fr=S.shots.filter(x=>frameSrc(x)).length;
+  el.innerHTML=`<p class="hint" style="margin:12px 0 0">Step 3 · Make a frame for every shot. Click a frame to check it full size.</p>
+   <div class="card" style="margin-top:10px;padding:12px"><b style="font-size:13px">${fr} of ${S.shots.length} frames in</b><div style="height:6px;border-radius:3px;background:var(--line);margin:8px 0 10px;overflow:hidden"><i style="display:block;height:100%;width:${S.shots.length?Math.round(fr/S.shots.length*100):0}%;background:var(--ok)"></i></div>
+   <button class="primary" data-act="frames" style="width:100%" ${S.shots.length?"":"disabled"}>✦ Generate frames${genOf()==="gemini"?" in Gemini":""}</button>
+   ${S.shots.length&&fr<S.shots.length?`<button style="width:100%;margin-top:6px" data-act="nextmissing">Go to next shot without a frame</button>`:""}</div>`
+   +grp("gen","Frame generator",GENS[genOf()].short,gen);
 }
 function overlaySVG(s){
   const st=`stroke="#e3c27a" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"`;
@@ -953,6 +1007,45 @@ let LAY=getLayout();
     if(dir[e.key]){e.preventDefault();e.stopPropagation();LAY[k]+=dir[e.key]*step;applyLayout(LAY,true)}else if(e.key==="Home"){e.preventDefault();LAY[k]=LAYOUT_DEF[k];applyLayout(LAY,true)}});
   let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>applyLayout(LAY),150)})})();
 
+function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).length,rt=runtime();
+  const cf=S.shots.filter(x=>continuityFlags(x).length).length,qc=S.shots.filter(needsQC).length;const cnt={};S.shots.forEach(x=>{cnt[x.status]=(cnt[x.status]||0)+1});
+  const isReel=p.format==="reel";const rtBad=n&&!isReel&&(rt<20||rt>40);
+  const chk=(ok,txt,btn)=>`<div class="chk"><span class="ic">${ok?'<span style="color:var(--ok)">✓</span>':'<span class="warn">⚠</span>'}</span><span class="tx">${txt}</span>${btn||""}</div>`;
+  const [W,H]=arOf(p);
+  return `<div class="pagehead"><h2>Step 4 · Review &amp; export</h2><p>Check the board, set approvals, then export the deck to Google Slides and share it.</p></div>
+  <div class="expGrid"><div class="vstack">
+   <div class="card"><h3>Ready to send?</h3>
+    ${chk(n>0,`${n} shot${n===1?"":"s"}${scenes().length?` in ${scenes().length} scenes`:""}`,n?"":`<button data-step="2">Add shots</button>`)}
+    ${chk(n&&fr===n,`${fr} of ${n} frames in`,fr<n?`<button data-step="3">Finish frames</button>`:"")}
+    ${chk(!cf,cf?`${cf} shot${cf>1?"s have":" has"} continuity warnings`:"No continuity warnings",cf?`<button data-gofirst="cont">Review</button>`:"")}
+    ${chk(!qc,qc?`${qc} shot${qc>1?"s mention":" mentions"} a number, offer or claim. QC before it goes to Yogesh.`:"Nothing to QC",qc?`<button data-gofirst="qc">Review</button>`:"")}
+    ${chk(!rtBad,`${fmtTime(rt)} runtime${rtBad?" (GRT films run 20–40s)":""}`)}
+    ${p.kind==="topical"?chk(!!p.festDate,`${esc(p.festival||"Festival")} date ${p.festDate?esc(p.festDate):"not set"} <span class="warn">⚑ Yogesh confirms</span>`,p.festDate?"":`<button data-step="1">Set date</button>`):""}
+   </div>
+   <div class="card" style="--arr:${W} / ${H}"><h3>Shots · approvals <span class="muted small" style="font-weight:400">${Object.keys(STATUS).map(k=>`${STATUS[k]}: ${cnt[k]||0}`).join(" · ")}</span></h3>
+    <div class="revGrid">${S.shots.map(x=>{const src=frameSrc(x);return `<div class="rev"><div class="th" ${src?`data-view="frame:${esc(x.id)}" style="background-image:url('${src}')" title="View full size"`:`data-goshot="${esc(x.id)}" title="Open in step 3"`}>${src?"":"No frame"}</div>
+     <div class="mt"><b>Shot ${shotCode(x)} · ${x.duration}s</b><span class="muted">${esc(x.size)}${x.action?" · "+esc(x.action.length>50?x.action.slice(0,50)+"…":x.action):""}</span><select data-st4="${esc(x.id)}" aria-label="Status for shot ${shotCode(x)}">${Object.keys(STATUS).map(k=>`<option value="${k}" ${x.status===k?"selected":""}>${STATUS[k]}</option>`).join("")}</select></div></div>`}).join("")||'<p class="muted">No shots yet.</p>'}</div>
+    ${n?`<div class="row"><button data-allst="yogesh">Send all to Yogesh</button><button data-allst="approved">Mark all approved</button></div>`:""}</div>
+  </div><div class="vstack">
+   <div class="card vstack"><h3>Google Slides</h3>
+    <button class="primary" data-act="export" ${n?"":"disabled"}>⇪ ${p.deckUrl?"Re-export":"Export"} to Google Slides</button>
+    ${p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button data-act="share">Share deck</button><p class="hint" style="margin:0">Last exported ${esc(ago(p.deckAt||0))}. Re-export after changes to make a fresh deck.</p>`:`<p class="hint" style="margin:0">Makes a deck in your Google Drive: cover, products and continuity, locations, then one slide per shot with its frame.</p>`}
+   </div>
+   <div class="card vstack"><h3>Other outputs</h3>
+    <button data-act="present" ${n?"":"disabled"}>▶ Play animatic</button>
+    <button data-act="shotlist" ${n?"":"disabled"}>Copy shot list for Sheets</button>
+    <button data-act="prompts" ${n?"":"disabled"}>Copy video prompts for Flow / Veo</button>
+    <p class="hint" style="margin:0">Take only approved shots to Flow or Veo, where video generation is paid.</p>
+   </div></div></div>`}
+document.addEventListener("click",e=>{
+  const st=e.target.closest("[data-step]");if(st&&S.pid){e.preventDefault();goStep(+st.dataset.step);return}
+  const gs=e.target.closest("[data-goshot]");if(gs){S.sel=gs.dataset.goshot;goStep(3);return}
+  const gf=e.target.closest("[data-gofirst]");if(gf){const t=S.shots.find(x=>gf.dataset.gofirst==="qc"?needsQC(x):continuityFlags(x).length);if(t){S.sel=t.id;S.igrp.cont=true;S.igrp.script=true;goStep(2)}return}
+  const al=e.target.closest("[data-allst]");if(al){const v=al.dataset.allst;S.shots.forEach(x=>{if(x.status!==v&&!(v==="yogesh"&&x.status==="approved"))saveShot(Object.assign({},x,{status:v}),0)});renderProject();toast(v==="approved"?"All shots marked approved":"All shots sent to Yogesh");return}
+  const nm=e.target.closest('[data-act="nextmissing"]');if(nm){const i=S.shots.indexOf(selShot());const t=S.shots.slice(i+1).concat(S.shots.slice(0,i+1)).find(x=>!frameSrc(x));if(t){S.sel=t.id;renderProject()}return}
+});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.st4)return;const x=S.shots.find(y=>y.id===t.dataset.st4);if(x){saveShot(Object.assign({},x,{status:t.value}),0);renderSteps();renderSB()}});
+
 function renderViewer(){
   const v=$("#viewer");const [W,H]=arOf(S.project);
   v.style.setProperty("--ar",W/H);v.style.setProperty("--arr",W+" / "+H);
@@ -962,7 +1055,7 @@ function renderViewer(){
     $("#vnav").innerHTML="";return;
   }
   const i=S.shots.indexOf(s);const src=frameSrc(s);
-  v.innerHTML=`${src?`<img class="frame" alt="Shot ${i+1} frame" src="${src}" data-view="frame:${esc(s.id)}" title="Click to view full size">`:`<div class="ph"><b>${esc(s.size)} · ${esc(s.angle)}</b><span>${S.sample?"Generate a frame, then paste (Ctrl/Cmd+V) or drop it here.":"Generate a frame, then paste (Ctrl/Cmd+V) or drop it here."}</span></div>`}
+  v.innerHTML=`${src?`<img class="frame" alt="Shot ${i+1} frame" src="${src}" data-view="frame:${esc(s.id)}" title="Click to view full size">`:`<div class="ph"><b>${esc(s.size)} · ${esc(s.angle)}</b><span>${(S.step||1)===2?"Frames come in step 3. Set the camera and continuity on the right.":"Generate a frame, then paste (Ctrl/Cmd+V) or drop it here."}</span></div>`}
   ${overlaySVG(s)}
   <span class="vb tl">${sceneOf(s)?"Shot ":""}${shotCode(s)} · ${esc(s.size)} · ${esc(s.angle)}</span>
   <span class="vb tr">${ICON[s.move]||""} ${esc(s.move)} · ${s.lens}mm · ${s.duration}s</span>
@@ -1005,15 +1098,12 @@ function renderInspector(force){
   const prompts=`<div class="lbl">Image prompt</div><pre class="prompt">${esc(framePrompt(s))}</pre><div class="row"><button data-act="copyimg">Copy image prompt</button></div>
   <div class="lbl">Video prompt <span>Flow / Veo, after approval</span></div><pre class="prompt" id="promptBox">${esc(videoPrompt(s))}</pre><div class="row"><button data-act="copyprompt">Copy video prompt</button></div>`;
   el.innerHTML=`<div class="insHead"><b>Shot ${shotCode(s)}</b><select data-s="status">${Object.keys(STATUS).map(k=>`<option value="${k}" ${s.status===k?"selected":""}>${STATUS[k]}</option>`).join("")}</select></div>`
-   +igrp("script","Script","",script)
-   +igrp("camera","Camera",`${s.size} · ${s.lens}mm`,camera)
-   +igrp("cont","Continuity",fl.length?`<span class="warn">⚠ ${fl.length}</span>`:"✓",cont)
-   +igrp("frame","Frame",frameSrc(s)?"✓ in":"",frame)
-   +igrp("prompts","Prompts","copy",prompts)
+   +((S.step||1)===3?igrp("frame","Frame",frameSrc(s)?"✓ in":"",frame)+igrp("prompts","Prompts","copy",prompts)+(fl.length?igrp("cont","Continuity",`<span class="warn">⚠ ${fl.length}</span>`,cont):"")
+     :igrp("script","Script","",script)+igrp("camera","Camera",`${s.size} · ${s.lens}mm`,camera)+igrp("cont","Continuity",fl.length?`<span class="warn">⚠ ${fl.length}</span>`:"✓",cont))
    +`<div class="row" style="margin-top:12px"><button data-act="dup">Duplicate shot</button><button class="ghost danger" data-act="delshot">Delete shot</button></div>`;
 }
 function thumb(s){const src=frameSrc(s);return src?`<img alt="" src="${src}" draggable="false">`:""}
-function renderSB(){
+function renderSB(){renderSteps();if(S.step===4&&S.pid&&!$("#briefPane").contains(document.activeElement))$("#briefPane").innerHTML=exportPage();
   const el=$("#sb");if(!S.pid){el.innerHTML="";return}
   const sel=selShot();const si=sel?S.shots.indexOf(sel):-1;
   let t=0;
@@ -1229,6 +1319,7 @@ document.addEventListener("click",e=>{
     case"extend":extendShot();break;
     case"add":addShot(b.dataset.scene||"");break;
     case"addscene":addScene();break;
+    case"home":goHome();break;
     case"dup":dupShot();break;
     case"delshot":delShot();break;
     case"sketch":sketchFrame();break;
