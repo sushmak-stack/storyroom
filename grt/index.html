@@ -347,6 +347,87 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .dism button{padding:2px 8px;font-size:11px}
 .lnkbtn{background:none;border:0;padding:0 2px;color:var(--gold);text-decoration:underline;font-size:inherit;cursor:pointer;box-shadow:none}
 .sbanner li .lnkbtn{font-size:11.5px;margin-left:4px;opacity:.85}
+/* tools drawer */
+.toolsBtn{flex:none;display:flex;align-items:center;gap:8px}
+.toolsBtn .amt{font:11px var(--mono);color:var(--muted)}
+.toolsBtn.note::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.tools{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.55);z-index:45;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease;visibility:hidden}
+.tools.open{transform:none;visibility:visible}
+@media (prefers-reduced-motion:reduce){.tools{transition:none}}
+.toolsHead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.toolsHead b{font:800 18px var(--serif)}
+#toolsBody{overflow:auto;padding:4px 16px 28px;flex:1}
+.tsec{border-bottom:1px solid var(--line);padding:14px 0}
+.tsec:last-child{border-bottom:0}
+.tsec h4{margin:0 0 9px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tbtns{display:flex;flex-direction:column;gap:6px}
+.tbtns button{text-align:left}
+.tcheck{display:flex;gap:9px;align-items:center;font-size:13px;padding:4px 0}
+.tcheck input{width:auto}
+.tools .banner{border:1px solid #3d3120;border-radius:8px}
+.genline{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+/* quick board */
+.qbdone .big{font:800 30px/1.1 var(--serif);margin:2px 0 4px}
+.qbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.qbgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px;min-height:74px;white-space:normal;line-height:1.3}
+.qbgrid button small{color:var(--muted);font-size:11.5px;font-weight:400}
+.qbgrid button.primary small{color:var(--onacc);opacity:.75}
+.qbthumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.qbthumbs img{height:54px;border-radius:4px;border:1px solid var(--line);background:#f3f0e8}
+.hero{max-width:900px;margin:8px auto 34px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.heroPill{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 14px}
+.hero h1{margin:0;font:800 clamp(30px,4.6vw,54px)/1.04 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.hero h1 span{color:#8d929b}
+.heroSub{margin:0;color:var(--muted);font-size:16px;max-width:640px}
+.heroBox{width:100%;max-width:760px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px 12px 10px;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.heroBox:focus-within{border-color:#4a4f58}
+.heroBox textarea{border:0;background:transparent;resize:vertical;min-height:72px;font-size:16px;padding:4px 6px;box-shadow:none}
+.heroBox textarea:focus{outline:none}
+.heroBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.heroBar select{width:auto;padding:6px 10px;font-size:13px}
+.heroBar .sp{flex:1}
+.heroGo{width:42px;height:42px;padding:0;border-radius:10px;font-size:18px}
+.heroChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hchip{padding:8px 16px;border-radius:10px;font-size:14px;background:transparent}
+.hchip.on{background:var(--panel2);border-color:#5a606a;color:var(--text)}
+.boardsH{margin:0;font:800 22px var(--serif)}
+.qbstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 2px;padding:6px;background:#f3efe6;border-radius:8px}
+.qbstrip figure{margin:0}
+.qbstrip img{width:100%;display:block;border:2px solid #1d1d1d;background:#f3efe6}
+.qbstrip figcaption{font:10.5px var(--mono);color:#333;padding:3px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toolsBtn .amt.plus::after{content:" " attr(data-plus);color:var(--gold)}
+.homeBtns{display:flex;gap:8px;flex-wrap:wrap}
+.tag.quick{color:var(--gold)}
+.gemsteps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.gemsteps .gs{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.gemsteps .gs p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.gemsteps .gs p b{color:var(--text)}
+.gemsteps .drop{margin:0;padding:14px}
+@media (max-width:640px){.gemsteps{grid-template-columns:1fr}}
+.gemlist{max-height:38vh;overflow:auto;margin-top:6px}
+.gemrow{display:flex;gap:10px;align-items:center;padding:6px 6px;border-top:1px solid var(--line);border-radius:6px}
+.gemrow.next{background:#211b10;outline:1px solid var(--acc)}
+.gemrow>b{width:34px;font:600 12px var(--mono)}
+.gemrow .gth{width:64px;height:36px;border-radius:4px;background:#08090a;overflow:hidden;flex:none}
+.gemrow .gth img{width:100%;height:100%;object-fit:cover}
+.gemrow .gtx{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gemrow .gok{color:var(--ok);font-size:12px}
+.gemrow .gnext{color:var(--gold);font:11px var(--mono)}
+.gemrow button{padding:4px 9px;font-size:12px}
+.tools .meter{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;padding:0;background:none;grid-column:auto}
+.toolsBtn{margin-left:8px}.toolsBtn .amt:empty{display:none}
+.gemrow.next{background:var(--warnbg)}
+.gemrow .gth{background:var(--deep)}
+.hero h1 span{color:var(--gold)}
+/* panels never wider than themselves */
+.brief,.inspector{scrollbar-gutter:stable}
+.brief button,.brief .btnlink,.inspector button,.inspector .btnlink{white-space:normal;min-width:0;max-width:100%;overflow-wrap:break-word;line-height:1.3}
+.brief .row>*,.brief .grid2>*,.brief .chips>*,.inspector .row>*,.inspector .grid2>*,.inspector .chips>*{min-width:0}
+.brief .grid2,.inspector .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.brief input,.brief select,.brief textarea,.brief pre,.inspector input,.inspector select,.inspector textarea,.inspector pre{min-width:0;max-width:100%}
+.inspector input[type=range]{width:100%;margin:6px 0 0;box-sizing:border-box}.inspector .insHead b{white-space:nowrap}
+
+.brief .row,.inspector .row{flex-wrap:wrap}.brief .row>button,.brief .row>.btnlink,.inspector .row>button,.inspector .row>.btnlink{flex:1 1 calc(50% - 4px)}
 </style>
 </head>
 <body>
@@ -355,6 +436,7 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
     <div class="brand" id="homeBtn"><i></i>Storyroom <span style="font:600 13px var(--mono);color:var(--gold);letter-spacing:.08em">· GRT</span></div>
     <div class="crumb" id="crumb"></div>
     <div class="topActions" id="topActions"></div>
+    <button class="toolsBtn" id="toolsBtn" data-act="tools" aria-expanded="false" aria-controls="tools">☰ Tools<span class="amt" id="toolsAmt"></span></button>
   </header>
   <nav id="steps" class="steps hidden" aria-label="Storyboard steps"></nav>
   <div id="banner" class="banner hidden"></div>
@@ -370,9 +452,12 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
     <button class="rz l" data-rz="lw" aria-label="Resize left panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
     <button class="rz r" data-rz="rw" aria-label="Resize shot panel (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
     <button class="rz b" data-rz="sbh" aria-label="Resize Scenebuilder height (drag, or use arrow keys; double-click to reset)" title="Drag to resize · double-click to reset"></button>
-    <div class="meter" id="meter"></div>
   </main>
 </div>
+<aside id="tools" class="tools" aria-label="Tools">
+  <div class="toolsHead"><b>Tools</b><button class="ghost" data-act="closetools" aria-label="Close tools">×</button></div>
+  <div id="toolsBody"><div id="toolsDyn"></div><div class="tsec" id="budgetSec"><h4>Claude budget</h4><div class="meter" id="meter"></div></div></div>
+</aside>
 <div id="present" class="present hidden"></div>
 <div id="modal" class="modalBack hidden"></div>
 <div id="lb" class="lb hidden" role="dialog" aria-modal="true" aria-label="Image viewer"></div>
@@ -390,6 +475,21 @@ const ANGLES=["Eye level","Low angle","High angle","Overhead","Dutch tilt","Over
 const MOVES=["Static","Pan left","Pan right","Tilt up","Tilt down","Dolly in","Dolly out","Truck left","Truck right","Crane up","Crane down","Orbit","Handheld","Drone / aerial","Zoom in","Rack focus","Turntable 360","Light sweep"];
 const LENSES=[16,24,35,50,85,100,135];
 const ICON={"Static":"■","Pan left":"←","Pan right":"→","Tilt up":"↑","Tilt down":"↓","Dolly in":"⇥","Dolly out":"⇤","Truck left":"⇠","Truck right":"⇢","Crane up":"⇡","Crane down":"⇣","Orbit":"↻","Handheld":"≈","Drone / aerial":"✈","Zoom in":"⊕","Rack focus":"◎","Turntable 360":"⟳","Light sweep":"✧"};
+const FRAME_STYLES={
+  photoreal:{label:"Photoreal",lead:"Photoreal cinematic storyboard frame",svg:null},
+  ink:{label:"Ink & amber wash",lead:"Storyboard illustration in graphite and ink linework on paper with a warm amber and gold watercolour wash for light and cool grey shadows",svg:"Style: graphite and ink storyboard illustration. Start with a full-size paper rect (#f3efe6). Draw linework in dark ink (#232323, #4a4a4a), stroke-linecap round, stroke widths 2-7, with a warm wash: flat fills in amber and gold (#f2c38b, #e5b04b, #c9a24b) for light, skin and the jewellery, and cool greys (#c9c4b8, #8f8c86) for shadows."},
+  pencil:{label:"Pencil sketch",lead:"Rough graphite pencil storyboard sketch on off-white paper, loose confident lines and grey tonal shading, no colour",svg:null},
+  comic:{label:"Comic colour",lead:"Bold inked comic-panel storyboard frame with flat muted colours and strong blacks",svg:"Style: bold inked comic panel. Start with a full-size paper rect (#f4efe4). Thick black outlines (#151515, widths 5-9) and flat muted colour fills (#e8d5b0, #c9a24b, #b8292f, #681015, #3d4450)."},
+  flat:{label:"Flat design",lead:"Clean flat graphic-design key visual with bold simple shapes, a clear empty headline area and generous copy space",svg:"Style: flat graphic-design layout. Start with a full-size background rect (#FFF7DE). Use clean flat shapes in 3-4 colours (#681015, #B8292F, #C9A24B, #E8DCC4), a large empty rounded block where the headline will go, a simple illustration of the jewellery, no outlines heavier than 3."}};
+const GRT_KINDS={
+  bau:{label:"BAU product film",kind:"bau",aspect:"16:9",style:"photoreal",ph:"Gold Row 1: a young bride's mother opens a velvet box, holds the temple necklace up to the window light, then fastens it on her daughter...",plan:"This is a 20-40s GRT BAU product film. Establish the moment, then move into the jewellery: close-ups and macro inserts that show the design, the craft and the sparkle, and end on a clean end frame with copy space."},
+  topical:{label:"Festival topical",kind:"topical",aspect:"16:9",style:"photoreal",ph:"Diwali topical: three generations light diyas together; the grandmother passes down a gold kasu mala...",plan:"This is a GRT festival topical. Lead with the festival ritual and family emotion, weave the jewellery in naturally, and close on a festive end frame with copy space for the greeting."},
+  reel:{label:"Reel",kind:"bau",aspect:"9:16",style:"photoreal",ph:"Reel: quick cuts of a stack of gold bangles, she spins and the bangles catch the light, ends on the logo...",plan:"This is a vertical 9:16 reel. Hook in the first 2 seconds, fast cuts on beats, keep the jewellery centred in the vertical frame, and end on a logo frame."},
+  focus:{label:"Product focus",kind:"bau",aspect:"1:1",style:"photoreal",ph:"Product focus: a diamond pendant rotates on a cream plinth, light sweeps across the stones...",plan:"This is a product-focus film. Mostly macro and close-up coverage of the piece itself: turntable moves, light sweeps and detail inserts, minimal talent, clean background."}};
+const CAST_KINDS={head:"Headshot (face reference)",full:"Full body in costume",sheet:"Character sheet (front, 3/4, profile)"};
+const DRIVE_TYPES=["application/vnd.google-apps.document","application/vnd.google-apps.spreadsheet","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/pdf","text/plain"];
+function styleOf(p){p=p||S.project||{};return FRAME_STYLES[p.frameStyle]||FRAME_STYLES.photoreal}
+function filmFor(p){p=p||S.project||{};return `GRT Jewellers ${(p.product||"Gold").toLowerCase()} film`}
 const ASPECTS={"16:9":[1600,900],"9:16":[900,1600],"1:1":[1200,1200],"4:5":[1080,1350]};
 const STATUS={draft:"Draft",internal:"Internal review",yogesh:"⚑ With Yogesh",approved:"Approved by Yogesh"};
 const PRODUCTS=["Gold","Diamond","Silver","Silver Articles"];
@@ -570,8 +670,8 @@ function freeUrl(s){const [W,H]=arOf(S.project);const k=Math.min(1,1024/Math.max
   return "https://image.pollinations.ai/prompt/"+encodeURIComponent(pr)+"?width="+w+"&height="+h+"&seed="+seedOf()+"&nologo=true"}
 function shotNo(s){return S.shots.indexOf(s)+1}
 function geminiPrompt(s){const n=S.shots.length,i=shotNo(s);const p=S.project||{};
-  const fp=framePrompt(s).replace(/^Photoreal cinematic storyboard frame, [^.]*\.\s*/,"");
-  return `Frame ${i} of ${n}. Generate one ${p.aspect||"16:9"} photoreal image. ${castOf(s).length?"Everyone in frame must look identical to their reference photo and to earlier frames. ":""}${fp}`}
+  const fp=framePrompt(s).replace(/^[^.]*\.\s*/,"");
+  return `Frame ${i} of ${n}. Generate one ${p.aspect||"16:9"} image in this style: ${styleOf(p).lead}. ${castOf(s).length?"Everyone in frame must look identical to their reference photo and to earlier frames. ":""}${fp}`}
 function geminiSession(){const p=S.project||{};const n=S.shots.length;
   const list=S.shots.map((s,i)=>`${i+1}. ${s.size}, ${s.angle.toLowerCase()}, ${s.lens}mm, ${s.move.toLowerCase()} · ${s.action||"(see frame prompt)"}${shotProds(s).length?" · "+shotProds(s).map(x=>"Prd "+x.no).join(", "):""}${castOf(s).length?" · "+castOf(s).map(m=>"Model "+m.no).join(" + "):""}${shotLoc(s)?" · Loc "+shotLoc(s).no:""}${s.outfit&&s.outfit.trim()?" · outfit change: "+s.outfit:""}`).join("\n");
   let k=0;const refs=S.cast.filter(m=>m.photo).map(m=>`${++k}) ${mLabel(m)} face`).concat(S.products.map(pr=>`${++k}) ${prodLabel(pr)}`)).concat(S.locs.map(l=>`${++k}) location photo ${locLabel(l)}`)).filter(Boolean);
@@ -584,7 +684,8 @@ The jewellery is always the hero: sharp, readable and catching the light. Never 
 Shot list:
 ${list}
 
-Generate frame 1 now. I'll ask for each next frame by number.`}
+Style for every frame: ${styleOf(p).lead}.
+Generate frame 1 now. Each time I reply "next", generate the next frame on the list. Above each image write "Frame N" in your reply (never inside the image). Keep going until frame ${n}.`}
 const DRESSES=["Kanjivaram silk saree","Kanchi silk saree, minimal Nalli-style","Gold beige tissue saree","Half-saree / pavadai davani","Lehenga with sweetheart-neckline blouse","Sleeveless kurta set with shawl","Pastel evening gown","Indo-western drape","Custom (describe below)"];
 const COLOURS=["Pastel pink","Gold beige","Icy blue","Emerald green","Crimson red","Ivory","Lavender","Maroon","Mustard yellow","Navy"];
 const TODS=["Golden hour","Bright day, soft window light","Evening, warm lamps","Night, festive lights","Studio, controlled light"];
@@ -620,7 +721,7 @@ function framePrompt(s){
   const p=S.project||{};const t=talentLine(s);
   const tr=[p.bg&&`background ${p.bg}`,p.props&&`props: ${p.props}`,p.light&&`lighting: ${p.light}`,p.place&&`product placement: ${p.place}`].filter(Boolean).join("; ");
   const pr=shotProds(s);const lock=continuityLock(s);
-  return [`Photoreal cinematic storyboard frame, ${p.aspect||"16:9"}.`,`${s.size} shot, ${s.angle.toLowerCase()}, ${s.lens}mm lens${s.move!=="Static"?`, start of a ${s.move.toLowerCase()} move`:""}.`,sceneLine(s),s.action,t,pr.length?`Jewellery in frame: ${pr.map(prodLabel).join(", ")}. Reproduce ${pr.length>1?"each piece":"the piece"} exactly as in my product reference photo${pr.length>1?"s":""}: same design, stones, metal colour and proportions.`:`Hero product: GRT ${p.product||"Gold"} jewellery, sharp, readable and catching the light.`,outfitOf(s)?`Wardrobe: ${outfitOf(s)}.`:"",shotLoc(s)?`Location: the real place in my location photo ${locLabel(shotLoc(s))}. Match its architecture, layout, wall and floor finishes and colours exactly; keep it clean and art-directed for a premium jewellery film, and frame it for a ${s.size.toLowerCase()} from a ${s.angle.toLowerCase()}.`:"",lock?`Continuity lock (identical in every frame): ${lock}.`:"",continuityLine(s),tr?`Treatment: ${tr}.`:"",p.style?`Look: ${p.style}`:"",/end frame/i.test(s.action)?"Leave clean copy space for the logo and super.":"","No text, logos or watermarks in the image."].filter(Boolean).join(" ");
+  return [`${styleOf().lead}, ${p.aspect||"16:9"}.`,`${s.size} shot, ${s.angle.toLowerCase()}, ${s.lens}mm lens${s.move!=="Static"?`, start of a ${s.move.toLowerCase()} move`:""}.`,sceneLine(s),s.action,t,pr.length?`Jewellery in frame: ${pr.map(prodLabel).join(", ")}. Reproduce ${pr.length>1?"each piece":"the piece"} exactly as in my product reference photo${pr.length>1?"s":""}: same design, stones, metal colour and proportions.`:`Hero product: GRT ${p.product||"Gold"} jewellery, sharp, readable and catching the light.`,outfitOf(s)?`Wardrobe: ${outfitOf(s)}.`:"",shotLoc(s)?`Location: the real place in my location photo ${locLabel(shotLoc(s))}. Match its architecture, layout, wall and floor finishes and colours exactly; keep it clean and art-directed for a premium jewellery film, and frame it for a ${s.size.toLowerCase()} from a ${s.angle.toLowerCase()}.`:"",lock?`Continuity lock (identical in every frame): ${lock}.`:"",continuityLine(s),tr?`Treatment: ${tr}.`:"",p.style?`Look: ${p.style}`:"",/end frame/i.test(s.action)?"Leave clean copy space for the logo and super.":"","No text, logos or watermarks in the image."].filter(Boolean).join(" ");
 }
 function ctx(){const p=S.project||{};return `${S.products.length?`Products to feature (use these numbers): ${S.products.map(prodLabel).join("; ")}.\n`:""}${continuityLock()?`Continuity lock for every shot: ${continuityLock()}.\n`:""}${scenes().length?`Scenes (in order): ${scenes().map(sc=>`${scNo(sc)}) ${sc.name||"untitled"}${sc.loc&&locById(sc.loc)?" at "+locLabel(locById(sc.loc)):""}${sc.tod?", "+sc.tod:""}${sc.note?": "+sc.note:""}`).join("; ")}.\n`:""}Client: GRT Jewellers (South India). ${p.kind==="topical"?`Festival topical: ${p.festival||"(festival)"}${p.festDate?" on "+p.festDate:""}, ${TIERS[p.tier]||""}.`:`BAU ${p.row||""}.`} Product line: ${p.product||"Gold"}.\nTreatment: background ${p.bg||"(open)"}; props ${p.props||"(open)"}; lights & shadows ${p.light||"(open)"}; product placement ${p.place||"(open)"}.\nFormat: ${p.aspect||"16:9"} video.\nBrief / script:\n${p.brief||"(none)"}\nLook & feel: ${p.style||"(none)"}\nCharacters & ingredients: ${p.cast||"(none)"}${S.cast.length?`\nCast (use these labels): ${S.cast.map(m=>`${mLabel(m)}${m.look?": "+m.look:""}${dressOf(m)?", wearing "+dressOf(m):""}`).join("; ")}`:""}${S.locs.length?`\nLocations: ${S.locs.map(locLabel).join("; ")}`:""}`}
 
@@ -670,16 +771,17 @@ function cleanSVG(txt){
   const out=new XMLSerializer().serializeToString(svg);
   return out.length<200000?out:null;
 }
-async function sketchFrame(mode){mode=mode==="paint"?"paint":"sketch";
-  const s=selShot();if(!s||!S.sample)return;
-  const [W,H]=arOf(S.project);const id=s.id;const p=S.project||{};
-  if(!canSpend(mode))return;
-  S.busy[id]=mode;renderInspector(true);
+async function sketchFrame(mode){const s=selShot();if(s)return sketchShotG(s.id,mode,false)}
+async function sketchShotG(id,mode,quiet){mode=mode==="paint"?"paint":"sketch";
+  const s=S.shots.find(x=>x.id===id);if(!s||!S.sample)return false;
+  const [W,H]=arOf(S.project);const p=S.project||{};let ok=false;
+  if(!canSpend(mode))return false;
+  S.busy[id]=mode;if(!quiet)renderInspector(true);
   try{
     let imgOk=false;try{const l=await S.sample.limits();imgOk=!!(l&&l.images)}catch(e){}
     const refs=[];if(imgOk){castOf(s).forEach(m=>{if(imgUrl(m.photo))refs.push({b:m.photo,t:`${mLabel(m)} (face, hair, skin tone)`})});(s.prods||[]).map(prodById).filter(Boolean).forEach(pr=>{if(imgUrl(pr.photo))refs.push({b:pr.photo,t:`Prd ${pr.no}${pr.name?" "+pr.name:""} (exact jewellery design)`})});const l=shotLoc(s);if(l&&imgUrl(l.photo))refs.push({b:l.photo,t:`${locLabel(l)} (architecture, layout, finishes)`})}
     const R5=refs.slice(0,5);
-    const style=mode==="paint"
+    const fsv=styleOf(p).svg;const style=fsv&&mode==="paint"?fsv+" Realistic proportions and perspective, rich detail.":mode==="paint"
       ?`Style: a polished, painterly COLOUR storyboard illustration, like a film pre-visualisation painting. Realistic proportions and anatomy, believable perspective, volumetric light and cast shadows. Palette from the film: deep maroon #681015, GRT red #B8292F, warm gold #C9A24B/#E3C27A, cream #FFF7DE, plus natural skin tones and set colours. Use <defs> with linearGradient and radialGradient for light falloff, skin and fabric shading, and a radial glow/specular highlights where light hits the gold. You may use one <filter> with feGaussianBlur for soft light and one with feTurbulence for subtle paper/canvas grain.`
       :`Style: a detailed, realistic CHARCOAL/GRAPHITE storyboard drawing by a senior storyboard artist. Realistic proportions and anatomy, believable perspective, tonal shading in 5-7 grey values (#1e1e1e to #efece4), cross-hatching for form, soft gradients for light falloff, crisp highlights on the jewellery, cast shadows on the set. Use <defs> with linearGradient/radialGradient for tone, and one <filter> with feTurbulence for paper grain. Monochrome except an optional faint warm-gold tint (#c9a24b at low opacity) on the jewellery.`;
     const Q=`You are an expert storyboard illustrator. Draw ONE storyboard frame as a single, self-contained SVG.
@@ -702,9 +804,9 @@ ${shotLoc(s)?`Location: ${locLabel(shotLoc(s))}.`:""}`;
     const svg=cleanSVG(String(r.text||""));
     if(!svg)throw new Error(r.truncated?"too long":"bad svg");
     const cur=S.shots.find(x=>x.id===id);
-    if(cur){const n=Object.assign({},cur,{sketch:svg,sketchKind:mode,image:""});saveShot(n,0)}
-  }catch(e){if(e&&e.code)aiErr(e);else toast(e&&e.message==="too long"?"The drawing came back too long to save. Try again.":"Couldn't read the drawing. Try again.")}
-  delete S.busy[id];renderProject();
+    if(cur){const n=Object.assign({},cur,{sketch:svg,sketchKind:mode,image:""});saveShot(n,0);ok=true}
+  }catch(e){if(quiet){if(e&&(e.code==="budget"||/budget|limit|rate/i.test(String(e.message||""))))S.qbStop=true}else if(e&&e.code)aiErr(e);else toast(e&&e.message==="too long"?"The drawing came back too long to save. Try again.":"Couldn't read the drawing. Try again.")}
+  delete S.busy[id];if(!quiet)renderProject();return ok;
 }
 
 /* ---------- shots ---------- */
@@ -726,7 +828,7 @@ function meter(kind,inText,outText,extraIn,label,floorInr){
   let usd=(inT*RATE_IN+outT*RATE_OUT)/1e6;if(floorInr&&usd*INR<floorInr)usd=floorInr/INR;const cr=+(usd*INR).toFixed(4);
   const u=usage();const entry={t:Date.now(),kind,label:label||"",inT,outT,usd,cr};
   const next={inr:+(u.inr+cr).toFixed(4),inTok:u.inTok+inT,outTok:u.outTok+outT,usd:u.usd+usd,n:u.n+1,frames:u.frames,last:entry,log:[entry].concat(u.log).slice(0,40)};
-  S.project=Object.assign({},S.project,{usage:next});saveProject(0);renderMeter();
+  S.project=Object.assign({},S.project,{usage:next});saveProject(0);renderMeter();S.lastCost={cr};flashCost(cr);
 }
 function overBudget(){return remaining()<=0}
 function estLabel(kind){return ` · ~${rs(EST[kind]||2)}`}
@@ -783,7 +885,7 @@ function shotGaps(x){return [!(x.action||"").trim()&&"action",!imgUrl(x.image)&&
 function readyShots(){return S.shots.filter(x=>!shotGaps(x).length)}
 function exportConfirm(){S.pick=new Set(readyShots().map(x=>x.id));renderPick()}
 function renderPick(){const p=S.project||{};const sg=exportGaps();const pk=S.pick;const n=pk.size;
-  const row=x=>{const ok=!shotGaps(x).length;const src=imgUrl(x.image)||(x.sketch?frameSrc(x):"");return `<label class="pkrow ${ok?"":"wip"}"><input type="checkbox" data-pick="${esc(x.id)}" ${pk.has(x.id)?"checked":""}><span class="pkth" style="${src?`background-image:url('${src}')`:""}"></span><span class="pktx"><b>Shot ${shotCode(x)}</b> · ${x.duration}s${x.action?` · <span class="muted">${esc(x.action.length>60?x.action.slice(0,60)+"…":x.action)}</span>`:""}${ok?"":`<br><span class="warn">⚠ Not finished: missing ${esc(shotGaps(x).join(", "))}. Goes in as WIP with ${x.sketch?"its sketch":"a 'Frame pending' panel"}.</span>`}</span></label>`};
+  const row=x=>{const ok=!shotGaps(x).length;const src=imgUrl(x.image)||(x.sketch?frameSrc(x):"");return `<label class="pkrow ${ok?"":"wip"}"><input type="checkbox" data-xpick="${esc(x.id)}" ${pk.has(x.id)?"checked":""}><span class="pkth" style="${src?`background-image:url('${src}')`:""}"></span><span class="pktx"><b>Shot ${shotCode(x)}</b> · ${x.duration}s${x.action?` · <span class="muted">${esc(x.action.length>60?x.action.slice(0,60)+"…":x.action)}</span>`:""}${ok?"":`<br><span class="warn">⚠ Not finished: missing ${esc(shotGaps(x).join(", "))}. Goes in as WIP with ${x.sketch?"its sketch":"a 'Frame pending' panel"}.</span>`}</span></label>`};
   const scs=scenes();
   const list=scs.length?scs.map(sc=>{const ss=sceneShots(sc);return `<div class="pksc"><b>${esc(scLabel(sc))}</b>${ss.length?`<button class="ghost" data-pickscene="${esc(sc.id)}">Only this scene</button>`:""}</div>`+ss.map(row).join("")}).join(""):S.shots.map(row).join("");
   openModal(`<h2>Export to Google Slides</h2><p class="muted small" style="margin:0 0 8px">Tick the shots to put in the deck. Finished shots are ticked for you. You can also tick unfinished ones: they go in marked WIP.</p>
@@ -794,7 +896,7 @@ function renderPick(){const p=S.project||{};const sg=exportGaps();const pk=S.pic
   <div class="row"><button data-close>Cancel</button><button class="primary" data-act="exportgo" ${n?"":"disabled"}>⇪ Export ${n} shot${n===1?"":"s"}</button></div>`)}
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pdate)return;const id=t.dataset.pdate;const p=(S.projects||[]).find(x=>x.id===id);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;
   const n=Object.assign({},p,{date:t.value});delete n.id;Store.putProject(id,n);p.date=t.value;const lab=t.parentNode.querySelector("span");if(lab)lab.textContent=fmtDay(t.value,1);toast("Date set to "+fmtDay(t.value))});
-document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pick||!S.pick)return;if(t.checked)S.pick.add(t.dataset.pick);else S.pick.delete(t.dataset.pick);const l=$(".pklist");const st=l?l.scrollTop:0;renderPick();const l2=$(".pklist");if(l2)l2.scrollTop=st});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.xpick||!S.pick)return;if(t.checked)S.pick.add(t.dataset.xpick);else S.pick.delete(t.dataset.xpick);const l=$(".pklist");const st=l?l.scrollTop:0;renderPick();const l2=$(".pklist");if(l2)l2.scrollTop=st});
 document.addEventListener("click",e=>{if(!S.pick)return;
   if(e.target.closest("[data-pickall]")){S.pick=new Set(readyShots().map(x=>x.id));renderPick();return}
   if(e.target.closest("[data-pickevery]")){S.pick=new Set(S.shots.map(x=>x.id));renderPick();return}
@@ -1016,7 +1118,15 @@ function renderHome(){
   else if(!ps.length)body=`<div class="empty"><p style="font-size:16px;color:var(--text);margin:0 0 6px">No GRT films yet</p><p style="margin:0 0 16px">Start from the 30s product film structure, or paste a brief and let Claude break it into shots.</p><button class="primary" data-act="new">+ New GRT film</button></div>`;
   else{const F=S.filter||"All";const rg=homeRange(ps);const shown=ps.filter(p=>(F==="All"||(F==="Topicals"?p.kind==="topical":p.product===F))&&projDate(p)>=rg.from&&projDate(p)<=rg.to);
   body=insightCard(ps.filter(p=>projDate(p)>=rg.from&&projDate(p)<=rg.to),rg)+`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))} · <label class="pdate" title="Storyboard date. Click to change."><input type="date" data-pdate="${esc(p.id)}" value="${esc(projDate(p))}" aria-label="Date for ${esc(p.name||"storyboard")}"><span>${esc(fmtDay(projDate(p),1))}</span></label></span></div></div>`}).join("")}</div>`:`<div class="empty">No ${F==="All"?"":esc(F)+" "}boards dated ${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))}. Widen the dates or pick All time.</div>`)}
-  $("#home").innerHTML=`<div class="homeHead"><div><h1>GRT Jewellers storyboards</h1><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div><div class="hright">${ps&&ps.length?rangeBar(ps,homeRange(ps)):""}${ps&&ps.length?`<button class="primary" data-act="new">+ New GRT film</button>`:""}</div></div>${body}`;
+  const hk=S.heroKind||"bau";const HK=GRT_KINDS[hk];
+  const hero=`<section class="hero"><span class="heroPill">GRT Jewellers · storyboards from a script</span><h1>Storyboard every GRT film,<br><span>shot by shot.</span></h1>
+  <p class="heroSub">Paste the PRISM script or describe the film. Storyroom plans the coverage and sketches a frame for each shot.</p>
+  <div class="heroBox"><textarea id="heroIn" rows="3" aria-label="Script or film description" placeholder="${esc(HK.ph)}">${esc(S.heroText||"")}</textarea>
+  <div class="heroBar"><select id="heroProd" aria-label="Product line">${PRODUCTS.map(x=>`<option ${x===(S.heroProd||"Gold")?"selected":""}>${x}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||HK.style)?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===(S.heroAspect||HK.aspect)?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file or pull a script from Drive">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
+  <div class="heroChips" role="group" aria-label="Board type">${Object.keys(GRT_KINDS).map(k=>`<button class="hchip ${k===hk?"on":""}" data-hkind="${k}" aria-pressed="${k===hk}">${esc(GRT_KINDS[k].label)}</button>`).join("")}</div></section>`;
+  $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards</h2><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div><div class="hright">${ps&&ps.length?rangeBar(ps,homeRange(ps)):""}${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out">⚡ Quick board</button><button class="primary" data-act="new">+ New GRT film</button></div>`:""}</div></div>${body}`;
+  const hi=$("#heroIn");if(hi){hi.oninput=e=>{S.heroText=e.target.value};hi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();heroGo()}}}
+  $("#heroProd").onchange=e=>{S.heroProd=e.target.value};$("#heroStyle").onchange=e=>{S.heroStyle=e.target.value};$("#heroAspect").onchange=e=>{S.heroAspect=e.target.value};$("#heroGo").onclick=heroGo;renderTools();
 }
 function newProjectModal(){
   openModal(`<h2>New GRT film</h2><p class="muted small" style="margin:0 0 4px">You can change all of this later.</p>
@@ -1100,10 +1210,10 @@ function renderTop(){
   const p=S.project||{};
   $("#crumb").innerHTML=`<b>${esc(p.name||"Loading…")}</b>${p.product?" · "+esc(p.product):""}${p.kind==="topical"&&p.festival?" · "+esc(p.festival):p.row?" · "+esc(p.row):""}`;
   const has=S.shots.length>0;
-  const k=S.step||1;
-  $("#topActions").innerHTML=k===2?`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button><button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`
+  const k=S.step||1;const exp=`<button data-act="export" ${has?"":"disabled"} title="Export to Google Slides now">⇪ Export</button>`;
+  $("#topActions").innerHTML=(k===1?exp:"")+(k===2?`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button><button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`
    :k===3?`<button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button><button class="primary" data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button>`
-   :k===4&&p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener" style="flex:none">Open deck ↗</a>`:"";
+   :k===4&&p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener" style="flex:none">Open deck ↗</a>`:"")+(k===2||k===3||k===4?exp:"");renderTools();
 }
 function grp(key,title,note,body){return `<details class="grp" data-grp="${key}" ${S.grp[key]?"open":""}><summary><span class="t">${title}</span>${note?`<span class="n">${note}</span>`:""}</summary><div class="body">${body}</div></details>`}
 function imgUrl(x){return x&&/^data:image\//.test(x)?x:""}
@@ -1111,6 +1221,7 @@ function opts(list,cur,ph,fmt){return (ph?`<option value="">${esc(ph)}</option>`
 function castCard(m){return `<div class="castcard"><div class="ctop"><div class="pic ${imgUrl(m.photo)?"has":""}" ${imgUrl(m.photo)?`data-view="cast:${esc(m.id)}" title="Click to view full size" style="background-image:url('${imgUrl(m.photo)}');border-style:solid"`:`data-castphoto="${esc(m.id)}" title="Upload face photo"`}>${imgUrl(m.photo)?"":"+ Face<br>photo"}</div>
   <div class="col"><div class="hd"><span class="mno">Model ${m.no}</span><button class="ghost" style="padding:2px 8px" data-delcast="${esc(m.id)}" title="Remove model">×</button></div>
   <input data-castf="name" data-cid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Name, e.g. Priya">
+  <button data-castgen="${esc(m.id)}" title="Make a face reference with your image tool">✦ Generate image</button>
   ${S.sample&&imgUrl(m.photo)?`<button data-castdesc="${esc(m.id)}" ${S.busy["d"+m.id]?"disabled":""}>${S.busy["d"+m.id]?'<span class="spin"></span>Reading photo…':"✦ Describe look"+estLabel("desc",6800)}</button>`:""}</div></div>
   <div class="lbl">Look notes</div><input data-castf="look" data-cid="${esc(m.id)}" value="${esc(m.look)}" placeholder="Late 20s, long wavy hair, warm brown skin">
   <div class="grid2"><div><div class="lbl">Dress</div><select data-castf="dress" data-cid="${esc(m.id)}">${opts(DRESSES,m.dress,"Choose")}</select></div><div><div class="lbl">Colour</div><select data-castf="dressColor" data-cid="${esc(m.id)}">${opts(COLOURS,m.dressColor,"Choose")}</select></div></div>
@@ -1374,6 +1485,187 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{const t=e.target;if(!S.af||!t.dataset||t.dataset.afv==null)return;S.af.rows[+t.dataset.afv].val=t.value});
 
+// ===== Tools drawer
+function openTools(on){const el=$("#tools");const o=on==null?!el.classList.contains("open"):!!on;if(o)renderTools();el.classList.toggle("open",o);$("#toolsBtn").setAttribute("aria-expanded",o?"true":"false");if(o)setTimeout(()=>{const f=el.querySelector("button,select,input");if(f)f.focus()},60)}
+function flashCost(cr){const a=$("#toolsAmt");if(!a)return;a.dataset.plus="+"+rs(cr);a.classList.add("plus");clearTimeout(flashCost.t);flashCost.t=setTimeout(()=>a.classList.remove("plus"),5000)}
+function renderTools(){const el=$("#toolsDyn");if(!el)return;const p=S.project;const a=$("#toolsAmt");if(a)a.textContent=S.pid&&p?rs(usage().inr):"";
+  $("#budgetSec").classList.toggle("hidden",!(S.pid&&p));
+  if(!S.pid||!p){el.innerHTML=`<div class="tsec"><h4>Start</h4><div class="tbtns"><button data-act="quick">⚡ Quick board</button><button data-act="new">+ New GRT film</button></div></div>`;return}
+  const has=S.shots.length>0;const empty=S.shots.filter(x=>!frameSrc(x)).length;
+  el.innerHTML=`<div class="tsec"><h4>Actions</h4><div class="tbtns">
+    <button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>
+    <button data-act="export" ${has?"":"disabled"}>⇪ Export to Google Slides</button>
+    ${p.deckUrl?`<button data-act="share">Share &amp; email deck</button>`:""}
+    <button data-act="frames" ${has?"":"disabled"}>✦ Generate frames (${esc(GENS[genOf()].short)})</button>
+    ${S.sample?`<button data-act="qbsketch" ${empty?"":"disabled"}>✎ Shaded-sketch ${empty} empty frame${empty===1?"":"s"} with Claude · ~${rs(empty*EST.sketch)}</button>`:""}
+    <button data-act="shotlist" ${has?"":"disabled"}>Copy shot list</button>
+    <button data-act="prompts" ${has?"":"disabled"}>Copy all video prompts</button>
+    <button data-act="imgprompts" ${has?"":"disabled"}>Copy all image prompts</button></div></div>
+  <div class="tsec"><h4>Frame generator</h4><select data-p="gen" aria-label="Frame generator">${Object.keys(GENS).map(k=>`<option value="${k}" ${k===genOf()?"selected":""}>${GENS[k].label}</option>`).join("")}</select></div>
+  <div class="tsec"><h4>Frame style</h4><select data-p="frameStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(p.frameStyle||"photoreal")?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><p class="hint">Goes into every Gemini prompt. Colour illustrations follow it too; shaded sketches stay charcoal.</p></div>
+  <div class="tsec"><h4>View</h4><label class="tcheck"><input type="checkbox" data-tool="guides" ${S.guides?"checked":""}> Rule-of-thirds grid on the frame</label><label class="tcheck"><input type="checkbox" data-tool="overlay" ${S.overlay?"checked":""}> Camera-move arrows on the frame</label></div>
+  <div class="tsec"><h4>Film</h4><div class="tbtns">${p.mode==="quick"?`<button data-step="1">Go deeper: add cast, products &amp; locations</button>`:""}<button class="ghost danger" data-act="delproj">${S.confirmDel?"Click again to delete this film":"Delete film"}</button></div></div>`}
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.tool)return;if(t.dataset.tool==="guides"){S.guides=t.checked;S.ovTouched=true}if(t.dataset.tool==="overlay"){S.overlay=t.checked;S.ovTouched=true}renderViewer()});
+document.addEventListener("click",e=>{if(!$("#tools").classList.contains("open"))return;if(e.target.closest("#tools")||e.target.closest("#toolsBtn")||e.target.closest("#modal")||e.target.closest("#lb"))return;openTools(false)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#tools").classList.contains("open")&&$("#modal").classList.contains("hidden")){openTools(false);$("#toolsBtn").focus()}});
+
+// ===== Gemini: one setup message, paste or drop frames back
+function nextEmpty(after){const i=after?S.shots.findIndex(x=>x.id===after):-1;return S.shots.slice(i+1).find(x=>!x.image)||S.shots.find(x=>!x.image)}
+async function putFrame(id,file){if(!file||!/^image\//.test(file.type))return false;try{const d=await resizeImage(file);const c=S.shots.find(x=>x.id===id);if(!c)return false;saveShot(Object.assign({},c,{image:d,sketch:""}),0);countFrame();return true}catch(e){return false}}
+async function gemBatch(files){files=(files||[]).filter(f=>/^image\//.test(f.type));if(!files.length){toast("Those weren't images.");return}
+  const num=f=>{const m=String(f.name||"").match(/(?:frame|shot|scene|fr)[\s_\-#.]*0*(\d{1,3})(?!\d)/i);return m?+m[1]:null};
+  let plan=[];
+  if(files.every(f=>num(f)!=null))files.forEach(f=>{const s=S.shots[num(f)-1];if(s)plan.push([s,f])});
+  else{const sorted=files.slice().sort((a,b)=>(a.lastModified-b.lastModified)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));const empt=S.shots.filter(x=>!x.image);sorted.forEach((f,i)=>{if(empt[i])plan.push([empt[i],f])})}
+  let n=0;for(const [s,f] of plan){if(await putFrame(s.id,f)){n++;S.gemLast=s.id}}
+  S.gemTarget=null;renderProject();if(S.gemOpen&&!$("#modal").classList.contains("hidden"))geminiModal();
+  const extra=files.length-plan.length;toast(`${n} frame${n===1?"":"s"} placed${extra>0?` · ${extra} image${extra>1?"s":""} had no empty shot`:""}`)}
+document.addEventListener("click",e=>{const gp=e.target.closest("[data-gempick]");if(gp){S.gemTarget=gp.dataset.gempick;geminiModal();toast("Now press Ctrl/Cmd+V: the next paste goes to shot "+shotCode(S.shots.find(x=>x.id===S.gemTarget)))}});
+
+// ===== Model image generator
+function castPrompt(m,kind){const p=S.project||{};const look=String(m.look||"").trim();const dress=dressOf(m);
+  const frame=kind==="full"?"Full-body shot, standing relaxed, the whole outfit visible, camera at chest height, 4:5 vertical.":kind==="sheet"?"Character reference sheet in one 16:9 image: the same person three times side by side (front view, three-quarter view, profile), head and shoulders, identical face, hair and outfit in all three.":"Head-and-shoulders portrait facing the camera, neutral expression with a slight natural smile, eyes to lens, 4:5 vertical.";
+  return ["Photoreal casting reference photo of one South Indian woman for a jewellery ad film.",look?`Appearance: ${look}.`:"Appearance: a natural, relatable person who suits the brief.",dress?`Wearing ${dress.charAt(0).toLowerCase()+dress.slice(1)}.`:"",m.hair?`Hair & makeup: ${m.hair}.`:"",frame,"Plain warm-cream studio backdrop, soft even key light with gentle fill, sharp focus, natural skin texture, no beauty-filter gloss, no jewellery (it is added per shot).",`Cast in the ${filmFor()}.`,"Must not resemble any real celebrity or public figure. No text, logos or watermarks."].filter(Boolean).join(" ")}
+async function castImageIn(id,f){await setCastPhoto(id,f);if(S.castPaste===id){S.castPaste=null;closeModal()}}
+function castGenModal(id){const m=castById(id);if(!m)return;S.castPaste=id;const g=genOf();const k=S.castKind||"head";const pr=castPrompt(m,k);
+  const [w,h]=k==="sheet"?[1280,720]:[832,1040];
+  const link=g==="pollinations"?"https://image.pollinations.ai/prompt/"+encodeURIComponent(pr.slice(0,1400))+"?width="+w+"&height="+h+"&seed="+((seedOf()+m.no*101)%999999)+"&nologo=true":GEN_URL[g];
+  openModal(`<h2>Generate image · ${esc(mLabel(m))}</h2><p class="muted small" style="margin:0 0 6px">Writes a casting prompt from this model's look notes, dress and hair. Generate it in your image tool, then paste the picture back here. It becomes ${esc(mLabel(m))}'s face reference for every frame.</p>
+  ${String(m.look||"").trim()?"":`<div class="flag">Add look notes (age, face, skin tone, hair) first, or the image will be generic.</div>`}
+  <div class="grid2"><div><div class="lbl">Image</div><select id="cgKind">${Object.keys(CAST_KINDS).map(x=>`<option value="${x}" ${x===k?"selected":""}>${CAST_KINDS[x]}</option>`).join("")}</select></div><div><div class="lbl">Generator</div><p class="genline" style="margin-top:10px"><b>${esc(GENS[g].short)}</b> · change in Tools</p></div></div>
+  <div class="lbl">Prompt</div><pre class="prompt" id="cgPrompt">${esc(pr)}</pre>
+  <div class="row"><button id="cgCopy">Copy prompt</button><a class="btnlink primary" id="cgOpen" href="${esc(link)}" target="_blank" rel="noopener">✦ ${g==="pollinations"?"Open image":"Open "+esc(GENS[g].short)} ↗</a></div>
+  <p class="hint">${g==="pollinations"?"Opens the image in a new tab. Right-click it → Copy image, then come back and paste.":`Open also copies the prompt. Paste it in ${esc(GENS[g].short)}, then copy the image it makes (right-click → Copy image).`}</p>
+  <div class="drop" id="cgDrop" tabindex="0"><b>Paste the image here</b> (Ctrl/Cmd+V)<br>or drop it, or click to upload</div>
+  ${imgUrl(m.photo)?`<p class="hint">This replaces the current photo.</p>`:""}
+  <div class="row"><button data-close>Close</button></div>`);
+  $("#cgKind").onchange=e=>{S.castKind=e.target.value;castGenModal(id)};
+  $("#cgCopy").onclick=()=>copyText(pr,"Prompt");
+  $("#cgOpen").addEventListener("click",()=>{if(g!=="pollinations"){try{navigator.clipboard.writeText(pr).then(()=>toast("Prompt copied. Paste it in "+GENS[g].short),()=>{})}catch(e){}}});
+  const d=$("#cgDrop");d.onclick=()=>{S.fileTarget="cast:"+id;$("#fileInput").multiple=false;$("#fileInput").click()};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();e.stopPropagation();d.classList.remove("over");const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)castImageIn(id,f)}}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-castgen]");if(c)castGenModal(c.dataset.castgen)});
+
+// ===== Quick board
+function qbLog(html,cls){const b=$("#qbLog");if(b)b.insertAdjacentHTML("beforeend",`<div class="${cls||""}">${html}</div>`)}
+function parseTable(txt){
+  const raw=txt.replace(/\r/g,"").split("\n").filter(l=>l.trim());
+  const cells=l=>l.includes("\t")?l.split("\t"):(/^\s*\|.*\|\s*$/.test(l)?l.trim().replace(/^\||\|$/g,"").split("|"):null);
+  const rows=raw.map(cells).filter(Boolean).filter(c=>!c.every(x=>/^\s*:?-{2,}:?\s*$/.test(x)||!String(x).trim()));
+  if(rows.length<2)return null;
+  const clean=x=>String(x||"").trim().replace(/^[“"]+|[”"]+$/g,"").trim();const none=x=>/^[—–-]?$/.test(String(x||"").trim());
+  const durOf=t=>{t=String(t||"");const m=t.match(/(\d+(?:\.\d+)?)\s*s?\s*[–—-]\s*(\d+(?:\.\d+)?)/);if(m)return Math.max(1,(+m[2])-(+m[1]));const d=t.match(/(\d+(?:\.\d+)?)/);return d?+d[1]:4};
+  const VIS=/^\s*(visuals?|action|video|picture|shot description|description|what we see|scene description)\b/i;
+  const hi=rows.findIndex(r=>r.some(c=>VIS.test(c)));
+  if(hi>=0){const h=rows[hi].map(c=>String(c).trim());const col=re=>h.findIndex(c=>re.test(c));
+    const cV=col(VIS),cD=col(/^(dialogue|dialog|vo\b|v\.o\.|voice ?over|audio|spoken|script)/i),cS=col(/^(supers?|on-?screen|text|copy|ost|graphics?)\b/i),cT=col(/^(time|duration|dur|secs?|seconds|timecode|tc)\b/i);
+    const shots=rows.slice(hi+1).map(c=>{const visual=clean(c[cV]);if(!visual)return null;
+      return normShot(Object.assign({action:visual,dlg:cD>=0&&!none(c[cD])?clean(c[cD]):"",vo:cS>=0&&!none(c[cS])?clean(c[cS]):"",duration:cT>=0?durOf(c[cT]):4},camGuess(visual)))}).filter(Boolean);
+    if(shots.length)return{shots}}
+  const tr=rows.filter(c=>c.length>=3&&/^\s*\d+\s*s?\s*[–—-]\s*\d+\s*s?\s*$/i.test(c[0]));
+  if(tr.length<2)return null;
+  return{shots:tr.map(c=>{const visual=clean(c[1]);return normShot(Object.assign({action:visual,dlg:none(c[2])?"":clean(c[2]),vo:none(c[3])?"":clean(c[3]),duration:durOf(c[0])},camGuess(visual)))})}}
+function driveIdFrom(x){const m=String(x||"").match(/\/d\/([\w-]{20,})/)||String(x||"").match(/[?&]id=([\w-]{20,})/);return m?m[1]:(/^[\w-]{25,}$/.test(String(x||"").trim())?String(x).trim():null)}
+async function driveSearch(){const out=$("#driveRes");if(!out)return;const q=($("#driveQ").value||"").trim();
+  const mcp=await getMcp();if(!mcp){out.innerHTML=`<p class="hint">Drive import needs the claude.ai version of Storyroom with Google Drive connected. Open the script in Drive, copy it and paste it above.</p>`;return}
+  const id=driveIdFrom(q);if(id)return driveRead(id,"");
+  out.innerHTML=`<p class="hint"><span class="spin"></span>Searching Drive…</p>`;
+  const types="("+DRIVE_TYPES.map(t=>`mimeType = '${t}'`).join(" or ")+")";
+  const query=(q?`title contains '${q.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}' and `:"")+types+" and trashed = false";
+  try{const r=await mcp.callTool("Google Drive","search_files",{query,pageSize:12,excludeContentSnippets:true,orderBy:q?"":"modifiedTime desc"},{cache:false});
+    const files=((r&&r.payload&&r.payload.files)||[]).filter(f=>f&&f.id);
+    if(!files.length){out.innerHTML=`<p class="hint">No matching scripts in your Drive.${q?" Try another word from the file name.":""}</p>`;return}
+    out.innerHTML=files.map(f=>{const kind=/spreadsheet/.test(f.mimeType)?"Sheet":/pdf/.test(f.mimeType)?"PDF":/text\//.test(f.mimeType)?"Text":"Doc";return`<button class="ghost" style="display:flex;width:100%;text-align:left;gap:8px;margin-top:4px;white-space:normal" data-drivefile="${esc(f.id)}" data-title="${esc(f.title||"")}"><span class="chip" style="flex:none">${kind}</span><span style="flex:1">${esc(f.title||"Untitled")}</span><span class="muted small" style="flex:none">${esc(String(f.modifiedTime||"").slice(0,10))}</span></button>`}).join("")}
+  catch(e){out.innerHTML=`<p class="hint" style="color:var(--bad)">${esc(mcpErrText(e))}</p>`}}
+async function driveRead(id,title){const out=$("#driveRes");const mcp=await getMcp();if(!mcp||!out)return;
+  out.innerHTML=`<p class="hint"><span class="spin"></span>Reading ${esc(title||"file")}…</p>`;
+  try{const r=await mcp.callTool("Google Drive","read_file_content",{fileId:id},{cache:false});let pl=r&&r.payload;
+    if(typeof pl==="string"){try{pl=JSON.parse(pl)}catch(x){}}
+    let text=typeof pl==="string"?pl:(pl&&(pl.fileContent||pl.content||pl.text))||"";
+    if(!text&&pl&&typeof pl==="object")text=Object.values(pl).filter(v=>typeof v==="string").sort((a,b)=>b.length-a.length)[0]||"";
+    text=String(text).replace(/\\([!\-*_#|])/g,"$1").trim();
+    if(!text){out.innerHTML=`<p class="hint">That file came back empty.</p>`;return}
+    $("#qbIn").value=text.slice(0,40000);const nm=(pl&&pl.title)||title;out.innerHTML=`<p class="hint" style="color:var(--ok)">Loaded ${esc(nm||"the file")} (${text.length.toLocaleString()} characters). Check it above, then make the board.</p>`}
+  catch(e){out.innerHTML=`<p class="hint" style="color:var(--bad)">${esc(mcpErrText(e))}</p>`}}
+function quickModal(){const hk=S.heroKind||"bau";
+  openModal(`<h2>⚡ Quick board</h2><p class="muted small" style="margin:0 0 4px">Script in, sketched board out. Claude splits the script into shots with camera, notes the talent and setting, then shaded-sketches every frame. Add cast, products and locations later if needed.</p>
+  <div class="lbl"><span>Script</span><span>table or text</span></div><textarea id="qbIn" rows="9" placeholder="Paste the PRISM script table, or describe the film">${esc(S.heroText||"")}</textarea>
+  <div class="row" style="margin-top:6px"><button id="qbUpload">⇪ Upload a script file</button><button id="driveOpen">⇩ From Google Drive</button></div>
+  <input type="file" id="qbFile" accept=".txt,.md,.csv,.tsv,.text,text/plain,text/csv" hidden>
+  <div id="drivePane" class="hidden" style="margin-top:8px"><div style="display:flex;gap:6px"><input id="driveQ" placeholder="Search by file name, or paste a Docs / Sheets link"><button id="driveGo" style="flex:none">Search</button></div><div id="driveRes" style="max-height:200px;overflow:auto;margin-top:6px"></div></div>
+  <div class="grid2"><div><div class="lbl">Board type</div><select id="qbKind">${Object.keys(GRT_KINDS).map(k=>`<option value="${k}" ${k===hk?"selected":""}>${esc(GRT_KINDS[k].label)}</option>`).join("")}</select></div><div><div class="lbl">Product line</div><select id="qbProd">${PRODUCTS.map(x=>`<option>${x}</option>`).join("")}</select></div></div>
+  <div class="grid2"><div><div class="lbl">Frame style</div><select id="qbStyle">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||"photoreal")?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select></div><div><div class="lbl">Format</div><select id="qbAspect">${Object.keys(ASPECTS).map(a=>`<option ${a===(S.heroAspect||GRT_KINDS[hk].aspect)?"selected":""}>${a}</option>`).join("")}</select></div></div>
+  <div class="lbl">Film name <span>optional</span></div><input id="qbName" placeholder="Taken from the script if empty">
+  ${S.sample?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qbSketch" checked style="width:auto"> Shaded-sketch every frame with Claude (~${rs(EST.sketch)} a frame, inside the ₹500 cap)</label>`:`<p class="hint">Claude isn't available in this view, so shots are split as written and frames are left for Gemini.</p>`}
+  <div class="row"><button data-close>Cancel</button><button class="primary" id="qbGo">⚡ Make the board</button></div>`);
+  $("#qbUpload").onclick=()=>$("#qbFile").click();
+  $("#qbFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(/\.(docx?|pdf|pages)$/i.test(f.name)){toast("Word and PDF files can't be read here. Use From Google Drive, or paste the text.");return}try{const tx=await f.text();$("#qbIn").value=tx.slice(0,40000);if(!$("#qbName").value)$("#qbName").value=f.name.replace(/\.[^.]+$/,"").slice(0,60);toast("Script loaded")}catch(x){toast("Couldn't read that file.")}};
+  $("#driveOpen").onclick=()=>{$("#drivePane").classList.toggle("hidden");if(!$("#drivePane").classList.contains("hidden")){$("#driveQ").focus();driveSearch()}};
+  $("#driveGo").onclick=driveSearch;$("#driveRes").onclick=e=>{const df=e.target.closest("[data-drivefile]");if(df)driveRead(df.dataset.drivefile,df.dataset.title||"")};
+  $("#qbKind").onchange=e=>{const K=GRT_KINDS[e.target.value];$("#qbAspect").value=K.aspect};
+  $("#qbGo").onclick=()=>{const txt=($("#qbIn").value||"").trim();if(!txt){toast("Paste or upload a script first.");$("#qbIn").focus();return}
+    S.heroText="";quickStart({txt,name:$("#qbName").value.trim(),kind:$("#qbKind").value,product:$("#qbProd").value,style:$("#qbStyle").value,aspect:$("#qbAspect").value,doSketch:!!($("#qbSketch")&&$("#qbSketch").checked)})};
+  setTimeout(()=>$("#qbIn").focus(),30)}
+function heroGo(){const txt=($("#heroIn").value||"").trim();if(!txt){toast("Paste a script or describe the film first.");$("#heroIn").focus();return}
+  S.heroText="";quickStart({txt,kind:S.heroKind||"bau",product:$("#heroProd").value,style:$("#heroStyle").value,aspect:$("#heroAspect").value,name:"",doSketch:!!S.sample})}
+async function quickStart(o){const txt=o.txt;const K=GRT_KINDS[o.kind]||GRT_KINDS.bau;
+  const firstLine=txt.split("\n").map(x=>x.trim()).find(x=>x&&!/\t|\|/.test(x))||"";
+  const name=o.name||(firstLine.length<=60?firstLine:firstLine.slice(0,48).replace(/\s+\S*$/,"")+"…")||`${o.product||"Gold"} · ${K.label}`;
+  const p={name,product:o.product||"Gold",kind:K.kind,row:"",festival:"",festDate:"",tier:2,aspect:o.aspect||K.aspect,format:"",brief:txt.slice(0,20000),style:DEFAULT_STYLE,cast:"",bg:"",props:"",light:"",place:"",gen:"gemini",frameStyle:o.style||K.style,boardType:o.kind||"bau",mode:"quick",createdAt:Date.now(),updatedAt:Date.now(),shotCount:0,runtime:0};
+  const pid=uid();const ok=await Store.putProject(pid,p);if(!ok){toast("Couldn't create the board.");return}
+  try{localStorage.setItem("storyroom-step-"+pid,"3")}catch(e){}
+  openProject(pid,Object.assign({id:pid},p));quickBuild(pid,txt,o.doSketch)}
+async function quickBuild(pid,txt,doSketch){S.qbStop=false;
+  openModal(`<h2>⚡ Making the board</h2><p class="muted small" style="margin:0">Keep this tab open. You can stop at any time and keep what's done.</p><div id="qbLog"></div><div class="qbthumbs" id="qbThumbs"></div><div class="row"><button id="qbStop">Stop here</button></div>`);
+  $("#qbStop").onclick=()=>{S.qbStop=true;$("#qbStop").disabled=true;$("#qbStop").textContent="Stopping after this frame…"};
+  let list=[],cast=[],setting="",tod="";const tbl=parseTable(txt)||(typeof parsePrism==="function"?parsePrism(txt):null);
+  if(S.sample&&canSpend("imp")){qbLog('<span class="spin"></span>Reading the script…');
+    const K=GRT_KINDS[(S.project||{}).boardType]||GRT_KINDS.bau;
+    const Q=`Plan a storyboard shot list for the ${filmFor()} from the text below. Board type: ${K.label}. ${K.plan}\n${ctx()}\n\nRules: if the text is a script, keep every dialogue, VO and super line word for word (never rewrite or invent copy, prices, offers, claims or numbers) with one shot per visual beat or table row, in order. If it is a description, plan the coverage yourself: establish, then mediums, close-ups and macro inserts of the jewellery, cutting on action, and leave dialogue and supers empty unless the text gives them. Use durations from the script if given, otherwise 2-5 seconds.\nAlso list the on-screen people (max 4) with a short visual look and outfit consistent with the script (never a real celebrity), the main setting and the time of day if stated.\nReturn JSON only: {"setting":"...","tod":"...","cast":[{"name":"...","look":"...","dress":"..."}],"shots":[{"action":..., "dlg":"spoken line or empty", "vo":"super or empty", ${SPEC_BASE}}]}\n\nSCRIPT:\n${txt.slice(0,20000)}`;
+    try{const r=await askJSON(Q);meter("imp",Q,LAST_OUT,0,"quick board");
+      list=((r&&r.shots)||[]).map(x=>normShot(Object.assign({},x,{dlg:String(x.dlg||"")})));cast=((r&&r.cast)||[]).slice(0,4);setting=String((r&&r.setting)||"").slice(0,160);tod=String((r&&r.tod)||"")}
+    catch(e){if(S.pid!==pid)return;qbLog("Claude couldn't read it, so the script is split as written.")}
+    const b=$("#qbLog .spin");if(b)b.parentElement.remove()}
+  if(S.pid!==pid)return;
+  if(!list.length)list=tbl&&tbl.shots?tbl.shots:simpleSplit(txt);
+  if(!list.length){qbLog("Couldn't find shots in that script. Paste it in step 2 instead.");return}
+  S.shots.forEach(x=>Store.delShot(pid,x.id));S.shots=[];
+  let o=0;for(const x of list.slice(0,40)){o+=1;const s=Object.assign(blankShot(o),x);S.shots.push(s);await Store.putShot(pid,s.id,s)}
+  let no=0;for(const c of cast){no+=1;const id=uid();const m={no,name:String(c.name||"").slice(0,40),look:String(c.look||"").slice(0,200),dress:"",dressColor:"",dressNote:String(c.dress||"").slice(0,120),hair:"",photo:"",createdAt:Date.now()};S.cast.push(Object.assign({id},m));await Store.putCast(pid,id,m)}
+  const todPick=TODS.find(x=>tod&&x.toLowerCase().startsWith(tod.toLowerCase().split(/[ ,]/)[0]))||"";
+  S.project=Object.assign({},S.project,{setLoc:setting,tod:todPick,shotCount:S.shots.length,runtime:runtime()});saveProject(0);
+  S.sel=S.shots[0]&&S.shots[0].id;renderProject();
+  qbLog(`<span class="ok">✓</span> ${S.shots.length} shots · ${fmtTime(runtime())}${cast.length?` · ${cast.length} ${cast.length>1?"people":"person"}`:""}${setting?" · "+esc(setting):""}`);
+  if(doSketch&&S.sample)await quickSketch(pid);
+  if(S.pid!==pid)return;quickDone()}
+async function quickSketch(pid){const todo=S.shots.filter(x=>!frameSrc(x));let i=0,done=0;const u0=usage().inr;
+  for(const s of todo){if(S.qbStop||S.pid!==pid)break;i++;
+    qbLog(`<span class="spin"></span>Sketching frame ${i} of ${todo.length} · shot ${shotCode(s)}`);
+    const ok=await sketchShotG(s.id,"sketch",true);const sp=$("#qbLog .spin");if(sp)sp.parentElement.remove();
+    if(S.pid!==pid)return;
+    if(ok&&S.lastCost)qbLog(`<span class="ok">✓</span> shot ${shotCode(s)} · ${rs(S.lastCost.cr)}`,"cost");
+    if(ok){done++;const cur=S.shots.find(x=>x.id===s.id);const th=$("#qbThumbs");if(th&&cur)th.insertAdjacentHTML("beforeend",`<img alt="Shot ${shotCode(cur)}" src="${frameSrc(cur)}">`)}
+    else if(!canSpend("sketch"))S.qbStop=true;
+    renderSB();renderSteps();if(S.sel===s.id)renderViewer()}
+  const spent=usage().inr-u0;
+  qbLog(`<span class="ok">✓</span> <b>${done} frame${done===1?"":"s"} sketched · ${rs(spent)}</b> · ${rs(usage().inr)} of ₹500 used${todo.length-done?` · ${todo.length-done} left for Gemini`:""}`);renderProject();toast(`${done} frame${done===1?"":"s"} sketched · ${rs(spent)}`)}
+function quickDone(){const N=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).length;const K=GRT_KINDS[(S.project||{}).boardType];
+  const strip=S.shots.filter(x=>frameSrc(x)).slice(0,8).map(x=>`<figure><img alt="" src="${frameSrc(x)}"><figcaption><b>${shotCode(x)}</b> ${esc(x.size)}</figcaption></figure>`).join("");
+  openModal(`<div class="qbdone"><p class="muted small" style="margin:0">⚡ ${K?esc(K.label)+" board":"Quick board"} ready · ${esc(styleOf().label)}</p><div class="big">${N} shots · ${fmtTime(runtime())}</div>${strip?`<div class="qbstrip">${strip}</div>`:""}<p class="muted small" style="margin:0">${fr} of ${N} frames sketched · Claude: ${rs(usage().inr)} so far. Pick an output; everything stays on the board.</p>
+  <div class="qbgrid">
+    <button class="primary qbClose" data-act="export"><b>⇪ Slides deck</b><small>Storyboard deck in your Drive</small></button>
+    <button class="qbClose" data-act="present"><b>▶ Animatic</b><small>Play the board with timings</small></button>
+    <button class="qbClose" data-act="frames"><b>✦ Real frames</b><small>${esc(GENS[genOf()].short)} for every shot</small></button>
+    <button class="qbClose" data-act="shotlist"><b>Shot list</b><small>Copy as a table for Sheets</small></button>
+    <button class="qbClose" data-act="prompts"><b>Video prompts</b><small>Copy all, for Flow / Veo</small></button>
+    <button class="qbClose" data-act="imgprompts"><b>Image prompts</b><small>Copy all, for any image tool</small></button>
+    <button class="qbClose" data-step="2"><b>Review shots</b><small>Edit lines, camera, timing</small></button>
+    <button class="qbClose" data-step="1"><b>Go deeper</b><small>Add cast, products &amp; locations</small></button>
+  </div><div class="row"><button data-close>Close</button></div></div>`)}
+document.addEventListener("click",e=>{if(e.target.closest(".qbClose"))setTimeout(()=>{if(!$("#modal").classList.contains("hidden")&&$("#modal .qbdone"))closeModal()},0)},true);
+document.addEventListener("click",e=>{const hk=e.target.closest("[data-hkind]");if(!hk)return;const k=hk.dataset.hkind;const hi=$("#heroIn");if(hi)S.heroText=hi.value;S.heroKind=k;S.heroAspect=GRT_KINDS[k].aspect;renderHome();const n=$("#heroIn");if(n)n.focus()});
+
 function renderViewer(){
   const v=$("#viewer");const [W,H]=arOf(S.project);
   v.style.setProperty("--ar",W/H);v.style.setProperty("--arr",W+" / "+H);
@@ -1474,7 +1766,7 @@ $("#present").addEventListener("click",e=>{const b=e.target.closest("[data-pa]")
 
 /* ---------- modal ---------- */
 function openModal(html){const m=$("#modal");m.innerHTML=`<div class="modal">${html}</div>`;m.classList.remove("hidden")}
-function closeModal(){$("#modal").classList.add("hidden");$("#modal").innerHTML=""}
+function closeModal(){$("#modal").classList.add("hidden");$("#modal").innerHTML="";S.gemOpen=false;S.castPaste=null}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))closeModal();if(e.target.id==="npCreate")createProject();if(e.target.closest("#scriptAI"))importScript(true);if(e.target.closest("#scriptSimple"))importScript(false)});
 $("#modal").addEventListener("change",e=>{if(e.target.id==="npKind"){const t=e.target.value==="topical";$("#npBau").classList.toggle("hidden",t);$("#npTop").classList.toggle("hidden",!t)}if(e.target.id==="npTpl"&&e.target.checked&&$("#npBreak"))$("#npBreak").checked=false;if(e.target.id==="npBreak"&&e.target.checked)$("#npTpl").checked=false});
 $("#modal").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="npName")createProject()});
@@ -1499,19 +1791,20 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-gen]");if(g&&genOf()!=="pollinations"){const sh=S.shots.find(x=>x.id===g.dataset.gen);if(sh){try{navigator.clipboard.writeText(genOf()==="gemini"?(g.dataset.first?geminiSession():geminiPrompt(sh)):framePrompt(sh)).then(()=>toast("Prompt copied. Paste it in "+GENS[genOf()].short),()=>{})}catch(err){}}}
   const pk=e.target.closest("[data-pick]");if(pk){S.pasteTarget=pk.dataset.pick;S.sel=pk.dataset.pick;readClipboardImage()}
 });
-function geminiModal(){
-  const rows=S.shots.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><b style="width:28px">${i+1}</b><span class="small" style="flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.size)} · ${esc(x.action||"(no action)")}</span>${x.image?'<span class="small" style="color:var(--ok)">✓ frame</span>':""}<button data-copygem="${esc(x.id)}">Copy prompt</button><button data-pick="${esc(x.id)}">Paste here</button></div>`).join("");
-  const done=S.shots.filter(x=>x.image).length;
-  openModal(`<h2>Generate frames · Gemini (free)</h2>
-  <ol class="small" style="padding-left:18px;color:var(--muted);line-height:1.6;margin:6px 0 10px">
-  <li><b style="color:var(--text)">Start session</b> copies a setup message with the look and the full shot list, then opens Gemini in a new tab.</li>
-  <li>In Gemini, ${S.infl&&S.infl.photo?"attach the influencer photo (it's in this film's Influencer section)":"attach the influencer's photo"}, paste the setup message and send. Gemini draws frame 1.</li>
-  <li>Copy Gemini's image (right-click → Copy image), then press <b style="color:var(--text)">Paste here</b> on that shot.</li>
-  <li>For each next shot, press <b style="color:var(--text)">Copy prompt</b>, paste it into the same Gemini chat, and repeat.</li></ol>
-  <div class="row" style="margin-bottom:6px"><a class="btnlink primary" href="https://gemini.google.com/app" target="_blank" rel="noopener" data-gen="${esc((S.shots[0]||{}).id||"")}" data-first="1">✦ Start Gemini session ↗</a></div>
-  <p class="hint">${done}/${S.shots.length} frames in. The free tier has a daily image cap that Google changes, so a 10-shot film may need two days, or two team members' accounts.</p>
-  ${rows}<div class="row"><button data-close>Done</button></div>`);
-}
+function geminiModal(){S.gemOpen=true;const N=S.shots.length;const done=S.shots.filter(x=>x.image).length;
+  const tgt=S.gemTarget?S.shots.find(x=>x.id===S.gemTarget):nextEmpty(S.gemLast);
+  const rows=S.shots.map(x=>`<div class="gemrow ${tgt&&tgt.id===x.id?"next":""}"><b>${shotCode(x)}</b><span class="gth">${x.image?`<img alt="" src="${x.image}">`:x.sketch?`<img alt="" src="${frameSrc(x)}" style="opacity:.45">`:""}</span><span class="gtx">${esc(x.size)} · ${esc(x.action||"(no action)")}</span>${tgt&&tgt.id===x.id?'<span class="gnext">next paste</span>':x.image?'<span class="gok">✓</span>':""}<button class="ghost" data-copygem="${esc(x.id)}" title="Copy this frame's prompt, to redo it in Gemini">Redo prompt</button><button class="ghost" data-gempick="${esc(x.id)}" title="Send the next paste to this shot">Paste here</button></div>`).join("");
+  openModal(`<h2>Frames from Gemini</h2><div class="fbar" style="padding-top:2px"><small>${done}/${N} frames in</small><div class="prog"><i style="width:${N?Math.round(done/N*100):0}%"></i></div></div>
+  <div class="gemsteps">
+    <div class="gs"><b>1 · Start in Gemini</b><p>Copies one setup message with the look, the cast and every shot, then opens Gemini. Attach this film's face, product and location photos, paste and send. After frame 1, just reply <b>next</b> for each frame.</p><a class="btnlink primary" href="https://gemini.google.com/app" target="_blank" rel="noopener" data-gen="${esc((S.shots[0]||{}).id||"")}" data-first="1">✦ Copy setup &amp; open Gemini ↗</a></div>
+    <div class="gs"><b>2 · Bring them back</b><p>Copy an image in Gemini and press <b>Ctrl/Cmd+V</b> here: it lands on ${tgt?`shot <b>${shotCode(tgt)}</b>, then the next empty one`:"the shot you pick"}. Or download them in frame order and drop them all at once.</p><div class="drop" id="gemDrop" tabindex="0"><b>Drop all frames here</b><br>or click to choose several</div></div>
+  </div>
+  <p class="hint">Free Gemini has a daily image cap that Google changes, so a long film may need two days or a second account. Files named "frame 3" or "shot 3" go to that shot; others fill the empty shots in the order they were downloaded.</p>
+  <div class="gemlist">${rows}</div><div class="row"><button data-close>Done</button></div>`);
+  const d=$("#gemDrop");d.onclick=()=>{S.fileTarget="gembatch";$("#fileInput").multiple=true;$("#fileInput").click()};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();e.stopPropagation();d.classList.remove("over");gemBatch(Array.from((e.dataTransfer&&e.dataTransfer.files)||[]))};
+  const nr=$("#modal .gemrow.next");if(nr)nr.scrollIntoView({block:"nearest"})}
 document.addEventListener("click",e=>{
   const ss=e.target.closest("[data-selscene]");if(ss){const sc=sceneById(ss.dataset.selscene);const f=sc&&sceneShots(sc)[0];if(f){S.sel=f.id;renderProject()}else if(sc)addShot(sc.id);return}
   const mv=e.target.closest("[data-scmv]");if(mv){moveScene(mv.dataset.scmv,+mv.dataset.d);return}
@@ -1542,10 +1835,13 @@ async function readClipboardImage(){
   toast("Now press Ctrl/Cmd+V to paste the image onto shot "+(S.shots.findIndex(x=>x.id===S.pasteTarget)+1));
 }
 document.addEventListener("paste",e=>{
+  const modalOpen=!$("#modal").classList.contains("hidden");const imgOf=()=>{const its=(e.clipboardData&&e.clipboardData.items)||[];for(const it of its){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f)return f}}return null};
+  if(S.gemOpen&&modalOpen){const f=imgOf();if(f){e.preventDefault();const pt=S.gemTarget||S.pasteTarget;S.pasteTarget=null;const tg=pt?S.shots.find(x=>x.id===pt):nextEmpty(S.gemLast);if(!tg){toast("Every shot has a frame. Press Paste here on a shot to replace it.");return}const code=shotCode(tg);putFrame(tg.id,f).then(ok=>{if(!ok){toast("Couldn't use that image.");return}S.gemLast=tg.id;S.gemTarget=null;S.sel=tg.id;renderProject();geminiModal();toast("Frame → shot "+code)});return}if(!(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))toast("No image on the clipboard. In Gemini, right-click the image → Copy image.");return}
+  if(S.castPaste&&modalOpen){const f=imgOf();if(f){e.preventDefault();castImageIn(S.castPaste,f);return}if(!(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))toast("No image on the clipboard. Copy the generated image first (right-click → Copy image).");return}
   if(!S.pid||P)return;const t=e.target;if((t.tagName==="TEXTAREA"||t.tagName==="INPUT")&&!S.pasteTarget)return;
   const items=(e.clipboardData&&e.clipboardData.items)||[];for(const it of items){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f){e.preventDefault();const reopen=!$("#modal").classList.contains("hidden");if(S.pasteTarget){S.sel=S.pasteTarget;S.pasteTarget=null;closeModal()}setImage(f).then(()=>advance(reopen));return}}}
 });
-$("#fileInput").addEventListener("change",e=>{const fl=Array.from(e.target.files||[]);const f=fl[0];e.target.value="";const tgt=S.fileTarget;S.fileTarget=null;e.target.multiple=false;if(!f)return;if(tgt&&tgt.startsWith("re:")){replaceImg(tgt.slice(3),f);return}if(tgt&&tgt.startsWith("cast:")){setCastPhoto(tgt.slice(5),f);return}if(tgt==="prod"){addProducts(fl);return}if(tgt==="loc"){addLocs(fl);return}if(tgt==="infl")setInfl(f);else setImage(f)});
+$("#fileInput").addEventListener("change",e=>{const fl=Array.from(e.target.files||[]);const f=fl[0];e.target.value="";const tgt=S.fileTarget;S.fileTarget=null;e.target.multiple=false;if(!f)return;if(tgt==="gembatch"){gemBatch(fl);return}if(tgt&&tgt.startsWith("re:")){replaceImg(tgt.slice(3),f);return}if(tgt&&tgt.startsWith("cast:")){setCastPhoto(tgt.slice(5),f);return}if(tgt==="prod"){addProducts(fl);return}if(tgt==="loc"){addLocs(fl);return}if(tgt==="infl")setInfl(f);else setImage(f)});
 async function addLocs(files){let no=S.locs.reduce((m,x)=>Math.max(m,x.no||0),0);let n=0;
   for(const file of files.slice(0,12)){if(!/^image\//.test(file.type))continue;try{const d=await resizeImage(file);no+=1;const id=uid();const l={no,name:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/^(img|dsc|pxl)\s*\d+.*$/i,"").slice(0,40),photo:d,createdAt:Date.now()};S.locs.push(Object.assign({id},l));await Store.putLoc(S.pid,id,l);n++}catch(e){}}
   renderBrief();renderInspector();renderSB();toast(n?`${n} location photo${n>1?"s":""} added. Name them, then tag each shot's location.`:"Couldn't use those images.")}
@@ -1643,11 +1939,16 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a!=="delproj")S.confirmDel=false;
   switch(a){
-    case"new":newProjectModal();break;
+    case"new":openTools(false);newProjectModal();break;
     case"break":breakBrief();break;
     case"extend":extendShot();break;
     case"add":addShot(b.dataset.scene||"");break;
     case"addscene":addScene();break;
+    case"tools":e.preventDefault();openTools();break;
+    case"closetools":openTools(false);break;
+    case"quick":openTools(false);quickModal();break;
+    case"qbsketch":openTools(false);if(!S.sample)break;S.qbStop=false;openModal(`<h2>✎ Sketching empty frames</h2><p class="muted small" style="margin:0">Shaded sketches at ~${rs(EST.sketch)} each.</p><div id="qbLog"></div><div class="qbthumbs" id="qbThumbs"></div><div class="row"><button id="qbStop">Stop here</button><button data-close>Close</button></div>`);$("#qbStop").onclick=()=>{S.qbStop=true;$("#qbStop").disabled=true};quickSketch(S.pid);break;
+    case"imgprompts":{const tx=S.shots.map(s=>`Shot ${shotCode(s)}\n${framePrompt(s)}`).join("\n\n");copyText(tx,"All image prompts");break}
     case"home":goHome();break;
     case"dup":dupShot();break;
     case"delshot":delShot();break;
