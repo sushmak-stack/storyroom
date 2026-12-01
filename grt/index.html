@@ -300,7 +300,7 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:var(--shadow)}}.flash{animation:flash 1.8s ease}
 .pklist{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--panel2)}
 .pkrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:13px}.pkrow:first-child{border-top:0}
-.pkrow input{width:18px;height:18px;flex:none;accent-color:var(--acc)}.pkrow.dis{opacity:.55;cursor:not-allowed}
+.pkrow input{width:18px;height:18px;flex:none;accent-color:var(--acc)}.pkrow.wip .pktx b::after{content:" WIP";font:700 10px var(--mono);color:#1b1112;background:var(--gold);border-radius:3px;padding:1px 4px;margin-left:6px}
 .pkth{width:64px;height:36px;flex:none;border-radius:5px;background:var(--deep) center/cover no-repeat;border:1px solid var(--line)}
 .pktx{flex:1;min-width:0;line-height:1.35}
 .pksc{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;font-size:13px;color:var(--gold)}.pksc button{padding:3px 10px;font-size:12px}
@@ -623,21 +623,42 @@ function cleanSVG(txt){
   const svg=doc.documentElement;if(svg.nodeName.toLowerCase()!=="svg")return null;
   svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
   const out=new XMLSerializer().serializeToString(svg);
-  return out.length<150000?out:null;
+  return out.length<200000?out:null;
 }
-async function sketchFrame(){
+async function sketchFrame(mode){mode=mode==="paint"?"paint":"sketch";
   const s=selShot();if(!s||!S.sample)return;
-  const [W,H]=arOf(S.project);const id=s.id;
-  if(!canSpend("sketch"))return;
-  S.busy[id]=true;renderInspector(true);
+  const [W,H]=arOf(S.project);const id=s.id;const p=S.project||{};
+  if(!canSpend(mode))return;
+  S.busy[id]=mode;renderInspector(true);
   try{
-    const Q=`You are a storyboard artist. Draw ONE storyboard frame as a single SVG.\nRules:\n- Output only SVG markup starting with <svg and ending with </svg>. No prose, no code fences.\n- Use viewBox="0 0 ${W} ${H}" width="${W}" height="${H}".\n- Style: rough pencil storyboard sketch. Start with a full-size paper rect (#f3f0e8). Draw with dark grey strokes (#2b2b2b, #5a5a5a), stroke-linecap round, stroke widths 3-8, and a few flat grey fills (#d8d3c6, #bfb8a8) for shadow masses. No colour, no gradients, no filters, no text, no images, no scripts.\n- The composition MUST honour the camera: shot size "${s.size}", angle "${s.angle}", lens ${s.lens}mm${s.move!=="Static"?`, start frame of a ${s.move.toLowerCase()} move`:""}. Use rule-of-thirds placement and perspective lines that match the angle. Simple readable figures (head, shoulders, hands, gesture), key props and set lines.\n- Keep it under about 90 elements.\n\nSubject: GRT jewellery film (${(S.project&&S.project.product)||"Gold"}). Keep the jewellery clearly drawn and readable; leave clean copy space if this is an end frame.\nScene: ${s.action||"(no description: draw an establishing frame for the brief)"}\nMood (shape and light only): ${(S.project&&S.project.style)||"cinematic"}\nCharacters: ${talent()||(S.project&&S.project.cast)||"as described in the scene"}`;
-    const r=await S.sample(Q,{modelTier:"default"});meter("sketch",Q,String(r.text||""),0,"shot "+shotNo(s));
+    let imgOk=false;try{const l=await S.sample.limits();imgOk=!!(l&&l.images)}catch(e){}
+    const refs=[];if(imgOk){castOf(s).forEach(m=>{if(imgUrl(m.photo))refs.push({b:m.photo,t:`${mLabel(m)} (face, hair, skin tone)`})});(s.prods||[]).map(prodById).filter(Boolean).forEach(pr=>{if(imgUrl(pr.photo))refs.push({b:pr.photo,t:`Prd ${pr.no}${pr.name?" "+pr.name:""} (exact jewellery design)`})});const l=shotLoc(s);if(l&&imgUrl(l.photo))refs.push({b:l.photo,t:`${locLabel(l)} (architecture, layout, finishes)`})}
+    const R5=refs.slice(0,5);
+    const style=mode==="paint"
+      ?`Style: a polished, painterly COLOUR storyboard illustration, like a film pre-visualisation painting. Realistic proportions and anatomy, believable perspective, volumetric light and cast shadows. Palette from the film: deep maroon #681015, GRT red #B8292F, warm gold #C9A24B/#E3C27A, cream #FFF7DE, plus natural skin tones and set colours. Use <defs> with linearGradient and radialGradient for light falloff, skin and fabric shading, and a radial glow/specular highlights where light hits the gold. You may use one <filter> with feGaussianBlur for soft light and one with feTurbulence for subtle paper/canvas grain.`
+      :`Style: a detailed, realistic CHARCOAL/GRAPHITE storyboard drawing by a senior storyboard artist. Realistic proportions and anatomy, believable perspective, tonal shading in 5-7 grey values (#1e1e1e to #efece4), cross-hatching for form, soft gradients for light falloff, crisp highlights on the jewellery, cast shadows on the set. Use <defs> with linearGradient/radialGradient for tone, and one <filter> with feTurbulence for paper grain. Monochrome except an optional faint warm-gold tint (#c9a24b at low opacity) on the jewellery.`;
+    const Q=`You are an expert storyboard illustrator. Draw ONE storyboard frame as a single, self-contained SVG.
+Rules:
+- Output only SVG markup starting with <svg and ending with </svg>. No prose, no code fences.
+- viewBox="0 0 ${W} ${H}" width="${W}" height="${H}". Start with a full-frame background rect.
+- ${style}
+- Allowed: path, rect, circle, ellipse, line, polyline, polygon, g, defs, linearGradient, radialGradient, stop, filter, feTurbulence, feGaussianBlur, feColorMatrix, feBlend, clipPath, mask, opacity and transforms. Not allowed: text, image, use, script, style, foreignObject, animation.
+- Aim for a richly detailed drawing: roughly 250-600 elements, mostly smooth bezier paths for figures, faces, hands, fabric folds and the jewellery. No stick figures, no clip-art shapes.
+- Composition MUST honour the camera: shot size "${s.size}", angle "${s.angle}", lens ${s.lens}mm${s.move!=="Static"?`, start frame of a ${s.move.toLowerCase()} move`:""}. Rule-of-thirds placement and perspective lines that match the angle and lens.
+${R5.length?`- Reference photos are attached in this order: ${R5.map((r,k)=>`${k+1}) ${r.t}`).join("; ")}. Match them closely: same face shape and hairstyle, the same jewellery design, the same room.\n`:""}
+Film: GRT Jewellers, ${p.product||"Gold"} line. The jewellery must be clearly drawn and the hero of the frame when it appears.${/end frame/i.test(s.action||"")?" Leave clean copy space for the logo and super.":""}
+Scene: ${[sceneLine(s),s.action||"(no description: draw an establishing frame for the brief)"].filter(Boolean).join(" ")}
+${talentLine(s)}
+Wardrobe & set: ${continuityLock(s)||"as described"}
+Light & mood: ${[p.light,p.style].filter(Boolean).join(". ")||"cinematic, warm"}
+${shotLoc(s)?`Location: ${locLabel(shotLoc(s))}.`:""}`;
+    const r=await S.sample(Q,R5.length?{images:R5.map(x=>dataUrlBlob(x.b)),modelTier:"complex"}:{modelTier:"complex"});
+    meter(mode,Q,String(r.text||""),R5.length*1600,`shot ${shotCode(s)}`,EST[mode]);
     const svg=cleanSVG(String(r.text||""));
-    if(!svg)throw new Error("bad svg");
+    if(!svg)throw new Error(r.truncated?"too long":"bad svg");
     const cur=S.shots.find(x=>x.id===id);
-    if(cur){const n=Object.assign({},cur,{sketch:svg,image:""});saveShot(n,0)}
-  }catch(e){aiErr(e)}
+    if(cur){const n=Object.assign({},cur,{sketch:svg,sketchKind:mode,image:""});saveShot(n,0)}
+  }catch(e){if(e&&e.code)aiErr(e);else toast(e&&e.message==="too long"?"The drawing came back too long to save. Try again.":"Couldn't read the drawing. Try again.")}
   delete S.busy[id];renderProject();
 }
 
@@ -646,8 +667,8 @@ async function sketchFrame(){
 const RATE_IN=2,RATE_OUT=10;            // USD per million tokens, Claude Sonnet 5.5 list price
 const INR=95;                           // USD to INR (mid-market ~94.85, Nov 2026), rounded up
 const LIMIT_INR=500;                    // hard Claude budget per project, in rupees
-const KIND={sketch:"Sketch frame",brk:"Break brief",ext:"Extend shot",desc:"Describe look",imp:"Import script",fill:"Auto-fill"};
-const EST={sketch:6,brk:3,ext:1,desc:1,imp:4,fill:2};      // rough ₹ per action, used to block before running
+const KIND={sketch:"Shaded sketch",paint:"Colour illustration",brk:"Break brief",ext:"Extend shot",desc:"Describe look",imp:"Import script",fill:"Auto-fill"};
+const EST={sketch:15,paint:20,brk:3,ext:1,desc:1,imp:4,fill:2};      // rough ₹ per action, used to block before running
 const tok=t=>Math.ceil(String(t||"").length/4);
 function usage(){const u=(S.project&&S.project.usage)||{};return{inr:u.inr!=null?u.inr:(u.usd||0)*INR,inTok:u.inTok||0,outTok:u.outTok||0,usd:u.usd||0,n:u.n||0,frames:u.frames||0,last:u.last||null,log:u.log||[]}}
 function remaining(){return LIMIT_INR-usage().inr}
@@ -655,9 +676,9 @@ function canSpend(kind){const est=EST[kind]||2;if(remaining()<est){toast(`Claude
 function fmtUsd(v){return "$"+(v<0.01?v.toFixed(4):v.toFixed(3))}
 function fmtInr(v){const r=v*INR;return rs(r)}
 function rs(r){r=+r||0;return "₹"+r.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function meter(kind,inText,outText,extraIn,label){
+function meter(kind,inText,outText,extraIn,label,floorInr){
   if(!S.project)return;const inT=tok(inText)+(extraIn||0),outT=tok(outText);
-  const usd=(inT*RATE_IN+outT*RATE_OUT)/1e6;const cr=+(usd*INR).toFixed(4);
+  let usd=(inT*RATE_IN+outT*RATE_OUT)/1e6;if(floorInr&&usd*INR<floorInr)usd=floorInr/INR;const cr=+(usd*INR).toFixed(4);
   const u=usage();const entry={t:Date.now(),kind,label:label||"",inT,outT,usd,cr};
   const next={inr:+(u.inr+cr).toFixed(4),inTok:u.inTok+inT,outTok:u.outTok+outT,usd:u.usd+usd,n:u.n+1,frames:u.frames,last:entry,log:[entry].concat(u.log).slice(0,40)};
   S.project=Object.assign({},S.project,{usage:next});saveProject(0);renderMeter();
@@ -671,7 +692,7 @@ function renderMeter(){
   el.innerHTML=`<span>Claude budget</span><span class="bar ${pct>85?"hot":""}"><i style="width:${pct}%"></i></span><span><b>${rs(u.inr)}</b> of ₹500 · ${rs(Math.max(0,remaining()))} left</span>
   <span>│ Last: ${L?`<b>${esc(KIND[L.kind]||L.kind)}${L.label?" · "+esc(L.label):""}</b> · ${L.inT.toLocaleString()} in / ${L.outT.toLocaleString()} out tokens · ≈${fmtInr(L.usd)}`:"no Claude generations yet"}</span>
   <span>│ Image frames: <b>${u.frames}</b> (free, ${esc(GENS[genOf()].short)})</span><span class="sp"></span>
-  <span title="Rough estimate per action at Claude Sonnet 5.5 API rates">Est: sketch ~₹${EST.sketch} · break brief ~₹${EST.brk} · import ~₹${EST.imp} · extend ~₹${EST.ext}</span><button data-act="usage">Usage log</button>`;
+  <span title="Rough estimate per action at Claude Sonnet 5.5 API rates">Est: shaded sketch ~₹${EST.sketch} · colour ~₹${EST.paint} · break brief ~₹${EST.brk} · import ~₹${EST.imp} · extend ~₹${EST.ext}</span><button data-act="usage">Usage log</button>`;
 }
 function usageModal(){const u=usage();
   const rows=u.log.map(e=>`<tr><td>${new Date(e.t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(KIND[e.kind]||e.kind)}${e.label?" · "+esc(e.label):""}</td><td style="text-align:right">${e.inT.toLocaleString()}</td><td style="text-align:right">${e.outT.toLocaleString()}</td><td style="text-align:right">${fmtUsd(e.usd)}</td><td style="text-align:right">${fmtInr(e.usd)}</td></tr>`).join("");
@@ -682,6 +703,13 @@ let MCP=null;
 async function getMcp(){if(MCP)return MCP;try{if(window.claude&&claude.use)MCP=await claude.use("mcp")}catch(e){}return MCP}
 function pickId(p){if(!p)return null;if(typeof p==="string"){const m=p.match(/"id"\s*:\s*"([^"]+)"/);return m?m[1]:null}return p.id||(p.file&&p.file.id)||null}
 function hexRgb(h){h=h.replace("#","");return{red:parseInt(h.slice(0,2),16)/255,green:parseInt(h.slice(2,4),16)/255,blue:parseInt(h.slice(4,6),16)/255}}
+function pendingJpeg(s){return new Promise(res=>{try{const [W,H]=arOf(S.project);const k=Math.min(1,1024/Math.max(W,H));const w=Math.round(W*k),h=Math.round(H*k);
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#2a2a2e";x.fillRect(0,0,w,h);
+  x.strokeStyle="#c9a24b";x.setLineDash([14,10]);x.lineWidth=3;x.strokeRect(18,18,w-36,h-36);x.setLineDash([]);
+  x.fillStyle="#E3C27A";x.textAlign="center";x.font=`bold ${Math.round(h*0.075)}px Arial`;x.fillText("FRAME PENDING",w/2,h*0.42);
+  x.fillStyle="#e8e4da";x.font=`${Math.round(h*0.045)}px Arial`;x.fillText(`Shot ${shotCode(s)} · ${s.size} · ${s.angle} · ${s.lens}mm`,w/2,h*0.54);
+  const a=(s.action||"Action to be written").slice(0,90);x.fillStyle="#b9b4aa";x.font=`italic ${Math.round(h*0.038)}px Arial`;x.fillText(a,w/2,h*0.64);
+  res(c.toDataURL("image/jpeg",0.85).split(",")[1])}catch(e){res(null)}})}
 function frameJpeg(s){return new Promise(res=>{
   if(s.image&&/^data:image\/jpeg;base64,/.test(s.image))return res(s.image.split(",")[1]);
   const src=frameSrc(s);if(!src)return res(null);
@@ -709,11 +737,11 @@ function shotGaps(x){return [!(x.action||"").trim()&&"action",!imgUrl(x.image)&&
 function readyShots(){return S.shots.filter(x=>!shotGaps(x).length)}
 function exportConfirm(){S.pick=new Set(readyShots().map(x=>x.id));renderPick()}
 function renderPick(){const p=S.project||{};const sg=exportGaps();const pk=S.pick;const n=pk.size;
-  const row=x=>{const ok=!shotGaps(x).length;const src=imgUrl(x.image);return `<label class="pkrow ${ok?"":"dis"}"><input type="checkbox" data-pick="${esc(x.id)}" ${pk.has(x.id)?"checked":""} ${ok?"":"disabled"}><span class="pkth" style="${src?`background-image:url('${src}')`:""}"></span><span class="pktx"><b>Shot ${shotCode(x)}</b> · ${x.duration}s${x.action?` · <span class="muted">${esc(x.action.length>60?x.action.slice(0,60)+"…":x.action)}</span>`:""}${ok?"":`<br><span class="warn">Not finished: missing ${esc(shotGaps(x).join(", "))}</span>`}</span></label>`};
+  const row=x=>{const ok=!shotGaps(x).length;const src=imgUrl(x.image)||(x.sketch?frameSrc(x):"");return `<label class="pkrow ${ok?"":"wip"}"><input type="checkbox" data-pick="${esc(x.id)}" ${pk.has(x.id)?"checked":""}><span class="pkth" style="${src?`background-image:url('${src}')`:""}"></span><span class="pktx"><b>Shot ${shotCode(x)}</b> · ${x.duration}s${x.action?` · <span class="muted">${esc(x.action.length>60?x.action.slice(0,60)+"…":x.action)}</span>`:""}${ok?"":`<br><span class="warn">⚠ Not finished: missing ${esc(shotGaps(x).join(", "))}. Goes in as WIP with ${x.sketch?"its sketch":"a 'Frame pending' panel"}.</span>`}</span></label>`};
   const scs=scenes();
-  const list=scs.length?scs.map(sc=>{const ss=sceneShots(sc);const fin=ss.filter(x=>!shotGaps(x).length);return `<div class="pksc"><b>${esc(scLabel(sc))}</b>${fin.length?`<button class="ghost" data-pickscene="${esc(sc.id)}">Only this scene</button>`:""}</div>`+ss.map(row).join("")}).join(""):S.shots.map(row).join("");
-  openModal(`<h2>Export to Google Slides</h2><p class="muted small" style="margin:0 0 8px">Tick the shots to put in the deck. Unfinished shots (no action or no frame image) can't be picked.</p>
-  <div class="row" style="margin:0 0 6px"><button class="ghost" data-pickall>All finished</button><button class="ghost" data-picknone>None</button><span class="muted small" style="align-self:center;margin-left:auto">${n} of ${S.shots.length} picked</span></div>
+  const list=scs.length?scs.map(sc=>{const ss=sceneShots(sc);return `<div class="pksc"><b>${esc(scLabel(sc))}</b>${ss.length?`<button class="ghost" data-pickscene="${esc(sc.id)}">Only this scene</button>`:""}</div>`+ss.map(row).join("")}).join(""):S.shots.map(row).join("");
+  openModal(`<h2>Export to Google Slides</h2><p class="muted small" style="margin:0 0 8px">Tick the shots to put in the deck. Finished shots are ticked for you. You can also tick unfinished ones: they go in marked WIP.</p>
+  <div class="row" style="margin:0 0 6px"><button class="ghost" data-pickall>All finished</button><button class="ghost" data-pickevery>Every shot</button><button class="ghost" data-picknone>None</button><span class="muted small" style="align-self:center;margin-left:auto">${n} of ${S.shots.length} picked</span></div>
   <div class="pklist">${list}</div>
   ${sg.length?`<div class="lbl"><span>Setup still empty</span><span>won't block export</span></div><p class="hint" style="margin:4px 0 0">${sg.map(x=>esc(x.t)).join(" · ")}</p>`:""}
   ${p.deckUrl?`<p class="hint">This makes a new deck. The previous one stays in your Drive.</p>`:""}
@@ -721,12 +749,13 @@ function renderPick(){const p=S.project||{};const sg=exportGaps();const pk=S.pic
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pick||!S.pick)return;if(t.checked)S.pick.add(t.dataset.pick);else S.pick.delete(t.dataset.pick);const l=$(".pklist");const st=l?l.scrollTop:0;renderPick();const l2=$(".pklist");if(l2)l2.scrollTop=st});
 document.addEventListener("click",e=>{if(!S.pick)return;
   if(e.target.closest("[data-pickall]")){S.pick=new Set(readyShots().map(x=>x.id));renderPick();return}
+  if(e.target.closest("[data-pickevery]")){S.pick=new Set(S.shots.map(x=>x.id));renderPick();return}
   if(e.target.closest("[data-picknone]")){S.pick=new Set();renderPick();return}
-  const ps=e.target.closest("[data-pickscene]");if(ps){const sc=sceneById(ps.dataset.pickscene);S.pick=new Set(sceneShots(sc).filter(x=>!shotGaps(x).length).map(x=>x.id));renderPick();return}});
+  const ps=e.target.closest("[data-pickscene]");if(ps){const sc=sceneById(ps.dataset.pickscene);const ss=sceneShots(sc);const fin=ss.filter(x=>!shotGaps(x).length);S.pick=new Set((fin.length?fin:ss).map(x=>x.id));renderPick();return}});
 async function exportDeck(confirmed){
   const p=S.project;if(!p||!S.shots.length)return;
   if(!confirmed){exportConfirm();return}
-  const XS=readyShots().filter(x=>!S.pick||S.pick.has(x.id));if(!XS.length){toast("Pick at least one finished shot to export.");return}S.pick=null;
+  const XS=S.pick?S.shots.filter(x=>S.pick.has(x.id)):readyShots();if(!XS.length){toast("Pick at least one shot to export.");return}S.pick=null;
   const T0={};{let a=0;S.shots.forEach(x=>{T0[x.id]=a;a+=+x.duration||0})}
   const mcp=await getMcp();if(!mcp)return exportFallback();
   const log=[];const step=t=>{log.push(t);const b=$("#expLog");if(b)b.innerHTML=log.map(x=>`<div>${x}</div>`).join("")};
@@ -738,7 +767,7 @@ async function exportDeck(confirmed){
     const pres=await mcp.callTool("Google Drive","create_file",{title,contentMimeType:"application/vnd.google-apps.presentation"},{cache:false});
     const pid=pickId(pres.payload);if(!pid)throw{message:"Google didn't return a deck id."};
     const urls={};
-    for(let i=0;i<XS.length;i++){const s=XS[i];const b64=await frameJpeg(s);if(!b64){step(`Shot ${shotCode(s)}: frame couldn't be read, text only`);continue}
+    for(let i=0;i<XS.length;i++){const s=XS[i];const b64=(await frameJpeg(s))||(await pendingJpeg(s));if(!b64){step(`Shot ${shotCode(s)}: frame couldn't be read, text only`);continue}
       step(`Uploading frame ${i+1} of ${XS.length}…`);
       const up=await mcp.callTool("Google Drive","create_file",{title:`storyroom-${(p.name||"film").replace(/\W+/g,"-")}-shot${shotCode(s)}.jpg`,base64Content:b64,contentMimeType:"image/jpeg",disableConversionToGoogleType:true},{cache:false});
       const fid=pickId(up.payload);if(!fid)continue;temp.push(fid);
@@ -775,7 +804,7 @@ async function exportDeck(confirmed){
       reqs.push({createSlide:{objectId:sid,insertionIndex:i+1+off,slideLayoutReference:{predefinedLayout:"BLANK"}}},bg(sid,CREAM));
       if(urls[s.id])reqs.push({createImage:{objectId:"sr_i"+i,url:urls[s.id],elementProperties:{pageObjectId:sid,size:{width:pt(iw),height:pt(ih)},transform:{scaleX:1,scaleY:1,translateX:ix,translateY:iy,unit:"PT"}}}});
       else reqs.push({createShape:{objectId:"sr_i"+i,shapeType:"RECTANGLE",elementProperties:{pageObjectId:sid,size:{width:pt(iw),height:pt(ih)},transform:{scaleX:1,scaleY:1,translateX:ix,translateY:iy,unit:"PT"}}}},{updateShapeProperties:{objectId:"sr_i"+i,shapeProperties:{shapeBackgroundFill:{solidFill:{color:{rgbColor:hexRgb("#e8dcc0")}}}},fields:"shapeBackgroundFill"}});
-      const head=`${sceneOf(s)?scLabel(sceneOf(s))+"  ·  ":""}Shot ${shotCode(s)}  ·  ${fmtTime(t)}–${fmtTime(t+(+s.duration||0))}`;
+      const head=`${sceneOf(s)?scLabel(sceneOf(s))+"  ·  ":""}Shot ${shotCode(s)}  ·  ${fmtTime(t)}–${fmtTime(t+(+s.duration||0))}${shotGaps(s).length?"  ·  WIP":""}`;
       reqs.push(box(hid,sid,tx,iy,tw,34),{insertText:{objectId:hid,text:head}},style(hid,MAROON,20,true));
       const cam=`${s.size} · ${s.angle} · ${s.lens}mm · ${s.move} · ${s.duration}s`;
       const sup=(s.dlg?`\n\nDialogue: “${s.dlg}”`:"")+(s.vo?`\n\nSuper: “${s.vo}”`:"")+(needsQC(s)?"  [TO QC]":"");
@@ -1137,7 +1166,7 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
   const [W,H]=arOf(p);
   return `<div class="pagehead"><h2>Step 4 · Review &amp; export</h2><p>Check the board, then export the deck to Google Slides and share it.</p></div>
   <div class="expGrid"><div class="vstack">
-   ${(()=>{const sk=S.shots.filter(x=>shotGaps(x).length),gp=exportGaps();return `<div class="card"><h3>${n?(sk.length?`<span class="warn">⚠</span> ${n-sk.length} of ${n} shots finished · ${sk.length} will be left out of the deck`:'<span style="color:var(--ok)">✓</span> Every shot is finished'):"No shots yet"}</h3>
+   ${(()=>{const sk=S.shots.filter(x=>shotGaps(x).length),gp=exportGaps();return `<div class="card"><h3>${n?(sk.length?`<span class="warn">⚠</span> ${n-sk.length} of ${n} shots finished · ${sk.length} not finished (you can still export them as WIP)`:'<span style="color:var(--ok)">✓</span> Every shot is finished'):"No shots yet"}</h3>
     ${sk.map(x=>`<div class="chk"><span class="ic"><span class="warn">•</span></span><span class="tx">Shot ${shotCode(x)} <span class="muted">· missing ${esc(shotGaps(x).join(", "))}</span></span><button data-goshot2="${esc(x.id)}" data-to="${imgUrl(x.image)?2:3}">Fill in</button></div>`).join("")}
     ${gp.length?`<div class="chk"><span class="ic"><span class="warn">•</span></span><span class="tx">Setup still empty: <span class="muted">${gp.map(x=>esc(x.t)).join(" · ")}</span></span><button data-step="${gp[0].step}">Fill in</button></div>`:""}</div>`})()}
    <div class="card"><h3>Checks</h3>
@@ -1153,8 +1182,8 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
      <div class="mt"><b>Shot ${shotCode(x)} · ${x.duration}s</b><span class="muted">${esc(x.size)}${x.action?" · "+esc(x.action.length>50?x.action.slice(0,50)+"…":x.action):""}</span></div></div>`}).join("")||'<p class="muted">No shots yet.</p>'}</div>
   </div><div class="vstack">
    <div class="card vstack"><h3>Google Slides</h3>
-    <button class="primary" data-act="export" ${readyShots().length?"":"disabled"}>⇪ ${p.deckUrl?"Re-export":"Export"} to Google Slides</button>
-    ${p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button data-act="share">Share deck</button><p class="hint" style="margin:0">Last exported ${esc(ago(p.deckAt||0))}. Re-export after changes to make a fresh deck.</p>`:`<p class="hint" style="margin:0">Makes a deck in your Google Drive with the finished shots only. You'll see what's in and what's left out before it's created.</p>`}
+    <button class="primary" data-act="export" ${n?"":"disabled"}>⇪ ${p.deckUrl?"Re-export":"Export"} to Google Slides</button>
+    ${p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button data-act="share">Share deck</button><p class="hint" style="margin:0">Last exported ${esc(ago(p.deckAt||0))}. Re-export after changes to make a fresh deck.</p>`:`<p class="hint" style="margin:0">You pick the shots before the deck is created. Unfinished shots can go in too, marked WIP.</p>`}
    </div>
    <div class="card vstack"><h3>Other outputs</h3>
     <button data-act="present" ${n?"":"disabled"}>▶ Play animatic</button>
@@ -1299,7 +1328,7 @@ function renderInspector(force){
   <div class="lbl">Continuity note</div><input data-s="cont" value="${esc(s.cont)}" placeholder="e.g. Model 2 walks in from the left; picks up the diya from shot ${i}">`;
   const frame=`<div class="row" style="margin-top:4px">${genOf()==="gemini"?`<button class="primary" data-copygem="${esc(s.id)}" style="flex:1">✦ Copy frame ${shotNo(s)} prompt for Gemini</button>`:`<a class="btnlink primary" href="${esc(genLink(s))}" target="_blank" rel="noopener" data-gen="${esc(s.id)}">✦ Generate in ${esc(GENS[genOf()].short)} ↗</a>`}</div>
   <p class="hint">${genOf()==="gemini"?"Paste it into this film's Gemini chat (start one from ✦ Generate frames), then paste Gemini's image here with Ctrl/Cmd+V.":genOf()==="pollinations"?"Opens the frame in a new tab. Copy the image, click the frame here and press Ctrl/Cmd+V.":`Copies the prompt and opens ${esc(GENS[genOf()].short)}. Paste the result back here.`}</p>
-  <div class="row">${S.sample?`<button data-act="sketch" ${busy||overBudget()?"disabled":""}>${busy?'<span class="spin"></span>Sketching…':(s.sketch?"Re-sketch":"Pencil sketch")+estLabel("sketch",2000)}</button>`:""}<button data-act="upload">Upload image</button>${frameSrc(s)?`<button data-view="frame:${esc(s.id)}">⤢ View full size</button><button class="ghost" data-act="clearframe">Remove</button>`:""}</div>
+  <div class="row">${S.sample?`<button data-act="sketch" ${busy||overBudget()||remaining()<EST.sketch?"disabled":""} title="Realistic charcoal-style storyboard drawing">${busy==="sketch"?'<span class="spin"></span>Drawing…':"✎ Shaded sketch"+estLabel("sketch")}</button><button data-act="paint" ${busy||overBudget()||remaining()<EST.paint?"disabled":""} title="Painterly colour illustration in the film's palette">${busy==="paint"?'<span class="spin"></span>Painting…':"🎨 Colour illustration"+estLabel("paint")}</button>`:""}<button data-act="upload">Upload image</button>${frameSrc(s)?`<button data-view="frame:${esc(s.id)}">⤢ View full size</button><button class="ghost" data-act="clearframe">Remove</button>`:""}</div>
   ${s.canvaUrl&&/^https:\/\/([a-z0-9-]+\.)*canva\.com\//i.test(s.canvaUrl)?`<p style="margin:10px 0 0"><a class="lnk" href="${esc(s.canvaUrl)}" target="_blank" rel="noopener">Open Canva frame ↗</a></p>`:""}`;
   const prompts=`<div class="lbl">Image prompt</div><pre class="prompt">${esc(framePrompt(s))}</pre><div class="row"><button data-act="copyimg">Copy image prompt</button></div>
   <div class="lbl">Video prompt <span>for Flow / Veo</span></div><pre class="prompt" id="promptBox">${esc(videoPrompt(s))}</pre><div class="row"><button data-act="copyprompt">Copy video prompt</button></div>`;
@@ -1528,7 +1557,8 @@ document.addEventListener("click",e=>{
     case"home":goHome();break;
     case"dup":dupShot();break;
     case"delshot":delShot();break;
-    case"sketch":sketchFrame();break;
+    case"sketch":sketchFrame("sketch");break;
+    case"paint":sketchFrame("paint");break;
     case"upload":$("#fileInput").click();break;
     case"clearframe":{const s=selShot();if(s){saveShot(Object.assign({},s,{image:"",sketch:""}),0);renderProject()}break}
     case"prev":{const i=S.shots.indexOf(selShot());if(i>0){S.sel=S.shots[i-1].id;renderViewer();renderInspector();renderSB()}break}
