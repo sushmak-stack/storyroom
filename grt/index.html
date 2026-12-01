@@ -428,6 +428,10 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .inspector input[type=range]{width:100%;margin:6px 0 0;box-sizing:border-box}.inspector .insHead b{white-space:nowrap}
 
 .brief .row,.inspector .row{flex-wrap:wrap}.brief .row>button,.brief .row>.btnlink,.inspector .row>button,.inspector .row>.btnlink{flex:1 1 calc(50% - 4px)}
+.homeFoot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:36px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+.homeFoot .rangec{align-items:flex-start}
+.homeFoot .fb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.istats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.insight{min-width:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1124,7 +1128,7 @@ function renderHome(){
   <div class="heroBox"><textarea id="heroIn" rows="3" aria-label="Script or film description" placeholder="${esc(HK.ph)}">${esc(S.heroText||"")}</textarea>
   <div class="heroBar"><select id="heroProd" aria-label="Product line">${PRODUCTS.map(x=>`<option ${x===(S.heroProd||"Gold")?"selected":""}>${x}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||HK.style)?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===(S.heroAspect||HK.aspect)?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file or pull a script from Drive">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
   <div class="heroChips" role="group" aria-label="Board type">${Object.keys(GRT_KINDS).map(k=>`<button class="hchip ${k===hk?"on":""}" data-hkind="${k}" aria-pressed="${k===hk}">${esc(GRT_KINDS[k].label)}</button>`).join("")}</div></section>`;
-  $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards</h2><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div><div class="hright">${ps&&ps.length?rangeBar(ps,homeRange(ps)):""}${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out">⚡ Quick board</button><button class="primary" data-act="new">+ New GRT film</button></div>`:""}</div></div>${body}`;
+  $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards</h2><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div><div class="hright">${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out">⚡ Quick board</button><button class="primary" data-act="new">+ New GRT film</button></div>`:""}</div></div>${body}<footer class="homeFoot">${ps&&ps.length?rangeBar(ps,homeRange(ps)):"<span></span>"}<div class="fb"><span class="muted small">Something not working, or an idea?</span><button data-act="feedback">✉ Send feedback or report an issue</button></div></footer>`;
   const hi=$("#heroIn");if(hi){hi.oninput=e=>{S.heroText=e.target.value};hi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();heroGo()}}}
   $("#heroProd").onchange=e=>{S.heroProd=e.target.value};$("#heroStyle").onchange=e=>{S.heroStyle=e.target.value};$("#heroAspect").onchange=e=>{S.heroAspect=e.target.value};$("#heroGo").onclick=heroGo;renderTools();
 }
@@ -1490,7 +1494,7 @@ function openTools(on){const el=$("#tools");const o=on==null?!el.classList.conta
 function flashCost(cr){const a=$("#toolsAmt");if(!a)return;a.dataset.plus="+"+rs(cr);a.classList.add("plus");clearTimeout(flashCost.t);flashCost.t=setTimeout(()=>a.classList.remove("plus"),5000)}
 function renderTools(){const el=$("#toolsDyn");if(!el)return;const p=S.project;const a=$("#toolsAmt");if(a)a.textContent=S.pid&&p?rs(usage().inr):"";
   $("#budgetSec").classList.toggle("hidden",!(S.pid&&p));
-  if(!S.pid||!p){el.innerHTML=`<div class="tsec"><h4>Start</h4><div class="tbtns"><button data-act="quick">⚡ Quick board</button><button data-act="new">+ New GRT film</button></div></div>`;return}
+  if(!S.pid||!p){el.innerHTML=`<div class="tsec"><h4>Start</h4><div class="tbtns"><button data-act="quick">⚡ Quick board</button><button data-act="new">+ New GRT film</button></div></div><div class="tsec"><h4>Help</h4><div class="tbtns"><button data-act="feedback">✉ Send feedback or report an issue</button></div></div>`;return}
   const has=S.shots.length>0;const empty=S.shots.filter(x=>!frameSrc(x)).length;
   el.innerHTML=`<div class="tsec"><h4>Actions</h4><div class="tbtns">
     <button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>
@@ -1504,6 +1508,7 @@ function renderTools(){const el=$("#toolsDyn");if(!el)return;const p=S.project;c
   <div class="tsec"><h4>Frame generator</h4><select data-p="gen" aria-label="Frame generator">${Object.keys(GENS).map(k=>`<option value="${k}" ${k===genOf()?"selected":""}>${GENS[k].label}</option>`).join("")}</select></div>
   <div class="tsec"><h4>Frame style</h4><select data-p="frameStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(p.frameStyle||"photoreal")?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><p class="hint">Goes into every Gemini prompt. Colour illustrations follow it too; shaded sketches stay charcoal.</p></div>
   <div class="tsec"><h4>View</h4><label class="tcheck"><input type="checkbox" data-tool="guides" ${S.guides?"checked":""}> Rule-of-thirds grid on the frame</label><label class="tcheck"><input type="checkbox" data-tool="overlay" ${S.overlay?"checked":""}> Camera-move arrows on the frame</label></div>
+  <div class="tsec"><h4>Help</h4><div class="tbtns"><button data-act="feedback">✉ Send feedback or report an issue</button></div></div>
   <div class="tsec"><h4>Film</h4><div class="tbtns">${p.mode==="quick"?`<button data-step="1">Go deeper: add cast, products &amp; locations</button>`:""}<button class="ghost danger" data-act="delproj">${S.confirmDel?"Click again to delete this film":"Delete film"}</button></div></div>`}
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.tool)return;if(t.dataset.tool==="guides"){S.guides=t.checked;S.ovTouched=true}if(t.dataset.tool==="overlay"){S.overlay=t.checked;S.ovTouched=true}renderViewer()});
 document.addEventListener("click",e=>{if(!$("#tools").classList.contains("open"))return;if(e.target.closest("#tools")||e.target.closest("#toolsBtn")||e.target.closest("#modal")||e.target.closest("#lb"))return;openTools(false)},true);
@@ -1665,6 +1670,25 @@ function quickDone(){const N=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).le
   </div><div class="row"><button data-close>Close</button></div></div>`)}
 document.addEventListener("click",e=>{if(e.target.closest(".qbClose"))setTimeout(()=>{if(!$("#modal").classList.contains("hidden")&&$("#modal .qbdone"))closeModal()},0)},true);
 document.addEventListener("click",e=>{const hk=e.target.closest("[data-hkind]");if(!hk)return;const k=hk.dataset.hkind;const hi=$("#heroIn");if(hi)S.heroText=hi.value;S.heroKind=k;S.heroAspect=GRT_KINDS[k].aspect;renderHome();const n=$("#heroIn");if(n)n.focus()});
+
+// ===== Feedback / issue to the owner
+const FEEDBACK_TO="__FEEDBACK_EMAIL__";
+function feedbackModal(){const p=S.project;const ready=/@/.test(FEEDBACK_TO);
+  openModal(`<h2>Send feedback or report an issue</h2><p class="muted small" style="margin:0 0 6px">${ready?`Goes to Sushma (${esc(FEEDBACK_TO)}), who looks after Storyroom.`:"The feedback address hasn't been set up yet."}</p>
+  <div class="lbl">Type</div><div class="chips" role="radiogroup" aria-label="Type"><button class="chip on" data-fbk="Issue" aria-pressed="true">🐞 Something's broken</button><button class="chip" data-fbk="Feedback" aria-pressed="false">💡 Idea or feedback</button><button class="chip" data-fbk="Question" aria-pressed="false">❓ Question</button></div>
+  <div class="lbl">What happened, or what would help?</div><textarea id="fbMsg" rows="6" placeholder="e.g. Export to Slides stopped at frame 3 on the Diwali film. It said 'Couldn't upload'."></textarea>
+  <div class="lbl">Your name <span>optional</span></div><input id="fbName" placeholder="So Sushma knows who to reply to">
+  <p class="hint">Your email app opens with this filled in, plus the page and film you're on, so Sushma can find it. Nothing is sent until you press Send there.</p>
+  <div class="row"><button data-close>Cancel</button><button id="fbCopy" ${ready?"":"disabled"}>Copy email address</button><a class="btnlink primary" id="fbGo" href="#">✉ Open email</a></div>`);
+  let kind="Issue";
+  $("#modal").querySelectorAll("[data-fbk]").forEach(b=>b.onclick=()=>{kind=b.dataset.fbk;$("#modal").querySelectorAll("[data-fbk]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)})});
+  $("#fbCopy").onclick=()=>copyText(FEEDBACK_TO,"Email address");
+  $("#fbGo").onclick=e=>{if(!ready){e.preventDefault();toast("The feedback address isn't set up yet.");return}const msg=($("#fbMsg").value||"").trim();if(!msg){e.preventDefault();toast("Add a line about what happened first.");$("#fbMsg").focus();return}
+    const where=[`Page: ${location.hostname||"claude.ai artifact"}${location.pathname||""}`,p?`Film: ${p.name||"Untitled"} · step ${S.step||1}${selShot()?` · shot ${shotCode(selShot())}`:""}`:"Film: (home page)",`Browser: ${navigator.userAgent.slice(0,120)}`,`Time: ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST`].join("\n");
+    const nm=($("#fbName").value||"").trim();const body=`${msg}\n\n${nm?"From: "+nm+"\n":""}---\n${where}`;
+    $("#fbGo").href="mailto:"+FEEDBACK_TO+"?subject="+encodeURIComponent(`Storyroom GRT · ${kind}${p?" · "+(p.name||""):""}`)+"&body="+encodeURIComponent(body);$("#fbGo").target="_blank";
+    setTimeout(()=>{closeModal();toast("Opening your email app. If nothing opens, copy the address and email Sushma.")},150)};
+  setTimeout(()=>$("#fbMsg").focus(),30)}
 
 function renderViewer(){
   const v=$("#viewer");const [W,H]=arOf(S.project);
@@ -1945,6 +1969,7 @@ document.addEventListener("click",e=>{
     case"add":addShot(b.dataset.scene||"");break;
     case"addscene":addScene();break;
     case"tools":e.preventDefault();openTools();break;
+    case"feedback":openTools(false);feedbackModal();break;
     case"closetools":openTools(false);break;
     case"quick":openTools(false);quickModal();break;
     case"qbsketch":openTools(false);if(!S.sample)break;S.qbStop=false;openModal(`<h2>✎ Sketching empty frames</h2><p class="muted small" style="margin:0">Shaded sketches at ~${rs(EST.sketch)} each.</p><div id="qbLog"></div><div class="qbthumbs" id="qbThumbs"></div><div class="row"><button id="qbStop">Stop here</button><button data-close>Close</button></div>`);$("#qbStop").onclick=()=>{S.qbStop=true;$("#qbStop").disabled=true};quickSketch(S.pid);break;
