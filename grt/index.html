@@ -326,6 +326,14 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .itext .ih{font:700 16px var(--serif);margin-bottom:4px}.itext ul{margin:4px 0 10px 18px;padding:0;font-size:13.5px;line-height:1.6}
 .inext{margin:0;padding:10px 12px;border-radius:10px;background:var(--warnbg);border:1px solid var(--warnline);font-size:14px;line-height:1.5}
 .inext span{display:inline-block;margin-right:8px;font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#1b1112;background:var(--gold);border-radius:4px;padding:2px 6px}
+.hright{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.rangec{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.rangec .rrow{display:flex;align-items:center;gap:6px}
+.rangec select{width:auto;padding:4px 8px;font-size:12px}
+.rangec input[type=date]{width:auto;padding:4px 6px;font-size:12px}
+.rangec .rnote{font:10.5px var(--mono);color:var(--muted);margin:0}
+.rangec .sblive2{padding:2px 9px;font-size:11px}
+.homeHead{align-items:flex-start}
 </style>
 </head>
 <body>
@@ -952,11 +960,11 @@ function homeRange(ps){const today=ymd();const r=S.range||{preset:"all"};const e
   if(r.preset==="custom")return{from:r.from||earliest,to:r.to||today,preset:"custom"};
   return{from:earliest<today?earliest:today,to:today>earliest?today:earliest,preset:"all"}}
 function hhmm(ts){const d=new Date(ts);return d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Kolkata"})}
-function rangeBar(ps,rg){const last=Math.max(0,...ps.map(p=>p.updatedAt||0));const P=[["today","Today"],["7","Last 7 days"],["30","Last 30 days"],["month","This month"],["all","All time"]];
-  return `<div class="rangebar" role="group" aria-label="Date range"><span class="sblive2"><i></i>Live</span>
-  <label class="rfield">From <input type="date" data-range="from" value="${rg.from}" max="${rg.to}"></label><label class="rfield">To <input type="date" data-range="to" value="${rg.to}" min="${rg.from}"></label>
-  <div class="rchips">${P.map(([k,l])=>`<button class="chip ${rg.preset===k?"on":""}" data-rpreset="${k}">${l}</button>`).join("")}</div>
-  <span class="rnote">Data as of ${hhmm(S.homeAt||Date.now())} IST${last?` · last board change ${esc(ago(last))}`:""}</span></div>`}
+function rangeBar(ps,rg){const last=Math.max(0,...ps.map(p=>p.updatedAt||0));const P=[["today","Today"],["7","Last 7 days"],["30","Last 30 days"],["month","This month"],["all","All time"],["custom","Custom"]];
+  return `<div class="rangec" role="group" aria-label="Date range"><div class="rrow"><span class="sblive2"><i></i>Live</span>
+   <select data-rsel aria-label="Date range preset">${P.map(([k,l])=>`<option value="${k}" ${rg.preset===k?"selected":""}>${l}</option>`).join("")}</select></div>
+   <div class="rrow"><input type="date" data-range="from" value="${rg.from}" max="${rg.to}" aria-label="From date"><span class="muted">–</span><input type="date" data-range="to" value="${rg.to}" min="${rg.from}" aria-label="To date"></div>
+   <span class="rnote">Data as of ${hhmm(S.homeAt||Date.now())} IST${last?` · updated ${esc(ago(last))}`:""}</span></div>`}
 function insightCard(ps,rg){const tot=ps.length;if(!tot)return"";
   const sh=ps.reduce((a,p)=>a+(p.shotCount||0),0),fr=ps.reduce((a,p)=>a+Math.min(p.frames||0,p.shotCount||0),0),rt=ps.reduce((a,p)=>a+(p.runtime||0),0);
   const ready=ps.filter(p=>p.shotCount&&(p.frames||0)>=p.shotCount),wip=ps.filter(p=>p.shotCount&&(p.frames||0)<p.shotCount),empty=ps.filter(p=>!p.shotCount);
@@ -977,7 +985,7 @@ function insightCard(ps,rg){const tot=ps.length;if(!tot)return"";
   return `<div class="insight"><div class="istats"><div><b>${tot}</b><span>boards</span></div><div><b>${sh}</b><span>shots</span></div><div><b>${sh?Math.round(fr/sh*100):0}%</b><span>frames in (${fr}/${sh})</span></div><div><b>${fmtTime(rt)}</b><span>total runtime</span></div></div>
   <div class="itext"><div class="ih">What this range says <span class="muted small">${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))} · ${Object.entries(mix).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}</span></div>
   <ul>${pts.map(x=>`<li>${x}</li>`).join("")}</ul><p class="inext"><span>Next step</span>${next}</p></div></div>`}
-document.addEventListener("click",e=>{const c=e.target.closest("[data-rpreset]");if(!c)return;S.range={preset:c.dataset.rpreset};renderHome()});
+document.addEventListener("change",e=>{const c=e.target.closest("[data-rsel]");if(!c)return;if(c.value==="custom"){const rg=homeRange(S.projects||[]);S.range={preset:"custom",from:rg.from,to:rg.to}}else S.range={preset:c.value};renderHome()});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.range)return;const rg=homeRange(S.projects||[]);const r={preset:"custom",from:rg.from,to:rg.to};r[t.dataset.range]=t.value;if(r.from>r.to){if(t.dataset.range==="from")r.to=r.from;else r.from=r.to}S.range=r;renderHome()});
 function renderHome(){
   showView("home");
@@ -988,8 +996,8 @@ function renderHome(){
   if(ps==null)body=`<div class="empty"><span class="spin"></span>Loading storyboards…</div>`;
   else if(!ps.length)body=`<div class="empty"><p style="font-size:16px;color:var(--text);margin:0 0 6px">No GRT films yet</p><p style="margin:0 0 16px">Start from the 30s product film structure, or paste a brief and let Claude break it into shots.</p><button class="primary" data-act="new">+ New GRT film</button></div>`;
   else{const F=S.filter||"All";const rg=homeRange(ps);const shown=ps.filter(p=>(F==="All"||(F==="Topicals"?p.kind==="topical":p.product===F))&&projDate(p)>=rg.from&&projDate(p)<=rg.to);
-  body=rangeBar(ps,rg)+insightCard(ps.filter(p=>projDate(p)>=rg.from&&projDate(p)<=rg.to),rg)+`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))} · <label class="pdate" title="Storyboard date. Click to change."><input type="date" data-pdate="${esc(p.id)}" value="${esc(projDate(p))}" aria-label="Date for ${esc(p.name||"storyboard")}"><span>${esc(fmtDay(projDate(p),1))}</span></label></span></div></div>`}).join("")}</div>`:`<div class="empty">No ${F==="All"?"":esc(F)+" "}boards dated ${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))}. Widen the dates or pick All time.</div>`)}
-  $("#home").innerHTML=`<div class="homeHead"><div><h1>GRT Jewellers storyboards</h1><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div>${ps&&ps.length?`<button class="primary" data-act="new">+ New GRT film</button>`:""}</div>${body}`;
+  body=insightCard(ps.filter(p=>projDate(p)>=rg.from&&projDate(p)<=rg.to),rg)+`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))} · <label class="pdate" title="Storyboard date. Click to change."><input type="date" data-pdate="${esc(p.id)}" value="${esc(projDate(p))}" aria-label="Date for ${esc(p.name||"storyboard")}"><span>${esc(fmtDay(projDate(p),1))}</span></label></span></div></div>`}).join("")}</div>`:`<div class="empty">No ${F==="All"?"":esc(F)+" "}boards dated ${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))}. Widen the dates or pick All time.</div>`)}
+  $("#home").innerHTML=`<div class="homeHead"><div><h1>GRT Jewellers storyboards</h1><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div><div class="hright">${ps&&ps.length?rangeBar(ps,homeRange(ps)):""}${ps&&ps.length?`<button class="primary" data-act="new">+ New GRT film</button>`:""}</div></div>${body}`;
 }
 function newProjectModal(){
   openModal(`<h2>New GRT film</h2><p class="muted small" style="margin:0 0 4px">You can change all of this later.</p>
