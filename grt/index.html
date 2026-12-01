@@ -334,6 +334,12 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .rangec .rnote{font:10.5px var(--mono);color:var(--muted);margin:0}
 .rangec .sblive2{padding:2px 9px;font-size:11px}
 .homeHead{align-items:flex-start}
+.ibrief>summary{list-style:none;cursor:pointer;font:700 15px var(--serif);display:flex;align-items:baseline;gap:8px;user-select:none}
+.ibrief>summary::-webkit-details-marker{display:none}
+.ibrief>summary::before{content:"▸";color:var(--gold);transition:transform .15s;display:inline-block}
+.ibrief[open]>summary::before{transform:rotate(90deg)}
+.ibrief>summary .muted{font-family:var(--sans,inherit);font-weight:400}
+.ibrief ul{margin:8px 0 10px 18px;padding:0;font-size:13.5px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -983,8 +989,9 @@ function insightCard(ps,rg){const tot=ps.length;if(!tot)return"";
   else if(wip.length){const w=wip.slice().sort((a,b)=>(a.shotCount-(a.frames||0))-(b.shotCount-(b.frames||0)))[0];next=`Close out ${nm(w)}: ${w.shotCount-(w.frames||0)} frame${w.shotCount-(w.frames||0)===1?"":"s"} left, then export it for review.`}
   else next=`Break the brief into shots on ${nm(empty[0])} to get the first board moving.`;
   return `<div class="insight"><div class="istats"><div><b>${tot}</b><span>boards</span></div><div><b>${sh}</b><span>shots</span></div><div><b>${sh?Math.round(fr/sh*100):0}%</b><span>frames in (${fr}/${sh})</span></div><div><b>${fmtTime(rt)}</b><span>total runtime</span></div></div>
-  <div class="itext"><div class="ih">What this range says <span class="muted small">${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))} · ${Object.entries(mix).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}</span></div>
-  <ul>${pts.map(x=>`<li>${x}</li>`).join("")}</ul><p class="inext"><span>Next step</span>${next}</p></div></div>`}
+  <details class="ibrief" ${S.briefOpen?"open":""}><summary>Brief <span class="muted small">${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))} · ${Object.entries(mix).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}</span></summary>
+  <ul>${pts.map(x=>`<li>${x}</li>`).join("")}</ul><p class="inext"><span>Next step</span>${next}</p></details></div>`}
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("ibrief"))S.briefOpen=e.target.open},true);
 document.addEventListener("change",e=>{const c=e.target.closest("[data-rsel]");if(!c)return;if(c.value==="custom"){const rg=homeRange(S.projects||[]);S.range={preset:"custom",from:rg.from,to:rg.to}}else S.range={preset:c.value};renderHome()});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.range)return;const rg=homeRange(S.projects||[]);const r={preset:"custom",from:rg.from,to:rg.to};r[t.dataset.range]=t.value;if(r.from>r.to){if(t.dataset.range==="from")r.to=r.from;else r.from=r.to}S.range=r;renderHome()});
 function renderHome(){
