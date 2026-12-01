@@ -266,6 +266,14 @@ a.lnk{color:var(--gold)}
 .stepintro{font-size:12.5px;color:var(--muted);margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .stepintro b{color:var(--text)}
 .pcell .pgen{position:absolute;top:2px;right:30px;width:24px;height:22px;padding:0;border:0;border-radius:4px;background:rgba(0,0,0,.6);color:var(--gold);font-size:12px;line-height:22px;text-align:center}
+.gemsteps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.gemsteps .gs{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.gemsteps .gs p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}.gemsteps .gs p b{color:var(--text)}.gemsteps .drop{margin:0;padding:14px}
+@media (max-width:640px){.gemsteps{grid-template-columns:1fr}}
+.gemlist{max-height:38vh;overflow:auto;margin-top:6px}
+.gemrow{display:flex;gap:10px;align-items:center;padding:6px 6px;border-top:1px solid var(--line);border-radius:6px}.gemrow.next{background:#211b10;outline:1px solid var(--acc)}
+.gemrow>b{width:34px;font:600 12px var(--mono)}.gemrow .gth{width:64px;height:36px;border-radius:4px;background:#08090a;overflow:hidden;flex:none}.gemrow .gth img{width:100%;height:100%;object-fit:cover}
+.gemrow .gtx{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gemrow .gok{color:var(--ok);font-size:12px}.gemrow .gnext{color:var(--gold);font:11px var(--mono)}.gemrow button{padding:4px 9px;font-size:12px}
 .fbar{display:flex;align-items:center;gap:10px;padding:12px 0 6px}.fbar .prog{flex:1;margin:0}.fbar small{font:12px var(--mono);color:var(--muted);white-space:nowrap}
 .prog{height:6px;border-radius:3px;background:#262a31;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--acc)}
 .flist{display:flex;flex-direction:column;gap:4px;margin-top:10px}
@@ -545,7 +553,7 @@ Whenever the product is in frame it is sharp, readable and identical to its refe
 Shot list:
 ${list}
 
-Generate frame 1 now. I'll ask for each next frame by number.`}
+Generate frame 1 now. Each time I reply "next", generate the next frame on the list. Above each image write "Frame N" in your reply (never inside the image). Keep going until frame ${n}.`}
 const COSTUMES=["Casual tee and jeans","Smart casual shirt and chinos","Office formals","Athleisure","Summer dress","Kurta set","Saree","Festive ethnic wear","Brand uniform","Lab coat or scrubs","Suit"];
 const COLOURS=["White","Black","Navy","Beige","Grey","Sage green","Pastel pink","Sky blue","Mustard","Red","Brand colour"];
 const TODS=["Golden hour","Bright day, soft window light","Evening, warm lamps","Night, festive lights","Studio, controlled light"];
@@ -1256,7 +1264,7 @@ $("#present").addEventListener("click",e=>{const b=e.target.closest("[data-pa]")
 
 /* ---------- modal ---------- */
 function openModal(html){const m=$("#modal");m.innerHTML=`<div class="modal">${html}</div>`;m.classList.remove("hidden")}
-function closeModal(){S.castPaste=null;S.locPaste=null;$("#modal").classList.add("hidden");$("#modal").innerHTML=""}
+function closeModal(){S.castPaste=null;S.locPaste=null;S.gemOpen=false;S.gemTarget=null;$("#modal").classList.add("hidden");$("#modal").innerHTML=""}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))closeModal();if(e.target.closest("#driveOpen")){$("#drivePane").classList.toggle("hidden");const q=$("#driveQ");if(q&&!$("#drivePane").classList.contains("hidden")){q.focus();driveSearch()}}if(e.target.closest("#driveGo"))driveSearch();const df=e.target.closest("[data-drivefile]");if(df)driveRead(df.dataset.drivefile,df.dataset.title||"");if(e.target.id==="npCreate")createProject();if(e.target.closest("#scriptAI"))importScript(true);if(e.target.closest("#scriptSimple"))importScript(false)});
 $("#modal").addEventListener("change",e=>{if(e.target.id==="npClientSel"){const nw=e.target.value==="__new";$("#npClient").classList.toggle("hidden",!nw);if(nw)$("#npClient").focus()}if(e.target.id==="npTpl"&&e.target.checked&&$("#npBreak"))$("#npBreak").checked=false;if(e.target.id==="npBreak"&&e.target.checked)$("#npTpl").checked=false});
 $("#modal").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="npName")createProject();if(e.key==="Enter"&&e.target.id==="driveQ"){e.preventDefault();driveSearch()}});
@@ -1279,21 +1287,33 @@ async function setImage(file){
 }
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-gen]");if(g&&genOf()!=="pollinations"){const sh=S.shots.find(x=>x.id===g.dataset.gen);if(sh){try{navigator.clipboard.writeText(genOf()==="gemini"?(g.dataset.first?geminiSession():geminiPrompt(sh)):framePrompt(sh)).then(()=>toast("Prompt copied. Paste it in "+GENS[genOf()].short),()=>{})}catch(err){}}}
+  const gp=e.target.closest("[data-gempick]");if(gp){S.gemTarget=gp.dataset.gempick;geminiModal();toast("Now press Ctrl/Cmd+V: the next paste goes to shot "+shotCode(S.shots.find(x=>x.id===S.gemTarget)));return}
   const pk=e.target.closest("[data-pick]");if(pk){S.pasteTarget=pk.dataset.pick;S.sel=pk.dataset.pick;readClipboardImage()}
 });
-function geminiModal(){
-  const rows=S.shots.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><b style="width:28px">${i+1}</b><span class="small" style="flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.size)} · ${esc(x.action||"(no action)")}</span>${x.image?'<span class="small" style="color:var(--ok)">✓ frame</span>':""}<button data-copygem="${esc(x.id)}">Copy prompt</button><button data-pick="${esc(x.id)}">Paste here</button></div>`).join("");
-  const done=S.shots.filter(x=>x.image).length;
-  openModal(`<h2>Generate frames · Gemini (free)</h2>
-  <ol class="small" style="padding-left:18px;color:var(--muted);line-height:1.6;margin:6px 0 10px">
-  <li><b style="color:var(--text)">Start session</b> copies a setup message with the look and the full shot list, then opens Gemini in a new tab.</li>
-  <li>In Gemini, attach the face, product and location photos from this film, paste the setup message and send. Gemini draws frame 1.</li>
-  <li>Copy Gemini's image (right-click → Copy image), then press <b style="color:var(--text)">Paste here</b> on that shot.</li>
-  <li>For each next shot, press <b style="color:var(--text)">Copy prompt</b>, paste it into the same Gemini chat, and repeat.</li></ol>
-  <div class="row" style="margin-bottom:6px"><a class="btnlink primary" href="https://gemini.google.com/app" target="_blank" rel="noopener" data-gen="${esc((S.shots[0]||{}).id||"")}" data-first="1">✦ Start Gemini session ↗</a></div>
-  <p class="hint">${done}/${S.shots.length} frames in. The free tier has a daily image cap that Google changes, so a 10-shot film may need two days, or two team members' accounts.</p>
-  ${rows}<div class="row"><button data-close>Done</button></div>`);
-}
+function nextEmpty(after){const i=after?S.shots.findIndex(x=>x.id===after):-1;return S.shots.slice(i+1).find(x=>!x.image)||S.shots.find(x=>!x.image)}
+async function putFrame(id,file){if(!file||!/^image\//.test(file.type))return false;try{const d=await resizeImage(file);const c=S.shots.find(x=>x.id===id);if(!c)return false;saveShot(Object.assign({},c,{image:d,sketch:""}),0);countFrame();return true}catch(e){return false}}
+function geminiModal(){S.gemOpen=true;const N=S.shots.length;const done=S.shots.filter(x=>x.image).length;
+  const tgt=S.gemTarget?S.shots.find(x=>x.id===S.gemTarget):nextEmpty(S.gemLast);
+  const rows=S.shots.map(x=>`<div class="gemrow ${tgt&&tgt.id===x.id?"next":""}"><b>${shotCode(x)}</b><span class="gth">${x.image?`<img alt="" src="${x.image}">`:x.sketch?`<img alt="" src="${frameSrc(x)}" style="opacity:.45">`:""}</span><span class="gtx">${esc(x.size)} · ${esc(x.action||"(no action)")}</span>${tgt&&tgt.id===x.id?'<span class="gnext">next paste</span>':x.image?'<span class="gok">✓</span>':""}<button class="ghost" data-copygem="${esc(x.id)}" title="Copy this frame's prompt, to redo it in Gemini">Redo prompt</button><button class="ghost" data-gempick="${esc(x.id)}" title="Send the next paste to this shot">Paste here</button></div>`).join("");
+  openModal(`<h2>Frames from Gemini</h2><div class="fbar" style="padding-top:2px"><small>${done}/${N} frames in</small><div class="prog"><i style="width:${N?Math.round(done/N*100):0}%"></i></div></div>
+  <div class="gemsteps">
+    <div class="gs"><b>1 · Start in Gemini</b><p>Copies one setup message with the look and every shot, then opens Gemini. Attach this film's face, product and location photos, paste and send. After frame 1, just reply <b>next</b> for each frame.</p><a class="btnlink primary" href="https://gemini.google.com/app" target="_blank" rel="noopener" data-gen="${esc((S.shots[0]||{}).id||"")}" data-first="1">✦ Copy setup &amp; open Gemini ↗</a></div>
+    <div class="gs"><b>2 · Bring them back</b><p>Copy an image in Gemini and press <b>Ctrl/Cmd+V</b> here: it lands on ${tgt?`shot <b>${shotCode(tgt)}</b>, then the next empty one`:"the shot you pick"}. Or download them in frame order and drop them all at once.</p><div class="drop" id="gemDrop" tabindex="0"><b>Drop all frames here</b><br>or click to choose several</div></div>
+  </div>
+  <p class="hint">Free Gemini has a daily image cap that Google changes, so a long film may need two days or a second account. Files named "frame 3" or "shot 3" go to that shot; others fill the empty shots in the order they were downloaded.</p>
+  <div class="gemlist">${rows}</div><div class="row"><button data-close>Done</button></div>`);
+  const d=$("#gemDrop");d.onclick=()=>{S.fileTarget="gembatch";$("#fileInput").multiple=true;$("#fileInput").click()};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();e.stopPropagation();d.classList.remove("over");gemBatch(Array.from((e.dataTransfer&&e.dataTransfer.files)||[]))};
+  const nr=$("#modal .gemrow.next");if(nr)nr.scrollIntoView({block:"nearest"})}
+async function gemBatch(files){files=(files||[]).filter(f=>/^image\//.test(f.type));if(!files.length){toast("Those weren't images.");return}
+  const num=f=>{const m=String(f.name||"").match(/(?:frame|shot|scene|fr)[\s_\-#.]*0*(\d{1,3})(?!\d)/i);return m?+m[1]:null};
+  let plan=[];
+  if(files.every(f=>num(f)!=null))files.forEach(f=>{const s=S.shots[num(f)-1];if(s)plan.push([s,f])});
+  else{const sorted=files.slice().sort((a,b)=>(a.lastModified-b.lastModified)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));const empt=S.shots.filter(x=>!x.image);sorted.forEach((f,i)=>{if(empt[i])plan.push([empt[i],f])})}
+  let n=0;for(const [s,f] of plan){if(await putFrame(s.id,f)){n++;S.gemLast=s.id}}
+  S.gemTarget=null;renderProject();if(S.gemOpen&&!$("#modal").classList.contains("hidden"))geminiModal();
+  const extra=files.length-plan.length;toast(`${n} frame${n===1?"":"s"} placed${extra>0?` · ${extra} image${extra>1?"s":""} had no empty shot`:""}`)}
 document.addEventListener("click",e=>{
   const ss=e.target.closest("[data-selscene]");if(ss){const sc=sceneById(ss.dataset.selscene);const f=sc&&sceneShots(sc)[0];if(f){S.sel=f.id;renderProject()}else if(sc)addShot(sc.id);return}
   const mv=e.target.closest("[data-scmv]");if(mv){moveScene(mv.dataset.scmv,+mv.dataset.d);return}
@@ -1326,12 +1346,13 @@ async function readClipboardImage(){
   toast("Now press Ctrl/Cmd+V to paste the image onto shot "+(S.shots.findIndex(x=>x.id===S.pasteTarget)+1));
 }
 document.addEventListener("paste",e=>{
+  if(S.gemOpen&&!$("#modal").classList.contains("hidden")){const its=(e.clipboardData&&e.clipboardData.items)||[];for(const it of its){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f){e.preventDefault();const pt=S.gemTarget||S.pasteTarget;S.pasteTarget=null;const tg=pt?S.shots.find(x=>x.id===pt):nextEmpty(S.gemLast);if(!tg){toast("Every shot has a frame. Press Paste here on a shot to replace it.");return}const code=shotCode(tg);putFrame(tg.id,f).then(ok=>{if(!ok){toast("Couldn't use that image.");return}S.gemLast=tg.id;S.gemTarget=null;S.sel=tg.id;renderProject();geminiModal();toast("Frame → shot "+code)});return}}}if(!(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))toast("No image on the clipboard. In Gemini, right-click the image → Copy image.");return}
   if(S.locPaste&&!$("#modal").classList.contains("hidden")){const its=(e.clipboardData&&e.clipboardData.items)||[];for(const it of its){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f){e.preventDefault();locImageIn(f);return}}}if(!(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))toast("No image on the clipboard. Copy the generated image first (right-click → Copy image).");return}
   if(S.castPaste&&!$("#modal").classList.contains("hidden")){const its=(e.clipboardData&&e.clipboardData.items)||[];for(const it of its){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f){e.preventDefault();castImageIn(S.castPaste,f);return}}}if(!(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"))toast("No image on the clipboard. Copy the generated image first (right-click → Copy image).");return}
   if(!S.pid||P)return;const t=e.target;if((t.tagName==="TEXTAREA"||t.tagName==="INPUT")&&!S.pasteTarget)return;
   const items=(e.clipboardData&&e.clipboardData.items)||[];for(const it of items){if(it.type&&it.type.startsWith("image/")){const f=it.getAsFile();if(f){e.preventDefault();const reopen=!$("#modal").classList.contains("hidden");if(S.pasteTarget){S.sel=S.pasteTarget;S.pasteTarget=null;closeModal()}setImage(f).then(()=>advance(reopen));return}}}
 });
-$("#fileInput").addEventListener("change",e=>{const fl=Array.from(e.target.files||[]);const f=fl[0];e.target.value="";const tgt=S.fileTarget;S.fileTarget=null;e.target.multiple=false;if(!f)return;if(tgt==="locgen"){locImageIn(f);return}if(tgt&&tgt.startsWith("re:")){replaceImg(tgt.slice(3),f);return}if(tgt&&tgt.startsWith("cast:")){const cid=tgt.slice(5);setCastPhoto(cid,f).then(()=>{if(S.castPaste===cid){S.castPaste=null;closeModal()}});return}if(tgt==="prod"){addProducts(fl);return}if(tgt==="loc"){addLocs(fl);return}if(tgt==="infl")setInfl(f);else setImage(f)});
+$("#fileInput").addEventListener("change",e=>{const fl=Array.from(e.target.files||[]);const f=fl[0];e.target.value="";const tgt=S.fileTarget;S.fileTarget=null;e.target.multiple=false;if(!f)return;if(tgt==="gembatch"){gemBatch(fl);return}if(tgt==="locgen"){locImageIn(f);return}if(tgt&&tgt.startsWith("re:")){replaceImg(tgt.slice(3),f);return}if(tgt&&tgt.startsWith("cast:")){const cid=tgt.slice(5);setCastPhoto(cid,f).then(()=>{if(S.castPaste===cid){S.castPaste=null;closeModal()}});return}if(tgt==="prod"){addProducts(fl);return}if(tgt==="loc"){addLocs(fl);return}if(tgt==="infl")setInfl(f);else setImage(f)});
 async function addLocs(files){let no=S.locs.reduce((m,x)=>Math.max(m,x.no||0),0);let n=0;
   for(const file of files.slice(0,12)){if(!/^image\//.test(file.type))continue;try{const d=await resizeImage(file);no+=1;const id=uid();const l={no,name:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/^(img|dsc|pxl)\s*\d+.*$/i,"").slice(0,40),photo:d,createdAt:Date.now()};S.locs.push(Object.assign({id},l));await Store.putLoc(S.pid,id,l);n++}catch(e){}}
   renderBrief();renderInspector();renderSB();toast(n?`${n} location photo${n>1?"s":""} added. Name them, then tag each shot's location.`:"Couldn't use those images.")}
