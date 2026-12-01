@@ -313,6 +313,19 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .pdate{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--gold);cursor:pointer;border-bottom:1px dotted var(--gold);line-height:1.2}
 .pdate:hover{color:var(--text);border-bottom-style:solid}
 .pdate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.rangebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.rfield{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.rfield input{width:auto;padding:6px 8px;font-size:13px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}.rchips .chip{padding:5px 11px;font-size:12px}
+.rnote{margin-left:auto;font:11.5px var(--mono);color:var(--muted)}
+.sblive2{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,211,160,.5);color:#7fd3a0;font-weight:700;font-size:12px}
+.sblive2 i{width:8px;height:8px;border-radius:50%;background:#7fd3a0;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(127,211,160,.55)}50%{box-shadow:0 0 0 6px rgba(127,211,160,0)}}
+.insight{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 16px;padding:16px;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.istats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.istats>div{background:var(--panel2);border-radius:10px;padding:10px 12px}.istats b{display:block;font:700 22px var(--serif);color:var(--text)}.istats span{font-size:11.5px;color:var(--muted)}
+.itext .ih{font:700 16px var(--serif);margin-bottom:4px}.itext ul{margin:4px 0 10px 18px;padding:0;font-size:13.5px;line-height:1.6}
+.inext{margin:0;padding:10px 12px;border-radius:10px;background:var(--warnbg);border:1px solid var(--warnline);font-size:14px;line-height:1.5}
+.inext span{display:inline-block;margin-right:8px;font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#1b1112;background:var(--gold);border-radius:4px;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -929,6 +942,43 @@ function moveShot(dragId,targetId,before){
 
 /* ---------- rendering: home ---------- */
 function showView(v){$("#home").classList.toggle("hidden",v!=="home");$("#project").classList.toggle("hidden",v!=="project");$("#steps").classList.toggle("hidden",v!=="project")}
+// ---------- Home: date range, live status and written insight
+function homeRange(ps){const today=ymd();const r=S.range||{preset:"all"};const earliest=(ps||[]).map(projDate).sort()[0]||today;
+  const back=n=>ymd(Date.now()-n*864e5);
+  if(r.preset==="today")return{from:today,to:today,preset:"today"};
+  if(r.preset==="7")return{from:back(6),to:today,preset:"7"};
+  if(r.preset==="30")return{from:back(29),to:today,preset:"30"};
+  if(r.preset==="month")return{from:today.slice(0,8)+"01",to:today,preset:"month"};
+  if(r.preset==="custom")return{from:r.from||earliest,to:r.to||today,preset:"custom"};
+  return{from:earliest<today?earliest:today,to:today>earliest?today:earliest,preset:"all"}}
+function hhmm(ts){const d=new Date(ts);return d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Kolkata"})}
+function rangeBar(ps,rg){const last=Math.max(0,...ps.map(p=>p.updatedAt||0));const P=[["today","Today"],["7","Last 7 days"],["30","Last 30 days"],["month","This month"],["all","All time"]];
+  return `<div class="rangebar" role="group" aria-label="Date range"><span class="sblive2"><i></i>Live</span>
+  <label class="rfield">From <input type="date" data-range="from" value="${rg.from}" max="${rg.to}"></label><label class="rfield">To <input type="date" data-range="to" value="${rg.to}" min="${rg.from}"></label>
+  <div class="rchips">${P.map(([k,l])=>`<button class="chip ${rg.preset===k?"on":""}" data-rpreset="${k}">${l}</button>`).join("")}</div>
+  <span class="rnote">Data as of ${hhmm(S.homeAt||Date.now())} IST${last?` · last board change ${esc(ago(last))}`:""}</span></div>`}
+function insightCard(ps,rg){const tot=ps.length;if(!tot)return"";
+  const sh=ps.reduce((a,p)=>a+(p.shotCount||0),0),fr=ps.reduce((a,p)=>a+Math.min(p.frames||0,p.shotCount||0),0),rt=ps.reduce((a,p)=>a+(p.runtime||0),0);
+  const ready=ps.filter(p=>p.shotCount&&(p.frames||0)>=p.shotCount),wip=ps.filter(p=>p.shotCount&&(p.frames||0)<p.shotCount),empty=ps.filter(p=>!p.shotCount);
+  const today=ymd();const days=d=>Math.round((new Date(d+"T00:00:00")-new Date(today+"T00:00:00"))/864e5);
+  const fest=ps.filter(p=>p.kind==="topical"&&p.festDate&&days(p.festDate)>=0).sort((a,b)=>a.festDate<b.festDate?-1:1)[0];
+  const mix={};ps.forEach(p=>{const k=p.kind==="topical"?"Topical":(p.product||"Gold");mix[k]=(mix[k]||0)+1});
+  const nm=p=>`<b>${esc(p.name||"Untitled")}</b>`;const list=a=>a.slice(0,3).map(nm).join(", ")+(a.length>3?` and ${a.length-3} more`:"");
+  const pts=[];
+  if(ready.length)pts.push(`${list(ready)} ${ready.length>1?"have":"has"} every frame in.`);
+  if(wip.length){const w=wip.slice().sort((a,b)=>(a.shotCount-(a.frames||0))-(b.shotCount-(b.frames||0)));pts.push(`${wip.length} board${wip.length>1?"s are":" is"} still missing frames. ${nm(w[0])} is closest: ${w[0].shotCount-(w[0].frames||0)} to go.`)}
+  if(empty.length)pts.push(`${empty.length} board${empty.length>1?"s have":" has"} no shots yet.`);
+  if(fest)pts.push(`Next festival: <b>${esc(fest.festival||"Topical")}</b> on ${esc(fmtDay(fest.festDate))}, in ${days(fest.festDate)} day${days(fest.festDate)===1?"":"s"} <span class="warn">⚑ Yogesh confirms the date</span>.`);
+  let next;
+  if(fest&&!(fest.shotCount&&(fest.frames||0)>=fest.shotCount))next=`Finish the frames on ${nm(fest)} first. ${esc(fest.festival||"The festival")} is ${days(fest.festDate)} days away and that board isn't ready to shoot.`;
+  else if(ready.length){const prods=[...new Set(ready.map(p=>(p.product||"Gold").toLowerCase()))];next=`${list(ready)} ${ready.length>1?"are":"is"} ready, so lock the ${prods.join(" and ")} shoot${fest?` before the ${esc(fest.festival)} push`:" this week"} and export the deck for sign-off.`}
+  else if(wip.length){const w=wip.slice().sort((a,b)=>(a.shotCount-(a.frames||0))-(b.shotCount-(b.frames||0)))[0];next=`Close out ${nm(w)}: ${w.shotCount-(w.frames||0)} frame${w.shotCount-(w.frames||0)===1?"":"s"} left, then export it for review.`}
+  else next=`Break the brief into shots on ${nm(empty[0])} to get the first board moving.`;
+  return `<div class="insight"><div class="istats"><div><b>${tot}</b><span>boards</span></div><div><b>${sh}</b><span>shots</span></div><div><b>${sh?Math.round(fr/sh*100):0}%</b><span>frames in (${fr}/${sh})</span></div><div><b>${ready.length}</b><span>ready to shoot</span></div><div><b>${fmtTime(rt)}</b><span>total runtime</span></div></div>
+  <div class="itext"><div class="ih">What this range says <span class="muted small">${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))} · ${Object.entries(mix).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")}</span></div>
+  <ul>${pts.map(x=>`<li>${x}</li>`).join("")}</ul><p class="inext"><span>Next step</span>${next}</p></div></div>`}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-rpreset]");if(!c)return;S.range={preset:c.dataset.rpreset};renderHome()});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.range)return;const rg=homeRange(S.projects||[]);const r={preset:"custom",from:rg.from,to:rg.to};r[t.dataset.range]=t.value;if(r.from>r.to){if(t.dataset.range==="from")r.to=r.from;else r.from=r.to}S.range=r;renderHome()});
 function renderHome(){
   showView("home");
   $("#crumb").innerHTML="";
@@ -937,8 +987,8 @@ function renderHome(){
   let body;
   if(ps==null)body=`<div class="empty"><span class="spin"></span>Loading storyboards…</div>`;
   else if(!ps.length)body=`<div class="empty"><p style="font-size:16px;color:var(--text);margin:0 0 6px">No GRT films yet</p><p style="margin:0 0 16px">Start from the 30s product film structure, or paste a brief and let Claude break it into shots.</p><button class="primary" data-act="new">+ New GRT film</button></div>`;
-  else{const F=S.filter||"All";const shown=ps.filter(p=>F==="All"||(F==="Topicals"?p.kind==="topical":p.product===F));
-  body=`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))} · <label class="pdate" title="Storyboard date. Click to change."><input type="date" data-pdate="${esc(p.id)}" value="${esc(projDate(p))}" aria-label="Date for ${esc(p.name||"storyboard")}"><span>${esc(fmtDay(projDate(p),1))}</span></label></span></div></div>`}).join("")}</div>`:`<div class="empty">Nothing in ${esc(F)} yet.</div>`)}
+  else{const F=S.filter||"All";const rg=homeRange(ps);const shown=ps.filter(p=>(F==="All"||(F==="Topicals"?p.kind==="topical":p.product===F))&&projDate(p)>=rg.from&&projDate(p)<=rg.to);
+  body=rangeBar(ps,rg)+insightCard(ps.filter(p=>projDate(p)>=rg.from&&projDate(p)<=rg.to),rg)+`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))} · <label class="pdate" title="Storyboard date. Click to change."><input type="date" data-pdate="${esc(p.id)}" value="${esc(projDate(p))}" aria-label="Date for ${esc(p.name||"storyboard")}"><span>${esc(fmtDay(projDate(p),1))}</span></label></span></div></div>`}).join("")}</div>`:`<div class="empty">No ${F==="All"?"":esc(F)+" "}boards dated ${esc(fmtDay(rg.from))} to ${esc(fmtDay(rg.to))}. Widen the dates or pick All time.</div>`)}
   $("#home").innerHTML=`<div class="homeHead"><div><h1>GRT Jewellers storyboards</h1><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div>${ps&&ps.length?`<button class="primary" data-act="new">+ New GRT film</button>`:""}</div>${body}`;
 }
 function newProjectModal(){
@@ -1640,7 +1690,7 @@ async function boot(){
   S.db=db;S.sample=sample;Store=db?DBStore:LocalStore;
   if(!db)banner(localNote());
   const tm=setTimeout(()=>{if(S.projects==null){S.projects=[];renderHome();banner("Can't reach saved storyboards yet. Check your connection; this page keeps trying.")}},10000);
-  Store.subProjects(list=>{clearTimeout(tm);S.projects=list;if(!S.pid)renderHome()},e=>{clearTimeout(tm);if(S.projects==null)S.projects=[];if(!S.pid)renderHome();toast("Lost connection to saved storyboards.")});
+  Store.subProjects(list=>{clearTimeout(tm);S.projects=list;S.homeAt=Date.now();if(!S.pid)renderHome()},e=>{clearTimeout(tm);if(S.projects==null)S.projects=[];if(!S.pid)renderHome();toast("Lost connection to saved storyboards.")});
   route();
   if(S.pid)renderProject();
 }
