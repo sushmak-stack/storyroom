@@ -113,6 +113,8 @@ details.more>summary b{color:var(--text);font-weight:500}
 .qbstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 2px;padding:6px;background:#f3efe6;border-radius:8px}
 .qbstrip figure{margin:0}.qbstrip img{width:100%;display:block;border:2px solid #1d1d1d;background:#f3efe6}.qbstrip figcaption{font:10.5px var(--mono);color:#333;padding:3px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qcrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qcrow button{padding:5px 10px;font-size:12px}.qcok{font-size:12.5px;color:var(--ok);margin:6px 0 0}
+.toolsBtn .amt.plus::after{content:" " attr(data-plus);color:var(--gold)}
+#qbLog .cost{color:var(--muted)}
 .homeBtns{display:flex;gap:8px;flex-wrap:wrap}
 .tag.quick{color:var(--gold)}
 .brief,.inspector{overflow:auto;padding:4px 16px 20px;background:var(--panel);border-right:1px solid var(--line);min-height:0}
@@ -426,7 +428,8 @@ const S={step:1,cast:[],grp:{film:true,script:true,scenes:true,cast:true,prods:t
 let Store=null;
 
 /* ---------- helpers ---------- */
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3200)}
+function flashCost(cr){const a=$("#toolsAmt");if(!a)return;a.dataset.plus="+"+rs(cr);a.classList.add("plus");clearTimeout(flashCost.t);flashCost.t=setTimeout(()=>a.classList.remove("plus"),5000)}
+function toast(m){const L=S.lastCost;if(L&&!L.shown&&!S.qbRunning&&Date.now()-L.t<5000&&!/₹500 used/.test(m)){L.shown=true;m+=` · Claude: ${rs(L.cr)} (${rs(L.total)} of ₹500 used)`}const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3200)}
 function banner(m){const b=$("#banner");$("#noticeSec").classList.toggle("hidden",!m);$("#toolsBtn").classList.toggle("note",!!m);if(!m){b.classList.add("hidden");return}b.textContent=m;b.classList.remove("hidden")}
 function strip(o){const c=Object.assign({},o);delete c.id;return c}
 function fmtTime(sec){sec=Math.round(sec||0);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
@@ -704,11 +707,17 @@ const RATE_IN=2,RATE_OUT=10;            // USD per million tokens, Claude Sonnet
 const INR=95;                           // USD to INR (mid-market ~94.85, Nov 2026), rounded up
 const LIMIT_INR=500;                    // hard Claude budget per project, in rupees
 const KIND={sketch:"Sketch frame",brk:"Break brief",ext:"Extend shot",desc:"Describe look",imp:"Import script"};
-const EST={sketch:6,brk:3,ext:1,desc:1,imp:4};      // rough ₹ per action, used to block before running
+const EST_DEF={sketch:1.5,brk:2,ext:0.5,desc:0.5,imp:4};   // starting ₹ guesses until real runs exist
+// Estimate = average real cost of the last 20 runs of that action (this film first, then other films), +10%.
+function estOf(kind){const seen=new Set();const xs=[];const add=l=>(l||[]).forEach(e=>{if(!e||e.kind!==kind||!(e.cr>0))return;const k=e.t+"|"+e.cr;if(seen.has(k))return;seen.add(k);xs.push(e)});
+  add(usage().log);(S.projects||[]).forEach(p=>add(p&&p.usage&&p.usage.log));
+  if(!xs.length)return{v:EST_DEF[kind]||1,n:0};xs.sort((a,b)=>b.t-a.t);const r=xs.slice(0,20);const avg=r.reduce((s,e)=>s+e.cr,0)/r.length;
+  return{v:Math.max(0.05,Math.ceil(avg*1.1*20)/20),n:r.length}}
+const EST=new Proxy({},{get:(o,k)=>estOf(String(k)).v});
 const tok=t=>Math.ceil(String(t||"").length/4);
 function usage(){const u=(S.project&&S.project.usage)||{};return{inr:u.inr!=null?u.inr:(u.usd||0)*INR,inTok:u.inTok||0,outTok:u.outTok||0,usd:u.usd||0,n:u.n||0,frames:u.frames||0,last:u.last||null,log:u.log||[]}}
 function remaining(){return LIMIT_INR-usage().inr}
-function canSpend(kind){const est=EST[kind]||2;if(remaining()<est){toast(`Claude budget reached for this film: ${KIND[kind]} needs ~₹${est}, ₹${Math.max(0,remaining()).toFixed(2)} left of ₹500. Free frames from Gemini or Pollinations still work.`);return false}return true}
+function canSpend(kind){const est=EST[kind];if(remaining()<est){toast(`Claude budget reached for this film: ${KIND[kind]} needs ~₹${est}, ₹${Math.max(0,remaining()).toFixed(2)} left of ₹500. Free frames from Gemini or Pollinations still work.`);return false}return true}
 function fmtUsd(v){return "$"+(v<0.01?v.toFixed(4):v.toFixed(3))}
 function fmtInr(v){const r=v*INR;return rs(r)}
 function rs(r){r=+r||0;return "₹"+r.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -718,9 +727,11 @@ function meter(kind,inText,outText,extraIn,label){
   const u=usage();const entry={t:Date.now(),kind,label:label||"",inT,outT,usd,cr};
   const next={inr:+(u.inr+cr).toFixed(4),inTok:u.inTok+inT,outTok:u.outTok+outT,usd:u.usd+usd,n:u.n+1,frames:u.frames,last:entry,log:[entry].concat(u.log).slice(0,40)};
   S.project=Object.assign({},S.project,{usage:next});saveProject(0);renderMeter();
+  S.lastCost={cr,kind,label:label||"",total:next.inr,t:Date.now(),shown:false};flashCost(cr);
+  if(!S.qbRunning)setTimeout(()=>{const L=S.lastCost;if(L&&!L.shown&&Date.now()-L.t<5000){L.shown=true;toast(`${KIND[L.kind]||L.kind}${L.label?" · "+L.label:""}: ${rs(L.cr)} · ${rs(L.total)} of ₹500 used`)}},450);
 }
 function overBudget(){return remaining()<=0}
-function estLabel(kind){return ` · ~${rs(EST[kind]||2)}`}
+function estLabel(kind){return ` · ~${rs(EST[kind])}`}
 function countFrame(){if(!S.project)return;const u=usage();S.project=Object.assign({},S.project,{usage:Object.assign({},u,{frames:u.frames+1})});saveProject(800);renderMeter()}
 function renderMeter(){
   const el=$("#meter");const amt=$("#toolsAmt");if(!el)return;
@@ -730,7 +741,7 @@ function renderMeter(){
   el.innerHTML=`<span><b>${rs(u.inr)}</b> of ₹500 used · ${rs(Math.max(0,remaining()))} left</span><span class="bar ${pct>85?"hot":""}"><i style="width:${pct}%"></i></span>
   <span>Last: ${L?`<b>${esc(KIND[L.kind]||L.kind)}${L.label?" · "+esc(L.label):""}</b> · ${L.inT.toLocaleString()} in / ${L.outT.toLocaleString()} out · ≈${fmtInr(L.usd)}`:"no Claude generations yet"}</span>
   <span>Image frames pasted: <b>${u.frames}</b> (free, ${esc(GENS[genOf()].short)})</span>
-  <span title="Rough estimate per action at Claude Sonnet 5.5 API rates">Est: sketch ~₹${EST.sketch} · break brief ~₹${EST.brk} · import ~₹${EST.imp} · extend ~₹${EST.ext}</span><button data-act="usage">Usage log</button>`;
+  <span title="Average of your last runs of each action, at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens, ₹${INR} per $)">Typical cost (from your last runs): sketch ~${rs(EST.sketch)} · break brief ~${rs(EST.brk)} · import ~${rs(EST.imp)} · extend ~${rs(EST.ext)} · describe look ~${rs(EST.desc)}</span><button data-act="usage">Usage log</button>`;
 }
 function usageModal(){const u=usage();
   const rows=u.log.map(e=>`<tr><td>${new Date(e.t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(KIND[e.kind]||e.kind)}${e.label?" · "+esc(e.label):""}</td><td style="text-align:right">${e.inT.toLocaleString()}</td><td style="text-align:right">${e.outT.toLocaleString()}</td><td style="text-align:right">${fmtUsd(e.usd)}</td><td style="text-align:right">${fmtInr(e.usd)}</td></tr>`).join("");
@@ -1450,7 +1461,7 @@ function quickModal(){const hasC=clientList().length>0;
   <div class="grid2"><div><div class="lbl">Client <span>optional</span></div>${hasC?`<select id="npClientSel">${clientOpts("")}</select>`:""}<input id="npClient" class="${hasC?"hidden":""}" placeholder="Client name" ${hasC?'style="margin-top:6px"':""}></div><div><div class="lbl">Format</div><select id="npAspect">${Object.keys(ASPECTS).map(a=>`<option>${a}</option>`).join("")}</select></div></div>
   <div class="lbl">Film name <span>optional</span></div><input id="npName" placeholder="Taken from the script if empty">
   <div class="grid2"><div><div class="lbl">Board type</div><select id="qbKind">${Object.keys(BOARD_KINDS).map(k=>`<option value="${k}" ${k===(S.heroKind||"commercial")?"selected":""}>${esc(BOARD_KINDS[k].label)}</option>`).join("")}</select></div><div><div class="lbl">Frame style</div><select id="qbStyle">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||BOARD_KINDS[S.heroKind||"commercial"].style)?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select></div></div>
-  ${S.sample?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qbSketch" checked style="width:auto"> Pencil-sketch every frame with Claude (~₹${EST.sketch} a frame, inside the ₹500 cap)</label>`:`<p class="hint">Claude isn't available in this view, so shots are split as written and frames are left for Gemini.</p>`}
+  ${S.sample?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qbSketch" checked style="width:auto"> Pencil-sketch every frame with Claude (~${rs(EST.sketch)} a frame, inside the ₹500 cap)</label>`:`<p class="hint">Claude isn't available in this view, so shots are split as written and frames are left for Gemini.</p>`}
   <div class="row"><button data-close>Cancel</button><button class="primary" id="qbGo">⚡ Make the board</button></div>`);
   $("#qbUpload").onclick=()=>$("#qbFile").click();
   $("#qbFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(/\.(docx?|pdf|pages)$/i.test(f.name)){toast("Word and PDF files can't be read here. Use From Google Drive, or paste the text.");return}try{const tx=await f.text();$("#scriptIn").value=tx.slice(0,40000);if(!$("#npName").value)$("#npName").value=f.name.replace(/\.[^.]+$/,"").slice(0,60);toast("Script loaded")}catch(x){toast("Couldn't read that file.")}};
@@ -1498,18 +1509,20 @@ async function quickBuild(pid,txt,doSketch){
   if(S.pid!==pid)return;
   quickDone();
 }
-async function quickSketch(pid){const todo=S.shots.filter(x=>!frameSrc(x));let i=0,done=0;
+async function quickSketch(pid){const todo=S.shots.filter(x=>!frameSrc(x));let i=0,done=0;const u0=usage().inr;S.qbRunning=true;
   for(const s of todo){if(S.qbStop||S.pid!==pid)break;i++;
     qbLog(`<span class="spin"></span>Sketching frame ${i} of ${todo.length} · shot ${shotCode(s)}`);
     const ok=await sketchShot(s.id,true);const sp=$("#qbLog .spin");if(sp)sp.parentElement.remove();
-    if(S.pid!==pid)return;
+    if(S.pid!==pid){S.qbRunning=false;return}
+    if(ok&&S.lastCost)qbLog(`<span class="ok">✓</span> shot ${shotCode(s)} · ${rs(S.lastCost.cr)}`,"cost");
     if(ok){done++;const cur=S.shots.find(x=>x.id===s.id);const th=$("#qbThumbs");if(th&&cur)th.insertAdjacentHTML("beforeend",`<img alt="Shot ${shotCode(cur)}" src="${frameSrc(cur)}">`)}
     else if(!canSpend("sketch")){S.qbStop=true}
     renderSB();renderSteps();if(S.sel===s.id)renderViewer()}
-  qbLog(`<span class="ok">✓</span> ${done} frame${done===1?"":"s"} sketched${todo.length-done?` · ${todo.length-done} left for Gemini`:""}`);renderProject()}
+  S.qbRunning=false;const spent=usage().inr-u0;S.qbSpent=spent;
+  qbLog(`<span class="ok">✓</span> <b>${done} frame${done===1?"":"s"} sketched · ${rs(spent)} spent</b>${done?` (~${rs(spent/done)} each)`:""} · ${rs(usage().inr)} of ₹500 used${todo.length-done?` · ${todo.length-done} left for Gemini`:""}`);renderProject();toast(`${done} frame${done===1?"":"s"} sketched · Claude: ${rs(spent)} (${rs(usage().inr)} of ₹500 used)`)}
 function quickDone(){const N=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).length;
   const K=kindOf();const strip=S.shots.filter(x=>frameSrc(x)).slice(0,8).map(x=>`<figure><img alt="" src="${frameSrc(x)}"><figcaption><b>${shotCode(x)}</b> ${esc(x.size)}</figcaption></figure>`).join("");
-  openModal(`<div class="qbdone"><p class="muted small" style="margin:0">⚡ ${K?esc(K.label)+" board":"Quick board"} ready · ${esc(styleOf().label)}</p><div class="big">${N} ${K&&K.label==="AI design slide"?"slides":"shots"} · ${fmtTime(runtime())}</div>${strip?`<div class="qbstrip">${strip}</div>`:""}<p class="muted small" style="margin:0">${fr} of ${N} frames sketched. Pick an output. Everything stays on the board, so you can come back for more.</p>
+  openModal(`<div class="qbdone"><p class="muted small" style="margin:0">⚡ ${K?esc(K.label)+" board":"Quick board"} ready · ${esc(styleOf().label)}</p><div class="big">${N} ${K&&K.label==="AI design slide"?"slides":"shots"} · ${fmtTime(runtime())}</div>${strip?`<div class="qbstrip">${strip}</div>`:""}<p class="muted small" style="margin:0">${fr} of ${N} frames sketched · Claude: ${rs(usage().inr)} so far. Pick an output. Everything stays on the board, so you can come back for more.</p>
   <div class="qbgrid">
     <button class="primary qbClose" data-act="export"><b>⇪ Slides deck</b><small>Storyboard deck in your Drive</small></button>
     <button class="qbClose" data-act="present"><b>▶ Animatic</b><small>Play the board with timings</small></button>
