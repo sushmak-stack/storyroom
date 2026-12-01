@@ -309,6 +309,9 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .afrow .act{display:flex;gap:4px}.afrow .act button{padding:4px 10px;font-size:12px}
 .afrow.ok .act [data-afok]{background:var(--ok);border-color:var(--ok);color:#1b1112;font-weight:700}
 .afrow.no{opacity:.45}.afrow.no .act [data-afno]{border-color:var(--bad);color:var(--bad)}
+.pdate{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--gold);cursor:pointer;border-bottom:1px dotted var(--gold);line-height:1.2}
+.pdate:hover{color:var(--text);border-bottom-style:solid}
+.pdate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 </style>
 </head>
 <body>
@@ -377,6 +380,9 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");cl
 function banner(m){const b=$("#banner");if(!m){b.classList.add("hidden");return}b.textContent=m;b.classList.remove("hidden")}
 function strip(o){const c=Object.assign({},o);delete c.id;return c}
 function fmtTime(sec){sec=Math.round(sec||0);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function ymd(ts){const d=new Date(ts||Date.now());return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function projDate(p){return (p&&/^\d{4}-\d{2}-\d{2}$/.test(p.date||""))?p.date:ymd(p&&(p.createdAt||p.updatedAt))}
+function fmtDay(v,short){const [y,m,d]=String(v).split("-").map(Number);if(!y)return"";return `${d} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1]}${short&&y===new Date().getFullYear()?"":" "+y}`}
 function ago(ts){if(!ts)return"";const d=(Date.now()-ts)/1000;if(d<60)return"just now";if(d<3600)return Math.floor(d/60)+"m ago";if(d<86400)return Math.floor(d/3600)+"h ago";return Math.floor(d/86400)+"d ago"}
 function arOf(p){return ASPECTS[(p&&p.aspect)||"16:9"]||ASPECTS["16:9"]}
 function runtime(){return S.shots.reduce((a,s)=>a+(+s.duration||0),0)}
@@ -746,6 +752,8 @@ function renderPick(){const p=S.project||{};const sg=exportGaps();const pk=S.pic
   ${sg.length?`<div class="lbl"><span>Setup still empty</span><span>won't block export</span></div><p class="hint" style="margin:4px 0 0">${sg.map(x=>esc(x.t)).join(" · ")}</p>`:""}
   ${p.deckUrl?`<p class="hint">This makes a new deck. The previous one stays in your Drive.</p>`:""}
   <div class="row"><button data-close>Cancel</button><button class="primary" data-act="exportgo" ${n?"":"disabled"}>⇪ Export ${n} shot${n===1?"":"s"}</button></div>`)}
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pdate)return;const id=t.dataset.pdate;const p=(S.projects||[]).find(x=>x.id===id);if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;
+  const n=Object.assign({},p,{date:t.value});delete n.id;Store.putProject(id,n);p.date=t.value;const lab=t.parentNode.querySelector("span");if(lab)lab.textContent=fmtDay(t.value,1);toast("Date set to "+fmtDay(t.value))});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pick||!S.pick)return;if(t.checked)S.pick.add(t.dataset.pick);else S.pick.delete(t.dataset.pick);const l=$(".pklist");const st=l?l.scrollTop:0;renderPick();const l2=$(".pklist");if(l2)l2.scrollTop=st});
 document.addEventListener("click",e=>{if(!S.pick)return;
   if(e.target.closest("[data-pickall]")){S.pick=new Set(readyShots().map(x=>x.id));renderPick();return}
@@ -929,7 +937,7 @@ function renderHome(){
   if(ps==null)body=`<div class="empty"><span class="spin"></span>Loading storyboards…</div>`;
   else if(!ps.length)body=`<div class="empty"><p style="font-size:16px;color:var(--text);margin:0 0 6px">No GRT films yet</p><p style="margin:0 0 16px">Start from the 30s product film structure, or paste a brief and let Claude break it into shots.</p><button class="primary" data-act="new">+ New GRT film</button></div>`;
   else{const F=S.filter||"All";const shown=ps.filter(p=>F==="All"||(F==="Topicals"?p.kind==="topical":p.product===F));
-  body=`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))}</span></div></div>`}).join("")}</div>`:`<div class="empty">Nothing in ${esc(F)} yet.</div>`)}
+  body=`<div class="ftabs">${["All",...PRODUCTS,"Topicals"].map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${x}">${x}</button>`).join("")}</div>`+(shown.length?`<div class="grid">${shown.map(p=>{const ini={"Gold":"Au","Diamond":"◇","Silver":"Ag","Silver Articles":"Ag·A"}[p.product]||"GRT";return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag">${esc(p.product||"Gold")} · ${p.kind==="topical"?esc((p.festival||"Topical")+(p.festDate?" · "+p.festDate:"")+(p.tier?" · Tier "+p.tier:"")):esc(p.row||"BAU")}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)} · ${esc(ago(p.updatedAt))} · <label class="pdate" title="Storyboard date. Click to change."><input type="date" data-pdate="${esc(p.id)}" value="${esc(projDate(p))}" aria-label="Date for ${esc(p.name||"storyboard")}"><span>${esc(fmtDay(projDate(p),1))}</span></label></span></div></div>`}).join("")}</div>`:`<div class="empty">Nothing in ${esc(F)} yet.</div>`)}
   $("#home").innerHTML=`<div class="homeHead"><div><h1>GRT Jewellers storyboards</h1><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div>${ps&&ps.length?`<button class="primary" data-act="new">+ New GRT film</button>`:""}</div>${body}`;
 }
 function newProjectModal(){
@@ -1542,6 +1550,7 @@ viewer.addEventListener("drop",e=>{viewer.classList.remove("drop");if(S.dragId)r
 $("#homeBtn").addEventListener("click",()=>{if(S.pid)goHome()});
 document.addEventListener("click",e=>{
   const ft=e.target.closest("[data-filter]");if(ft){S.filter=ft.dataset.filter;renderHome();return}
+  if(e.target.closest(".pdate")){const inp=e.target.closest(".pdate").querySelector("input");e.stopPropagation();try{inp.showPicker()}catch(_){inp.focus()}return}
   const open=e.target.closest("[data-open]");if(open){const p=(S.projects||[]).find(x=>x.id===open.dataset.open);openProject(open.dataset.open,p);return}
   const clip=e.target.closest(".clip");if(clip&&!e.target.closest("[data-act]")){S.sel=clip.dataset.id;renderSB.noScroll=true;renderViewer();renderInspector();renderSB();renderSB.noScroll=false;return}
   const ch=e.target.closest("[data-chip]");
