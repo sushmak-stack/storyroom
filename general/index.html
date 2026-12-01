@@ -264,6 +264,8 @@ a.lnk{color:var(--gold)}
 .expact .primary{padding:12px;font-size:15px}
 .expdeck{font-size:13px;color:var(--muted);margin-top:12px}.expact .deck{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
 @media (max-width:900px){.expgrid{grid-template-columns:minmax(0,1fr)}.expact{position:static}}
+@media (max-width:1320px){.stepbar .st small{display:none}}
+@media (max-width:1080px){.stepbar .st{padding-right:10px}.stepbar .sep{width:8px}#topActions button{padding:7px 10px;font-size:13px}}
 @media (max-width:820px){.rz{display:none}}
 @media (max-width:820px){.project>*{grid-column:auto;grid-row:auto}.project>.side{overflow:visible;border-right:0}.project{display:flex;flex-direction:column;overflow:auto}.brief,.inspector{border:0;overflow:visible}.stage{min-height:60vh}.sb{min-height:200px}}
 </style>
@@ -937,9 +939,9 @@ function renderTop(){
   const p=S.project||{};
   $("#crumb").innerHTML=`<b>${esc(p.name||"Loading…")}</b>${clientOf()?" · "+esc(clientOf()):""}${sellOf()?" · "+esc(sellOf()):""}${approverName()?" · approver "+esc(approverName()):""}`;
   const has=S.shots.length>0;
-  const st=S.step;const play=`<button class="primary" data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`;
-  $("#topActions").innerHTML=st===2?`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button>${play}`
-   :st===3?`<button data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button><button data-act="prompts" ${has?"":"disabled"} title="Video prompts for Flow / Veo">Copy all prompts</button>${play}`
+  const st=S.step;const play=`<button class="primary" data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`;const exp=`<button data-act="export" ${has?"":"disabled"} title="Build the Google Slides deck now, from whatever is on the board">⇪ Export to Slides</button>`;
+  $("#topActions").innerHTML=st===1?`${exp}${play}`:st===2?`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button>${exp}${play}`
+   :st===3?`<button data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button><button data-act="prompts" ${has?"":"disabled"} title="Video prompts for Flow / Veo">Copy all prompts</button>${exp}${play}`
    :st===4?`${p.deckUrl?`<button data-act="share">Share &amp; email deck</button>`:""}${play}`:"";
   renderSteps();
 }
