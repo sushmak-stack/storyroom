@@ -707,9 +707,10 @@ const RATE_IN=2,RATE_OUT=10;            // USD per million tokens, Claude Sonnet
 const INR=95;                           // USD to INR (mid-market ~94.85, Nov 2026), rounded up
 const LIMIT_INR=500;                    // hard Claude budget per project, in rupees
 const KIND={sketch:"Sketch frame",brk:"Break brief",ext:"Extend shot",desc:"Describe look",imp:"Import script"};
-const EST_DEF={sketch:1.5,brk:2,ext:0.5,desc:0.5,imp:4};   // starting ₹ guesses until real runs exist
+const PRICE={sketch:15};   // flat billed price in ₹ per action, includes the company mark-up
+const EST_DEF={sketch:15,brk:2,ext:0.5,desc:0.5,imp:4};   // starting ₹ guesses until real runs exist
 // Estimate = average real cost of the last 20 runs of that action (this film first, then other films), +10%.
-function estOf(kind){const seen=new Set();const xs=[];const add=l=>(l||[]).forEach(e=>{if(!e||e.kind!==kind||!(e.cr>0))return;const k=e.t+"|"+e.cr;if(seen.has(k))return;seen.add(k);xs.push(e)});
+function estOf(kind){if(PRICE[kind]!=null)return{v:PRICE[kind],n:0,flat:true};const seen=new Set();const xs=[];const add=l=>(l||[]).forEach(e=>{if(!e||e.kind!==kind||!(e.cr>0))return;const k=e.t+"|"+e.cr;if(seen.has(k))return;seen.add(k);xs.push(e)});
   add(usage().log);(S.projects||[]).forEach(p=>add(p&&p.usage&&p.usage.log));
   if(!xs.length)return{v:EST_DEF[kind]||1,n:0};xs.sort((a,b)=>b.t-a.t);const r=xs.slice(0,20);const avg=r.reduce((s,e)=>s+e.cr,0)/r.length;
   return{v:Math.max(0.05,Math.ceil(avg*1.1*20)/20),n:r.length}}
@@ -723,15 +724,15 @@ function fmtInr(v){const r=v*INR;return rs(r)}
 function rs(r){r=+r||0;return "₹"+r.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function meter(kind,inText,outText,extraIn,label){
   if(!S.project)return;const inT=tok(inText)+(extraIn||0),outT=tok(outText);
-  const usd=(inT*RATE_IN+outT*RATE_OUT)/1e6;const cr=+(usd*INR).toFixed(4);
-  const u=usage();const entry={t:Date.now(),kind,label:label||"",inT,outT,usd,cr};
+  const usd=(inT*RATE_IN+outT*RATE_OUT)/1e6;const raw=+(usd*INR).toFixed(4);const cr=PRICE[kind]!=null?PRICE[kind]:raw;
+  const u=usage();const entry={t:Date.now(),kind,label:label||"",inT,outT,usd,cr,raw};
   const next={inr:+(u.inr+cr).toFixed(4),inTok:u.inTok+inT,outTok:u.outTok+outT,usd:u.usd+usd,n:u.n+1,frames:u.frames,last:entry,log:[entry].concat(u.log).slice(0,40)};
   S.project=Object.assign({},S.project,{usage:next});saveProject(0);renderMeter();
   S.lastCost={cr,kind,label:label||"",total:next.inr,t:Date.now(),shown:false};flashCost(cr);
   if(!S.qbRunning)setTimeout(()=>{const L=S.lastCost;if(L&&!L.shown&&Date.now()-L.t<5000){L.shown=true;toast(`${KIND[L.kind]||L.kind}${L.label?" · "+L.label:""}: ${rs(L.cr)} · ${rs(L.total)} of ₹500 used`)}},450);
 }
 function overBudget(){return remaining()<=0}
-function estLabel(kind){return ` · ~${rs(EST[kind])}`}
+function estLabel(kind){return ` · ${PRICE[kind]!=null?"":"~"}${rs(EST[kind])}`}
 function countFrame(){if(!S.project)return;const u=usage();S.project=Object.assign({},S.project,{usage:Object.assign({},u,{frames:u.frames+1})});saveProject(800);renderMeter()}
 function renderMeter(){
   const el=$("#meter");const amt=$("#toolsAmt");if(!el)return;
@@ -741,12 +742,12 @@ function renderMeter(){
   el.innerHTML=`<span><b>${rs(u.inr)}</b> of ₹500 used · ${rs(Math.max(0,remaining()))} left</span><span class="bar ${pct>85?"hot":""}"><i style="width:${pct}%"></i></span>
   <span>Last: ${L?`<b>${esc(KIND[L.kind]||L.kind)}${L.label?" · "+esc(L.label):""}</b> · ${L.inT.toLocaleString()} in / ${L.outT.toLocaleString()} out · ≈${fmtInr(L.usd)}`:"no Claude generations yet"}</span>
   <span>Image frames pasted: <b>${u.frames}</b> (free, ${esc(GENS[genOf()].short)})</span>
-  <span title="Average of your last runs of each action, at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens, ₹${INR} per $)">Typical cost (from your last runs): sketch ~${rs(EST.sketch)} · break brief ~${rs(EST.brk)} · import ~${rs(EST.imp)} · extend ~${rs(EST.ext)} · describe look ~${rs(EST.desc)}</span><button data-act="usage">Usage log</button>`;
+  <span title="Average of your last runs of each action, at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens, ₹${INR} per $)">Pencil sketch ${rs(EST.sketch)} flat (incl. mark-up) · typical from your last runs: break brief ~${rs(EST.brk)} · import ~${rs(EST.imp)} · extend ~${rs(EST.ext)} · describe look ~${rs(EST.desc)}</span><button data-act="usage">Usage log</button>`;
 }
 function usageModal(){const u=usage();
-  const rows=u.log.map(e=>`<tr><td>${new Date(e.t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(KIND[e.kind]||e.kind)}${e.label?" · "+esc(e.label):""}</td><td style="text-align:right">${e.inT.toLocaleString()}</td><td style="text-align:right">${e.outT.toLocaleString()}</td><td style="text-align:right">${fmtUsd(e.usd)}</td><td style="text-align:right">${fmtInr(e.usd)}</td></tr>`).join("");
-  openModal(`<h2>Claude usage · ${esc((S.project||{}).name||"")}</h2><p class="muted small" style="margin:0 0 10px">${rs(u.inr)} of ₹500 used (${u.n} generations, ${u.inTok.toLocaleString()} in / ${u.outTok.toLocaleString()} out tokens, ≈${fmtUsd(u.usd)}). Priced at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens) at ₹${INR} per $. Claude actions stop once the film hits ₹500. These are API-equivalent estimates. In Storyroom, Claude runs on each person's own Claude plan. Image frames from Gemini or Pollinations cost ₹0.</p>
-  <div style="max-height:50vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font:11.5px var(--mono)"><thead><tr style="color:var(--muted);text-align:left"><th>When</th><th>Action</th><th style="text-align:right">In</th><th style="text-align:right">Out</th><th style="text-align:right">USD</th><th style="text-align:right">INR</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">Nothing yet</td></tr>'}</tbody></table></div><div class="row"><button data-close>Close</button></div>`)}
+  const rows=u.log.map(e=>`<tr><td>${new Date(e.t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(KIND[e.kind]||e.kind)}${e.label?" · "+esc(e.label):""}</td><td style="text-align:right">${e.inT.toLocaleString()}</td><td style="text-align:right">${e.outT.toLocaleString()}</td><td style="text-align:right">${fmtUsd(e.usd)}</td><td style="text-align:right">${rs(e.cr!=null?e.cr:e.usd*INR)}</td></tr>`).join("");
+  openModal(`<h2>Claude usage · ${esc((S.project||{}).name||"")}</h2><p class="muted small" style="margin:0 0 10px">${rs(u.inr)} of ₹500 used (${u.n} generations, ${u.inTok.toLocaleString()} in / ${u.outTok.toLocaleString()} out tokens, ≈${fmtUsd(u.usd)}). Pencil sketches are billed at a flat ₹${PRICE.sketch} each, including the company mark-up. Other Claude actions are billed at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens) at ₹${INR} per $. Claude actions stop once the film hits ₹500. These are API-equivalent estimates. In Storyroom, Claude runs on each person's own Claude plan. Image frames from Gemini or Pollinations cost ₹0.</p>
+  <div style="max-height:50vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font:11.5px var(--mono)"><thead><tr style="color:var(--muted);text-align:left"><th>When</th><th>Action</th><th style="text-align:right">In</th><th style="text-align:right">Out</th><th style="text-align:right">API USD</th><th style="text-align:right">Billed ₹</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">Nothing yet</td></tr>'}</tbody></table></div><div class="row"><button data-close>Close</button></div>`)}
 /* ---------- Google Slides export & share ---------- */
 let MCP=null;
 async function getMcp(){if(MCP)return MCP;try{if(window.claude&&claude.use)MCP=await claude.use("mcp")}catch(e){}return MCP}
@@ -1461,7 +1462,7 @@ function quickModal(){const hasC=clientList().length>0;
   <div class="grid2"><div><div class="lbl">Client <span>optional</span></div>${hasC?`<select id="npClientSel">${clientOpts("")}</select>`:""}<input id="npClient" class="${hasC?"hidden":""}" placeholder="Client name" ${hasC?'style="margin-top:6px"':""}></div><div><div class="lbl">Format</div><select id="npAspect">${Object.keys(ASPECTS).map(a=>`<option>${a}</option>`).join("")}</select></div></div>
   <div class="lbl">Film name <span>optional</span></div><input id="npName" placeholder="Taken from the script if empty">
   <div class="grid2"><div><div class="lbl">Board type</div><select id="qbKind">${Object.keys(BOARD_KINDS).map(k=>`<option value="${k}" ${k===(S.heroKind||"commercial")?"selected":""}>${esc(BOARD_KINDS[k].label)}</option>`).join("")}</select></div><div><div class="lbl">Frame style</div><select id="qbStyle">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||BOARD_KINDS[S.heroKind||"commercial"].style)?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select></div></div>
-  ${S.sample?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qbSketch" checked style="width:auto"> Pencil-sketch every frame with Claude (~${rs(EST.sketch)} a frame, inside the ₹500 cap)</label>`:`<p class="hint">Claude isn't available in this view, so shots are split as written and frames are left for Gemini.</p>`}
+  ${S.sample?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qbSketch" checked style="width:auto"> Pencil-sketch every frame with Claude (${rs(EST.sketch)} a frame, inside the ₹500 cap)</label>`:`<p class="hint">Claude isn't available in this view, so shots are split as written and frames are left for Gemini.</p>`}
   <div class="row"><button data-close>Cancel</button><button class="primary" id="qbGo">⚡ Make the board</button></div>`);
   $("#qbUpload").onclick=()=>$("#qbFile").click();
   $("#qbFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(/\.(docx?|pdf|pages)$/i.test(f.name)){toast("Word and PDF files can't be read here. Use From Google Drive, or paste the text.");return}try{const tx=await f.text();$("#scriptIn").value=tx.slice(0,40000);if(!$("#npName").value)$("#npName").value=f.name.replace(/\.[^.]+$/,"").slice(0,60);toast("Script loaded")}catch(x){toast("Couldn't read that file.")}};
