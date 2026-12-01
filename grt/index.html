@@ -340,6 +340,13 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .ibrief[open]>summary::before{transform:rotate(90deg)}
 .ibrief>summary .muted{font-family:var(--sans,inherit);font-weight:400}
 .ibrief ul{margin:8px 0 10px 18px;padding:0;font-size:13.5px;line-height:1.6}
+.flag .fact{display:flex;gap:6px;margin-top:8px}.flag .fact button{padding:4px 10px;font-size:12px;font-weight:600}
+.dism{margin-top:8px;font-size:12px;color:var(--muted)}.dism>summary{cursor:pointer}
+.dism .dz{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}.dism .dz span:nth-child(2){flex:1}
+.dism .tag{font:700 10px var(--mono);border-radius:3px;padding:1px 5px;color:#1b1112}.dism .tag.resolved{background:var(--ok)}.dism .tag.ignored{background:var(--muted)}
+.dism button{padding:2px 8px;font-size:11px}
+.lnkbtn{background:none;border:0;padding:0 2px;color:var(--gold);text-decoration:underline;font-size:inherit;cursor:pointer;box-shadow:none}
+.sbanner li .lnkbtn{font-size:11.5px;margin-left:4px;opacity:.85}
 </style>
 </head>
 <body>
@@ -391,7 +398,9 @@ const TIERS={1:"Tier 1 · 3 statics + 1 video",2:"Tier 2 · 1 static + 1 video",
 const PRODUCT_CAST={"Gold":"GRT 22K gold jewellery: necklace, bangles or jhumkas as the hero. Model in a silk saree, South Indian, warm and graceful.","Diamond":"GRT diamond jewellery: solitaire ring, pendant or studs as the hero. Contemporary South Indian woman, modern occasion styling.","Silver":"GRT silver jewellery: anklets, chains, toe rings or oxidised pieces as the hero. Young, everyday styling.","Silver Articles":"GRT silver articles: pooja items, kuthuvilakku, plates, gift sets as the hero. Home and festive gifting setting."};
 const DEFAULT_STYLE="Premium festive South Indian jewellery film. Warm key light with crisp specular sparkle on metal and stones, soft falloff, rich shadows. Cream, maroon and gold palette. Uncluttered, product always readable.";
 const QC_RE=/(\d|₹|%|\brs\.?\b|carat|\bct\b|\bgms?\b|gram|offer|\boff\b|\bfree\b|making charge|discount|guarantee|warranty|\bbis\b|hallmark|purity|22k|18k|24k|cashback|\bemi\b|t&c|\*)/i;
-function needsQC(s){return QC_RE.test((s.vo||"")+" "+(s.dlg||""))}
+function rawQC(s){return QC_RE.test((s.vo||"")+" "+(s.dlg||""))}
+function needsQC(s){return rawQC(s)&&!s.qcAck}
+function flagKey(t){return String(t).toLowerCase().replace(/\d+(\.\d+)?/g,"#").replace(/\s+/g," ").slice(0,80)}
 function grtTemplate(product){const P=product||"Gold";const hero={"Gold":"gold necklace","Diamond":"diamond solitaire","Silver":"silver anklet","Silver Articles":"silver kuthuvilakku"}[P]||"jewellery";return[
  {action:`Black-to-light open: a slow light sweep travels across the ${hero}, sparkle catches on the edges.`,vo:"",size:"Macro",angle:"Eye level",move:"Light sweep",lens:100,duration:3},
  {action:`The ${hero} on a cream plinth against maroon, rotating to show craftsmanship from every side.`,vo:"",size:"Close-up",angle:"Low angle",move:"Turntable 360",lens:85,duration:5},
@@ -593,7 +602,9 @@ function prevShot(s){const i=S.shots.indexOf(s);const pv=i>0?S.shots[i-1]:null;r
 function continuityLine(s){const pv=prevShot(s);if(!pv)return "";const n=S.shots.indexOf(s);
   const chg=s.outfit&&s.outfit.trim()&&outfitOf(s)!==outfitOf(pv);const ms=castOf(s),pm=castOf(pv);const newIn=ms.filter(m=>!pm.includes(m));
   return `Continuity with frame ${n} (${pv.size.toLowerCase()}${pv.action?": "+(pv.action.length>90?pv.action.slice(0,90).replace(/\s+\S*$/,"")+"…":pv.action):""}): ${chg?`outfit deliberately changes to ${outfitOf(s)}; `:"same outfits, "}${newIn.length&&pm.length?newIn.map(mLabel).join(" and ")+" now enters the scene; ":""}${s.loc&&pv.loc&&s.loc!==pv.loc?"new location as tagged; ":"same location, "}same jewellery placement, hair and light direction; continue the action and screen direction from that frame.`}
-function continuityFlags(s){const f=[];const pv=prevShot(s);
+function continuityFlags(s){const a=s&&s.ack||{};return rawFlags(s).filter(t=>!a[flagKey(t)])}
+function dismissedFlags(s){const a=s&&s.ack||{};return rawFlags(s).filter(t=>a[flagKey(t)]).map(t=>({t,st:a[flagKey(t)]}))}
+function rawFlags(s){const f=[];const pv=prevShot(s);
   const prodOnly=["Macro","Insert","Extreme close-up"].includes(s.size);
   if(S.locs.length>1&&!shotLoc(s)&&!prodOnly)f.push("No location tagged. Pick where this shot happens so the set matches the location photo.");
   if(S.cast.length>1&&!Array.isArray(s.cast)&&!(sceneOf(s)&&Array.isArray(sceneOf(s).cast))&&!prodOnly)f.push("Who's in this shot? Tag the models so faces and outfits stay consistent.");
@@ -767,6 +778,7 @@ function exportGaps(){const p=S.project||{};const g=[];const add=(step,t,goto)=>
   if(!S.shots.length)add(2,"Shots: add or break the brief into shots");
   scenes().forEach(sc=>{if(!(sc.name||"").trim())add(2,`Scene ${scNo(sc)}: name`);if(!sceneShots(sc).length)add(2,`Scene ${scNo(sc)}: no shots`)});
   return g}
+function ignoredGaps(){return (S.project&&S.project.ignoredGaps)||[]}
 function shotGaps(x){return [!(x.action||"").trim()&&"action",!imgUrl(x.image)&&(x.sketch?"frame image (only a pencil sketch)":"frame image")].filter(Boolean)}
 function readyShots(){return S.shots.filter(x=>!shotGaps(x).length)}
 function exportConfirm(){S.pick=new Set(readyShots().map(x=>x.id));renderPick()}
@@ -1280,8 +1292,10 @@ const PRESETS={
  "Silver":{bg:"Pale grey linen texture",props:"Jasmine strings, small brass bowl",light:"Soft daylight, bright highlights on the silver",place:"Product on the right third, copy space on the left",setLoc:"Sunlit verandah, kolam on the floor",tod:"Bright day, soft window light",hair:"Loose braid with jasmine, natural makeup",dress:"Half-saree / pavadai davani",dressColor:"Pastel pink"},
  "Silver Articles":{bg:"Warm cream with a wooden pooja shelf",props:"Kuthuvilakku, kumkum bowl, flowers",light:"Warm lamp glow with soft fill, gleam on the silver",place:"Article centred on the shelf, copy space above",setLoc:"Home pooja room, brass and silver articles",tod:"Evening, warm lamps",hair:"Middle-parted bun with flowers",dress:"Kanjivaram silk saree",dressColor:"Gold beige"}};
 function preset(){return PRESETS[(S.project||{}).product]||PRESETS.Gold}
-function stepMissing(k){const g=exportGaps();
+function stepMissing(k){const ig=ignoredGaps();const keep=t=>!ig.includes(flagKey(t));const g=exportGaps().filter(x=>keep(x.t));
   if(k===1)return g.filter(x=>x.step===1).map(x=>x.t);
+  return stepMissingRaw(k,g).filter(keep)}
+function stepMissingRaw(k,g){
   if(k===2){const out=g.filter(x=>x.step===2).map(x=>x.t);S.shots.filter(x=>!(x.action||"").trim()).forEach(x=>out.push(`Shot ${shotCode(x)}: action`));const cf=S.shots.filter(x=>continuityFlags(x).length).length;if(cf)out.push(`${cf} shot${cf>1?"s have":" has"} continuity warnings`);return out}
   if(k===3)return S.shots.filter(x=>!imgUrl(x.image)).map(x=>`Shot ${shotCode(x)}: frame image`);
   return[]}
@@ -1297,9 +1311,9 @@ function fillTargets(k){const p=S.project||{};const T=[];const empty=v=>!String(
   if(k===2){scenes().forEach(sc=>{if(empty(sc.name))T.push({id:"sc."+sc.id,label:`Scene ${scNo(sc)} · name`,key:"name",obj:sc,kind:"scene"})});
     S.shots.forEach(x=>{if(empty(x.action))T.push({id:"sh."+x.id,label:`Shot ${shotCode(x)} · action`,key:"action",obj:x,kind:"shot"})})}
   return T}
-function stepBanner(k){const m=stepMissing(k);if(!m.length||k===4)return"";const canFill=fillTargets(k).length;
+function stepBanner(k){const m=stepMissing(k);const ign=ignoredGaps().length;if(k===4)return"";if(!m.length)return ign?`<p class="hint" style="margin:10px 0">${ign} warning${ign>1?"s":""} ignored · <button class="lnkbtn" data-unign="all">Restore</button></p>`:"";const canFill=fillTargets(k).length;
   return `<div class="sbanner" role="status"><div class="sbh"><span class="ic">⚠</span><b>${m.length} thing${m.length>1?"s":""} missing in ${STEPS[k-1].t}</b></div>
-  <ul>${m.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join("")}${m.length>4?`<li>…and ${m.length-4} more</li>`:""}</ul>
+  <ul>${m.slice(0,6).map(x=>`<li>${esc(x)} <button class="lnkbtn" data-ign="${esc(flagKey(x))}" title="Hide this warning">Ignore</button></li>`).join("")}${m.length>6?`<li>…and ${m.length-6} more</li>`:""}</ul>${ign?`<p class="hint" style="margin:0 0 8px">${ign} ignored · <button class="lnkbtn" data-unign="all">Restore</button></p>`:""}
   <div class="row">${canFill?`<button class="primary" data-autofill="${k}">✦ Auto-fill ${canFill} empty field${canFill>1?"s":""}</button>`:""}<button data-showme="${k}">Show me</button></div></div>`}
 function showMe(k){
   if(k===3){const t=S.shots.find(x=>!imgUrl(x.image));if(t){S.sel=t.id;S.igrp.frame=true;renderProject()}return}
@@ -1344,6 +1358,11 @@ async function applyAF(){const A=S.af;if(!A)return;const acc=A.rows.filter(r=>r.
   if(scenesChanged)S.project=Object.assign({},S.project,{scenes:sl});
   saveProject(0);S.af=null;closeModal();renderProject();toast(`${acc.length} field${acc.length===1?"":"s"} filled`)}
 document.addEventListener("click",e=>{
+  const ak=e.target.closest("[data-ack]");if(ak){const s=selShot();if(!s)return;const a=Object.assign({},s.ack||{});a[ak.dataset.k]=ak.dataset.ack;saveShot(Object.assign({},s,{ack:a}),0);renderInspector();renderSB();renderSteps();toast(ak.dataset.ack==="resolved"?"Marked resolved":"Warning ignored");return}
+  const ua=e.target.closest("[data-unack]");if(ua){const s=selShot();if(!s)return;const a=Object.assign({},s.ack||{});delete a[ua.dataset.unack];saveShot(Object.assign({},s,{ack:a}),0);renderInspector();renderSB();renderSteps();return}
+  const qa=e.target.closest("[data-qcack]");if(qa){const s=selShot();if(!s)return;const n=Object.assign({},s);if(qa.dataset.qcack)n.qcAck=qa.dataset.qcack;else delete n.qcAck;saveShot(n,0);renderInspector();renderViewer();renderSB();return}
+  const ig=e.target.closest("[data-ign]");if(ig){const l=ignoredGaps().slice();if(!l.includes(ig.dataset.ign))l.push(ig.dataset.ign);S.project=Object.assign({},S.project,{ignoredGaps:l});saveProject(0);renderProject();toast("Warning ignored");return}
+  const ui=e.target.closest("[data-unign]");if(ui){S.project=Object.assign({},S.project,{ignoredGaps:[]});saveProject(0);renderProject();return}
   const af=e.target.closest("[data-autofill]");if(af){autoFill(+af.dataset.autofill);return}
   const sm=e.target.closest("[data-showme]");if(sm){showMe(+sm.dataset.showme);return}
   if(!S.af)return;
@@ -1388,12 +1407,12 @@ function renderInspector(force){
   const script=`<div class="lbl">Action / what we see</div><textarea data-s="action" rows="3" placeholder="What happens in this shot">${esc(s.action)}</textarea>
   <div class="lbl">Dialogue / VO <span>as written</span></div><textarea data-s="dlg" rows="2" placeholder="Spoken line, in the script's language">${esc(s.dlg)}</textarea>
   <div class="lbl"><span>Super (English)</span>${needsQC(s)?'<span class="qc">TO QC</span>':""}</div><textarea data-s="vo" rows="2" placeholder="On-screen super in English">${esc(s.vo)}</textarea>
-  ${needsQC(s)?'<p class="hint warn">Mentions a number, offer or claim. QC it before it goes to Yogesh.</p>':""}`;
+  ${needsQC(s)?'<div class="flag"><div>⚠ Mentions a number, offer or claim. QC it before it goes to Yogesh.</div><div class="fact"><button data-qcack="resolved">✓ QC done</button><button class="ghost" data-qcack="ignored">Ignore</button></div></div>':rawQC(s)&&s.qcAck?`<p class="hint">${s.qcAck==="resolved"?"✓ QC done":"QC warning ignored"} · <button class="lnkbtn" data-qcack="">Undo</button></p>`:""}`;
   const camera=`<div class="grid2"><div><div class="lbl">Shot size</div><select data-s="size">${opts(SIZES,s.size)}</select></div><div><div class="lbl">Angle</div><select data-s="angle">${opts(ANGLES,s.angle)}</select></div>
   <div><div class="lbl">Movement</div><select data-s="move">${opts(MOVES,s.move,null,v=>(ICON[v]?ICON[v]+"  ":"")+v)}</select></div><div><div class="lbl">Lens</div><select data-s="lens">${opts(LENSES,s.lens,null,v=>v+"mm · "+(LENS_NOTE[v]||""))}</select></div></div>
   <div class="lbl"><span>Duration</span><span id="durV">${s.duration}s</span></div><input type="range" min="1" max="30" step="0.5" value="${s.duration}" data-s="duration">`;
   const castSel=S.cast.length?`<div class="chips">${S.cast.map(m=>`<button class="chip tprod ${ms.includes(m)?"on":""}" data-tcast="${esc(m.id)}"><i style="background-image:url('${imgUrl(m.photo)}')"></i>Model ${m.no}${m.name?" · "+esc(m.name):""}</button>`).join("")}</div>${S.cast.length===1&&!Array.isArray(s.cast)?'<p class="hint" style="margin-top:4px">Only one model, so she\'s in every shot unless you untick her.</p>':""}`:`<p class="hint">Add models in Cast (left panel).</p>`;
-  const cont=`${fl.map(x=>`<div class="flag">⚠ ${esc(x)}</div>`).join("")}
+  const cont=`${fl.map(x=>`<div class="flag"><div>⚠ ${esc(x)}</div><div class="fact"><button data-ack="resolved" data-k="${esc(flagKey(x))}">✓ Mark resolved</button><button class="ghost" data-ack="ignored" data-k="${esc(flagKey(x))}">Ignore</button></div></div>`).join("")+(dismissedFlags(s).length?`<details class="dism"><summary>${dismissedFlags(s).length} dismissed warning${dismissedFlags(s).length>1?"s":""}</summary>${dismissedFlags(s).map(d=>`<div class="dz"><span class="tag ${d.st}">${d.st==="resolved"?"Resolved":"Ignored"}</span><span>${esc(d.t)}</span><button class="ghost" data-unack="${esc(flagKey(d.t))}">Undo</button></div>`).join("")}</details>`:"")}
   ${scenes().length?`<div class="lbl">Scene</div><select data-s="scene">${scenes().map(sc=>`<option value="${esc(sc.id)}" ${sceneOf(s)===sc?"selected":""}>${esc(scLabel(sc))}</option>`).join("")}</select>`:""}
   <div class="lbl"><span>Who's in this shot</span>${!Array.isArray(s.cast)&&sceneOf(s)&&Array.isArray(sceneOf(s).cast)?"<span>from scene</span>":""}</div>${castSel}
   <div class="lbl">Location</div>${S.locs.length?`<select data-s="loc">${`<option value="">${sceneOf(s)&&sceneOf(s).loc&&locById(sceneOf(s).loc)?`From scene: Loc ${locById(sceneOf(s).loc).no}${locById(sceneOf(s).loc).name?" · "+esc(locById(sceneOf(s).loc).name):""}`:S.locs.length===1?"Loc 1 (only location)":"Choose a location"}</option>`+S.locs.map(l=>`<option value="${esc(l.id)}" ${s.loc===l.id?"selected":""}>Loc ${l.no}${l.name?" · "+esc(l.name):""}</option>`).join("")}</select>`:`<p class="hint">Drop location photos in the left panel.</p>`}
