@@ -298,6 +298,12 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .sbanner ul{margin:8px 0 10px 20px;padding:0;font-size:13px;color:var(--text2,var(--text));line-height:1.6}
 .sbanner .row{margin-top:0}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:var(--shadow)}}.flash{animation:flash 1.8s ease}
+.pklist{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--panel2)}
+.pkrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:13px}.pkrow:first-child{border-top:0}
+.pkrow input{width:18px;height:18px;flex:none;accent-color:var(--acc)}.pkrow.dis{opacity:.55;cursor:not-allowed}
+.pkth{width:64px;height:36px;flex:none;border-radius:5px;background:var(--deep) center/cover no-repeat;border:1px solid var(--line)}
+.pktx{flex:1;min-width:0;line-height:1.35}
+.pksc{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;font-size:13px;color:var(--gold)}.pksc button{padding:3px 10px;font-size:12px}
 .afrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .afrow .lab{font-size:12.5px;font-weight:600}.afrow .lab small{display:block;font-weight:400;color:var(--muted);font-size:11px}
 .afrow .act{display:flex;gap:4px}.afrow .act button{padding:4px 10px;font-size:12px}
@@ -701,17 +707,26 @@ function exportGaps(){const p=S.project||{};const g=[];const add=(step,t,goto)=>
   return g}
 function shotGaps(x){return [!(x.action||"").trim()&&"action",!imgUrl(x.image)&&(x.sketch?"frame image (only a pencil sketch)":"frame image")].filter(Boolean)}
 function readyShots(){return S.shots.filter(x=>!shotGaps(x).length)}
-function exportConfirm(){const p=S.project||{};const rd=readyShots(),sk=S.shots.filter(x=>shotGaps(x).length),sg=exportGaps();
-  openModal(`<h2>Export to Google Slides?</h2><p class="muted small" style="margin:0 0 10px">Only finished shots go in the deck: each needs an action and a frame image.</p>
-  <div class="lbl"><span style="color:var(--ok)">In the deck · ${rd.length} shot${rd.length===1?"":"s"}</span></div><p class="small" style="margin:4px 0 0">${rd.length?rd.map(x=>"Shot "+shotCode(x)).join(", "):"None yet."}</p>
-  ${sk.length?`<div class="lbl"><span class="warn">Left out · ${sk.length} shot${sk.length===1?"":"s"}</span></div>${sk.map(x=>`<div class="chk"><span class="tx">Shot ${shotCode(x)} <span class="muted">· missing ${esc(shotGaps(x).join(", "))}</span></span><button data-close data-goshot2="${esc(x.id)}" data-to="${imgUrl(x.image)?2:3}">Fill in</button></div>`).join("")}`:""}
+function exportConfirm(){S.pick=new Set(readyShots().map(x=>x.id));renderPick()}
+function renderPick(){const p=S.project||{};const sg=exportGaps();const pk=S.pick;const n=pk.size;
+  const row=x=>{const ok=!shotGaps(x).length;const src=imgUrl(x.image);return `<label class="pkrow ${ok?"":"dis"}"><input type="checkbox" data-pick="${esc(x.id)}" ${pk.has(x.id)?"checked":""} ${ok?"":"disabled"}><span class="pkth" style="${src?`background-image:url('${src}')`:""}"></span><span class="pktx"><b>Shot ${shotCode(x)}</b> · ${x.duration}s${x.action?` · <span class="muted">${esc(x.action.length>60?x.action.slice(0,60)+"…":x.action)}</span>`:""}${ok?"":`<br><span class="warn">Not finished: missing ${esc(shotGaps(x).join(", "))}</span>`}</span></label>`};
+  const scs=scenes();
+  const list=scs.length?scs.map(sc=>{const ss=sceneShots(sc);const fin=ss.filter(x=>!shotGaps(x).length);return `<div class="pksc"><b>${esc(scLabel(sc))}</b>${fin.length?`<button class="ghost" data-pickscene="${esc(sc.id)}">Only this scene</button>`:""}</div>`+ss.map(row).join("")}).join(""):S.shots.map(row).join("");
+  openModal(`<h2>Export to Google Slides</h2><p class="muted small" style="margin:0 0 8px">Tick the shots to put in the deck. Unfinished shots (no action or no frame image) can't be picked.</p>
+  <div class="row" style="margin:0 0 6px"><button class="ghost" data-pickall>All finished</button><button class="ghost" data-picknone>None</button><span class="muted small" style="align-self:center;margin-left:auto">${n} of ${S.shots.length} picked</span></div>
+  <div class="pklist">${list}</div>
   ${sg.length?`<div class="lbl"><span>Setup still empty</span><span>won't block export</span></div><p class="hint" style="margin:4px 0 0">${sg.map(x=>esc(x.t)).join(" · ")}</p>`:""}
   ${p.deckUrl?`<p class="hint">This makes a new deck. The previous one stays in your Drive.</p>`:""}
-  <div class="row"><button data-close>Cancel</button><button class="primary" data-act="exportgo" ${rd.length?"":"disabled"}>⇪ Export ${rd.length} shot${rd.length===1?"":"s"}</button></div>`)}
+  <div class="row"><button data-close>Cancel</button><button class="primary" data-act="exportgo" ${n?"":"disabled"}>⇪ Export ${n} shot${n===1?"":"s"}</button></div>`)}
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pick||!S.pick)return;if(t.checked)S.pick.add(t.dataset.pick);else S.pick.delete(t.dataset.pick);const l=$(".pklist");const st=l?l.scrollTop:0;renderPick();const l2=$(".pklist");if(l2)l2.scrollTop=st});
+document.addEventListener("click",e=>{if(!S.pick)return;
+  if(e.target.closest("[data-pickall]")){S.pick=new Set(readyShots().map(x=>x.id));renderPick();return}
+  if(e.target.closest("[data-picknone]")){S.pick=new Set();renderPick();return}
+  const ps=e.target.closest("[data-pickscene]");if(ps){const sc=sceneById(ps.dataset.pickscene);S.pick=new Set(sceneShots(sc).filter(x=>!shotGaps(x).length).map(x=>x.id));renderPick();return}});
 async function exportDeck(confirmed){
   const p=S.project;if(!p||!S.shots.length)return;
   if(!confirmed){exportConfirm();return}
-  const XS=readyShots();if(!XS.length){toast("No finished shots yet: each needs an action and a frame image.");return}
+  const XS=readyShots().filter(x=>!S.pick||S.pick.has(x.id));if(!XS.length){toast("Pick at least one finished shot to export.");return}S.pick=null;
   const T0={};{let a=0;S.shots.forEach(x=>{T0[x.id]=a;a+=+x.duration||0})}
   const mcp=await getMcp();if(!mcp)return exportFallback();
   const log=[];const step=t=>{log.push(t);const b=$("#expLog");if(b)b.innerHTML=log.map(x=>`<div>${x}</div>`).join("")};
