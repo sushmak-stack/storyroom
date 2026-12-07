@@ -689,34 +689,56 @@ function cleanSVG(txt){
   const svg=doc.documentElement;if(svg.nodeName.toLowerCase()!=="svg")return null;
   svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
   const out=new XMLSerializer().serializeToString(svg);
-  return out.length<150000?out:null;
+  return out.length<200000?out:null;
 }
-const SKETCH_Q=(s,W,H)=>`You are a storyboard artist. Draw ONE storyboard frame as a single SVG.\nRules:\n- Output only SVG markup starting with <svg and ending with </svg>. No prose, no code fences.\n- Use viewBox="0 0 ${W} ${H}" width="${W}" height="${H}".\n- ${styleOf().svg||"Style: rough pencil storyboard sketch. Start with a full-size paper rect (#f3f0e8). Draw with dark grey strokes (#2b2b2b, #5a5a5a), stroke-linecap round, stroke widths 3-8, and a few flat grey fills (#d8d3c6, #bfb8a8) for shadow masses. No colour, no gradients, no filters, no text, no images, no scripts."}\n- The composition MUST honour the camera: shot size "${s.size}", angle "${s.angle}", lens ${s.lens}mm${s.move!=="Static"?`, start frame of a ${s.move.toLowerCase()} move`:""}. Use rule-of-thirds placement and perspective lines that match the angle. Simple readable figures (head, shoulders, hands, gesture), key props and set lines.\n- Keep it under about 90 elements.\n\nSubject: ${filmFor()}. Keep the product clearly drawn and readable; leave clean copy space if this is an end frame.\nScene: ${s.action||"(no description: draw an establishing frame for the brief)"}\nMood (shape and light only): ${(S.project&&S.project.style)||"cinematic"}\nCharacters: ${talent()||(S.project&&S.project.cast)||"as described in the scene"}`;
-async function sketchShot(id,quiet){
+const CHARCOAL_STYLE="Style: a detailed, realistic CHARCOAL/GRAPHITE storyboard drawing by a senior storyboard artist. Realistic proportions and anatomy, believable perspective, tonal shading in 5-7 grey values (#1e1e1e to #efece4), cross-hatching for form, soft gradients for light falloff, crisp highlights on the product, cast shadows on the set. Use <defs> with linearGradient/radialGradient for tone, and one <filter> with feTurbulence for paper grain. Monochrome.";
+const PAINT_STYLE="Style: a polished, painterly COLOUR storyboard illustration, like a film pre-visualisation painting. Realistic proportions and anatomy, believable perspective, volumetric light and cast shadows. Take the palette from the scene itself: natural skin tones, the real colours of the set, wardrobe and product, a warmer key light and cooler shadows. Use <defs> with linearGradient and radialGradient for light falloff, skin and fabric shading, and specular highlights where light hits the product. You may use one <filter> with feGaussianBlur for soft light and one with feTurbulence for subtle paper or canvas grain.";
+function drawStyle(mode){const st=(S.project||{}).frameStyle;const fsv=styleOf().svg;const rich=" Realistic proportions and perspective, rich detail.";
+  if(mode==="paint")return (st==="flat"||st==="comic")&&fsv?fsv+rich+" Full colour.":PAINT_STYLE;
+  return fsv?fsv+rich:CHARCOAL_STYLE}
+async function sketchShot(id,quiet,mode){mode=mode==="paint"?"paint":"sketch";
   const s=S.shots.find(x=>x.id===id);if(!s||!S.sample)return false;
-  const [W,H]=arOf(S.project);
-  if(!canSpend("sketch"))return false;
-  S.busy[id]=true;if(!quiet)renderInspector(true);let ok=false;
+  const [W,H]=arOf(S.project);const p=S.project||{};let ok=false;
+  if(!canSpend(mode))return false;
+  S.busy[id]=mode;if(!quiet)renderInspector(true);
   try{
-    const Q=SKETCH_Q(s,W,H);
-    const r=await S.sample(Q,{modelTier:"default"});meter("sketch",Q,String(r.text||""),0,"shot "+shotNo(s));
+    let imgOk=false;try{const l=S.sample.limits?await S.sample.limits():null;imgOk=!!(l&&l.images)}catch(e){}
+    const refs=[];if(imgOk){castOf(s).forEach(m=>{if(imgUrl(m.photo))refs.push({b:m.photo,t:`${mLabel(m)} (face, hair, skin tone)`})});(s.prods||[]).map(prodById).filter(Boolean).forEach(pr=>{if(imgUrl(pr.photo))refs.push({b:pr.photo,t:`Prd ${pr.no}${pr.name?" "+pr.name:""} (exact product design)`})});const l=shotLoc(s);if(l&&imgUrl(l.photo))refs.push({b:l.photo,t:`${locLabel(l)} (architecture, layout, finishes)`})}
+    const R5=refs.slice(0,5);const K=kindOf();
+    const Q=`You are an expert storyboard illustrator. Draw ONE storyboard frame as a single, self-contained SVG.
+Rules:
+- Output only SVG markup starting with <svg and ending with </svg>. No prose, no code fences.
+- viewBox="0 0 ${W} ${H}" width="${W}" height="${H}". Start with a full-frame background rect.
+- ${drawStyle(mode)}
+- Allowed: path, rect, circle, ellipse, line, polyline, polygon, g, defs, linearGradient, radialGradient, stop, filter, feTurbulence, feGaussianBlur, feColorMatrix, feBlend, clipPath, mask, opacity and transforms. Not allowed: text, image, use, script, style, foreignObject, animation.
+- Aim for a richly detailed drawing: roughly 250-600 elements, mostly smooth bezier paths for figures, faces, hands, fabric folds and the product. No stick figures, no clip-art shapes.
+- Composition MUST honour the camera: shot size "${s.size}", angle "${s.angle}", lens ${s.lens}mm${s.move!=="Static"?`, start frame of a ${s.move.toLowerCase()} move`:""}. Rule-of-thirds placement and perspective lines that match the angle and lens.
+${R5.length?`- Reference photos are attached in this order: ${R5.map((r,k)=>`${k+1}) ${r.t}`).join("; ")}. Match them closely: same face shape and hairstyle, the same product design, the same room.\n`:""}
+Film: ${filmFor()}.${K&&K.line?" "+K.line:""} The product must be clearly drawn and readable when it appears.${/end frame/i.test(s.action||"")?" Leave clean copy space for the logo and super.":""}
+Scene: ${[sceneLine(s),s.action||"(no description: draw an establishing frame for the brief)"].filter(Boolean).join(" ")}
+${talentLine(s)}
+Wardrobe & set: ${continuityLock(s)||"as described"}
+Light & mood: ${[p.light,p.tod,p.style].filter(Boolean).join(". ")||"cinematic, natural"}
+${shotLoc(s)?`Location: ${locLabel(shotLoc(s))}.`:""}`;
+    const r=await S.sample(Q,R5.length?{images:R5.map(x=>dataUrlBlob(x.b)),modelTier:"complex"}:{modelTier:"complex"});
+    meter(mode,Q,String(r.text||""),R5.length*1600,`shot ${shotCode(s)}`);
     const svg=cleanSVG(String(r.text||""));
-    if(!svg)throw new Error("bad svg");
+    if(!svg)throw new Error(r.truncated?"too long":"bad svg");
     const cur=S.shots.find(x=>x.id===id);
-    if(cur){const n=Object.assign({},cur,{sketch:svg,image:""});saveShot(n,0);ok=true}
-  }catch(e){if(!quiet)aiErr(e);else if(e&&(e.code==="budget"||/budget|limit|rate/i.test(String(e.message||""))))S.qbStop=true}
+    if(cur){saveShot(Object.assign({},cur,{sketch:svg,sketchKind:mode,image:""}),0);ok=true}
+  }catch(e){if(quiet){if(e&&(e.code==="budget"||/budget|limit|rate/i.test(String(e.message||""))))S.qbStop=true}else if(e&&e.code)aiErr(e);else toast(e&&e.message==="too long"?"The drawing came back too long to save. Try again.":"Couldn't read the drawing. Try again.")}
   delete S.busy[id];if(!quiet)renderProject();return ok;
 }
-async function sketchFrame(){const s=selShot();if(s)await sketchShot(s.id,false)}
+async function sketchFrame(mode){const s=selShot();if(s)await sketchShot(s.id,false,mode)}
 
 /* ---------- shots ---------- */
 /* ---------- Claude credits ---------- */
 const RATE_IN=2,RATE_OUT=10;            // USD per million tokens, Claude Sonnet 5.5 list price
 const INR=95;                           // USD to INR (mid-market ~94.85, Nov 2026), rounded up
 const LIMIT_INR=500;                    // hard Claude budget per project, in rupees
-const KIND={sketch:"Sketch frame",brk:"Break brief",ext:"Extend shot",desc:"Describe look",imp:"Import script"};
-const PRICE={sketch:15};   // flat billed price in ₹ per action, includes the company mark-up
-const EST_DEF={sketch:15,brk:2,ext:0.5,desc:0.5,imp:4};   // starting ₹ guesses until real runs exist
+const KIND={sketch:"Sketch frame",paint:"Colour illustration",brk:"Break brief",ext:"Extend shot",desc:"Describe look",imp:"Import script"};
+const PRICE={sketch:15,paint:20};   // flat billed price in ₹ per action, includes the company mark-up
+const EST_DEF={sketch:15,paint:20,brk:2,ext:0.5,desc:0.5,imp:4};   // starting ₹ guesses until real runs exist
 // Estimate = average real cost of the last 20 runs of that action (this film first, then other films), +10%.
 function estOf(kind){if(PRICE[kind]!=null)return{v:PRICE[kind],n:0,flat:true};const seen=new Set();const xs=[];const add=l=>(l||[]).forEach(e=>{if(!e||e.kind!==kind||!(e.cr>0))return;const k=e.t+"|"+e.cr;if(seen.has(k))return;seen.add(k);xs.push(e)});
   add(usage().log);(S.projects||[]).forEach(p=>add(p&&p.usage&&p.usage.log));
@@ -750,11 +772,11 @@ function renderMeter(){
   el.innerHTML=`<span><b>${rs(u.inr)}</b> of ₹500 used · ${rs(Math.max(0,remaining()))} left</span><span class="bar ${pct>85?"hot":""}"><i style="width:${pct}%"></i></span>
   <span>Last: ${L?`<b>${esc(KIND[L.kind]||L.kind)}${L.label?" · "+esc(L.label):""}</b> · ${L.inT.toLocaleString()} in / ${L.outT.toLocaleString()} out · ≈${fmtInr(L.usd)}`:"no Claude generations yet"}</span>
   <span>Image frames pasted: <b>${u.frames}</b> (free, ${esc(GENS[genOf()].short)})</span>
-  <span title="Average of your last runs of each action, at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens, ₹${INR} per $)">Pencil sketch ${rs(EST.sketch)} flat (incl. mark-up) · typical from your last runs: break brief ~${rs(EST.brk)} · import ~${rs(EST.imp)} · extend ~${rs(EST.ext)} · describe look ~${rs(EST.desc)}</span><button data-act="usage">Usage log</button>`;
+  <span title="Average of your last runs of each action, at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens, ₹${INR} per $)">Sketch ${rs(EST.sketch)} · colour illustration ${rs(EST.paint)} flat (incl. mark-up) · typical from your last runs: break brief ~${rs(EST.brk)} · import ~${rs(EST.imp)} · extend ~${rs(EST.ext)} · describe look ~${rs(EST.desc)}</span><button data-act="usage">Usage log</button>`;
 }
 function usageModal(){const u=usage();
   const rows=u.log.map(e=>`<tr><td>${new Date(e.t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(KIND[e.kind]||e.kind)}${e.label?" · "+esc(e.label):""}</td><td style="text-align:right">${e.inT.toLocaleString()}</td><td style="text-align:right">${e.outT.toLocaleString()}</td><td style="text-align:right">${fmtUsd(e.usd)}</td><td style="text-align:right">${rs(e.cr!=null?e.cr:e.usd*INR)}</td></tr>`).join("");
-  openModal(`<h2>Claude usage · ${esc((S.project||{}).name||"")}</h2><p class="muted small" style="margin:0 0 10px">${rs(u.inr)} of ₹500 used (${u.n} generations, ${u.inTok.toLocaleString()} in / ${u.outTok.toLocaleString()} out tokens, ≈${fmtUsd(u.usd)}). Pencil sketches are billed at a flat ₹${PRICE.sketch} each, including the company mark-up. Other Claude actions are billed at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens) at ₹${INR} per $. Claude actions stop once the film hits ₹500. These are API-equivalent estimates. In Storyroom, Claude runs on each person's own Claude plan. Image frames from Gemini or Pollinations cost ₹0.</p>
+  openModal(`<h2>Claude usage · ${esc((S.project||{}).name||"")}</h2><p class="muted small" style="margin:0 0 10px">${rs(u.inr)} of ₹500 used (${u.n} generations, ${u.inTok.toLocaleString()} in / ${u.outTok.toLocaleString()} out tokens, ≈${fmtUsd(u.usd)}). Sketches are billed at a flat ₹${PRICE.sketch} and colour illustrations at ₹${PRICE.paint} each, including the company mark-up. Other Claude actions are billed at Claude Sonnet 5.5 API rates ($2 in / $10 out per million tokens) at ₹${INR} per $. Claude actions stop once the film hits ₹500. These are API-equivalent estimates. In Storyroom, Claude runs on each person's own Claude plan. Image frames from Gemini or Pollinations cost ₹0.</p>
   <div style="max-height:50vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font:11.5px var(--mono)"><thead><tr style="color:var(--muted);text-align:left"><th>When</th><th>Action</th><th style="text-align:right">In</th><th style="text-align:right">Out</th><th style="text-align:right">API USD</th><th style="text-align:right">Billed ₹</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">Nothing yet</td></tr>'}</tbody></table></div><div class="row"><button data-close>Close</button></div>`)}
 /* ---------- Google Slides export & share ---------- */
 let MCP=null;
@@ -1311,7 +1333,7 @@ function renderInspector(force){
   <div class="lbl">Continuity note</div><input data-s="cont" value="${esc(s.cont)}" placeholder="e.g. Model 2 walks in from the left; picks up the product from shot ${i}">`;
   const frame=`<div class="row" style="margin-top:4px">${genOf()==="gemini"?`<button class="primary" data-copygem="${esc(s.id)}" style="flex:1">✦ Copy frame ${shotNo(s)} prompt for Gemini</button>`:`<a class="btnlink primary" href="${esc(genLink(s))}" target="_blank" rel="noopener" data-gen="${esc(s.id)}">✦ Generate in ${esc(GENS[genOf()].short)} ↗</a>`}</div>
   <p class="hint">${genOf()==="gemini"?"Paste it into this film's Gemini chat (start one from ✦ Generate frames), then paste Gemini's image here with Ctrl/Cmd+V.":genOf()==="pollinations"?"Opens the frame in a new tab. Copy the image, click the frame here and press Ctrl/Cmd+V.":`Copies the prompt and opens ${esc(GENS[genOf()].short)}. Paste the result back here.`}</p>
-  <div class="row">${S.sample?`<button data-act="sketch" ${busy||overBudget()?"disabled":""}>${busy?'<span class="spin"></span>Sketching…':(s.sketch?"Re-sketch":"Pencil sketch")+estLabel("sketch",2000)}</button>`:""}<button data-act="upload">Upload image</button>${frameSrc(s)?`<button data-view="frame:${esc(s.id)}">⤢ View full size</button><button class="ghost" data-act="clearframe">Remove</button>`:""}</div>
+  <div class="row">${S.sample?`<button data-act="sketch" title="${esc(styleOf().svg?styleOf().label+" sketch":"Detailed charcoal sketch")}" ${busy||overBudget()||remaining()<EST.sketch?"disabled":""}>${S.busy[s.id]==="sketch"?'<span class="spin"></span>Drawing…':"✎ "+(s.sketch?"Re-sketch":"Sketch")+estLabel("sketch",2000)}</button><button data-act="paint" title="Painterly full-colour frame, palette from the scene" ${busy||overBudget()||remaining()<EST.paint?"disabled":""}>${S.busy[s.id]==="paint"?'<span class="spin"></span>Painting…':"🎨 Colour illustration"+estLabel("paint",2000)}</button>`:""}<button data-act="upload">Upload image</button>${frameSrc(s)?`<button data-view="frame:${esc(s.id)}">⤢ View full size</button><button class="ghost" data-act="clearframe">Remove</button>`:""}</div>
   ${s.canvaUrl&&/^https:\/\/([a-z0-9-]+\.)*canva\.com\//i.test(s.canvaUrl)?`<p style="margin:10px 0 0"><a class="lnk" href="${esc(s.canvaUrl)}" target="_blank" rel="noopener">Open Canva frame ↗</a></p>`:""}`;
   const prompts=`<div class="lbl">Image prompt</div><pre class="prompt">${esc(framePrompt(s))}</pre><div class="row"><button data-act="copyimg">Copy image prompt</button></div>
   <details class="more" ${s.status==="approved"||S.showVid?"open":""}><summary>Video prompt <b>${s.status==="approved"?"· ready for Flow / Veo":"· for after approval"}</b></summary><pre class="prompt" id="promptBox">${esc(videoPrompt(s))}</pre><div class="row"><button data-act="copyprompt">Copy video prompt</button></div></details>`;
@@ -1754,7 +1776,7 @@ document.addEventListener("click",e=>{
     case"addscene":addScene();break;
     case"dup":dupShot();break;
     case"delshot":delShot();break;
-    case"sketch":sketchFrame();break;
+    case"sketch":sketchFrame("sketch");break;case"paint":sketchFrame("paint");break;
     case"upload":$("#fileInput").click();break;
     case"clearframe":{const s=selShot();if(s){saveShot(Object.assign({},s,{image:"",sketch:""}),0);renderProject()}break}
     case"prev":{const i=S.shots.indexOf(selShot());if(i>0){S.sel=S.shots[i-1].id;renderViewer();renderInspector();renderSB()}break}
