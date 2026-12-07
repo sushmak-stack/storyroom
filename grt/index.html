@@ -7,7 +7,7 @@
 <title>Storyroom · GRT Jewellers</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1E1D20;--panel:#26252A;--panel2:#2F2E34;--line:#3C3A42;--text:#F4EFE6;--muted:#A9A3AE;--field:#18171A;--deep:#121114;--card:#2B2A30;--sbbg:#1A191C;--hover:#36343C;--warnbg:#3A2F17;--warnline:#7A5E22;--line2:#55525C;--text2:#DCD6CC;--head:#681015;--headtext:#F2D9D3;--shadow:0 6px 18px rgba(0,0,0,.35);--acc:#B8292F;--acc2:#f2b8bb;--gold:#D9B26A;--ok:#7fd3a0;--rev:#e3c27a;--yog:#f2b8bb;--bad:#ff8a8a;--serif:'Cormorant Garamond',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+:root{--bg:#1E1D20;--panel:#26252A;--panel2:#2F2E34;--line:#3C3A42;--text:#F4EFE6;--muted:#A9A3AE;--field:#18171A;--deep:#121114;--card:#2B2A30;--sbbg:#1A191C;--hover:#36343C;--warnbg:#3A2F17;--warnline:#7A5E22;--line2:#55525C;--text2:#DCD6CC;--head:#681015;--headtext:#F2D9D3;--shadow:0 6px 18px rgba(0,0,0,.35);--acc:#B8292F;--acc2:#f2b8bb;--gold:#D9B26A;--ok:#7fd3a0;--rev:#e3c27a;--yog:#f2b8bb;--bad:#ff8a8a;--serif:Georgia,'Times New Roman',serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 Manrope,system-ui,sans-serif}
 #app{display:flex;flex-direction:column;height:100vh}
@@ -90,7 +90,7 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 .pmeta span{color:var(--muted);font-size:12px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:40px;text-align:center;color:var(--muted)}
 /* project */
-.project{--lw:380px;--rw:330px;--sbh:150px;flex:1;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) var(--sbh) auto;min-height:0}
+.project{--lw:380px;--rw:330px;--sbh:124px;flex:1;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) var(--sbh) auto;min-height:0}
 .project>.brief{grid-column:1;grid-row:1;max-height:36vh;padding-bottom:10px;border-bottom:1px solid var(--line)}.project>.inspector{grid-column:1;grid-row:2}.project>.stage{grid-column:2;grid-row:1/3}.project>.sb{grid-row:3}.project>.meter{grid-row:4}
 .project:not(.full)>.brief:empty{display:none}
 .project:not(.full) .stage{padding:18px 24px 12px;background:var(--deep)}
@@ -432,6 +432,34 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
 .homeFoot .rangec{align-items:flex-start}
 .homeFoot .fb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .istats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.insight{min-width:0;overflow:hidden}
+
+/* ---- smooth UI pass ---- */
+.top{padding:6px 14px;gap:12px}
+.steps{padding:4px 14px 7px}
+.steps .st small{display:none}.steps .st{min-width:0;padding:3px 12px 3px 4px}.steps .st b{font-size:12.5px}
+.localBadge{flex:none;padding:4px 10px;font-size:11.5px;border-radius:999px;color:var(--gold);background:transparent;border:1px solid rgba(227,194,122,.4)}
+#banner{display:flex;align-items:center;gap:12px;justify-content:space-between}#banner.hidden{display:none}#banner button{padding:4px 12px;font-size:12px}
+.toast{left:auto;right:16px;top:auto;bottom:calc(var(--sbh,124px) + 22px);transform:translateY(-8px);max-width:min(420px,90vw)}
+.toast.show{transform:none}
+/* tabbed left column in steps 2-3 */
+.project.tabShot>.brief,.project.tabFilm>.inspector{display:none}
+.project.tabShot>.inspector,.project.tabFilm>.brief{grid-row:1/3;max-height:none;border-bottom:0}
+.ptabs{position:sticky;top:0;z-index:3;display:flex;gap:4px;margin:0 -16px 8px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ptabs button{flex:1;padding:7px 10px;font-size:13px;font-weight:600;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--muted)}
+.ptabs button.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.ptabs .wbadge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--gold);color:#1b1112;font:700 11px var(--mono);line-height:18px}
+/* compact warning */
+.sbanner{padding:10px 12px}.sbanner .sbh b{font-size:14.5px}.sbmore{margin:4px 0 8px}.sbmore>summary{cursor:pointer;font-size:12.5px;color:var(--gold)}
+/* home mini prompt bar */
+.heroMini{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.heroMini textarea{flex:1 1 320px;min-height:40px;height:40px;resize:none;border:0;background:transparent;font-size:14.5px;padding:9px 8px;box-shadow:none}
+.heroMini textarea:focus{outline:none;height:84px}.heroMini select{width:auto;padding:6px 8px;font-size:12.5px}
+.heroMini .heroGo{width:40px;height:40px}
+/* targets at least 32px */
+button:not(.rz):not(.lnkbtn):not(.ptabs button),select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:32px}
+.lnkbtn{padding:4px 3px;min-height:24px}
+.pdate input{min-height:0!important}
+.ptabs+.insHead{display:none}
 </style>
 </head>
 <body>
@@ -440,6 +468,7 @@ button.primary:hover:not(:disabled){transform:translateY(-1px)}
     <div class="brand" id="homeBtn"><i></i>Storyroom <span style="font:600 13px var(--mono);color:var(--gold);letter-spacing:.08em">· GRT</span></div>
     <div class="crumb" id="crumb"></div>
     <div class="topActions" id="topActions"></div>
+    <button class="localBadge hidden" id="localBadge" title="Boards on this site are saved in this browser only. Use the claude.ai version for shared boards." onclick="toast(this.title)">● This device only</button>
     <button class="toolsBtn" id="toolsBtn" data-act="tools" aria-expanded="false" aria-controls="tools">☰ Tools<span class="amt" id="toolsAmt"></span></button>
   </header>
   <nav id="steps" class="steps hidden" aria-label="Storyboard steps"></nav>
@@ -513,12 +542,19 @@ function grtTemplate(product){const P=product||"Gold";const hero={"Gold":"gold n
  {action:`Occasion moment: family or festive setting, the ${hero} catches the light as she turns.`,vo:"",size:"Medium",angle:"Eye level",move:"Orbit",lens:35,duration:6},
  {action:`End frame: ${hero} hero on cream with GRT logo and super in the copy space.`,vo:"GRT Jewellers. (super to be written)",size:"Close-up",angle:"Eye level",move:"Static",lens:85,duration:4}
 ].map(normShot)}
-const S={cast:[],grp:{film:true,script:false,scenes:false,cast:true,prods:true,locs:true,look:true,treat:true},igrp:{script:true,camera:true,cont:true,frame:true},locs:[],products:[],db:null,sample:null,projects:null,pid:null,project:null,shots:[],shotsLoaded:false,sel:null,unsub:[],pending:{},projPending:false,guides:true,overlay:true,busy:{},dragId:null};
+const S={cast:[],grp:{film:true,script:false,scenes:false,cast:true,prods:true,locs:true,look:true,treat:true},igrp:{script:true,camera:true,cont:true,frame:true},locs:[],products:[],db:null,sample:null,projects:null,pid:null,project:null,shots:[],shotsLoaded:false,sel:null,unsub:[],pending:{},projPending:false,guides:false,overlay:false,busy:{},dragId:null};
 let Store=null;
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3200)}
-function banner(m){const b=$("#banner");if(!m){b.classList.add("hidden");return}b.textContent=m;b.classList.remove("hidden")}
+function banner(m){const b=$("#banner");const lb=$("#localBadge");
+  if(m&&m===localNote()){let seen=false;try{seen=localStorage.getItem("sr-local-seen")==="1"}catch(e){}
+    if(lb)lb.classList.remove("hidden");
+    if(seen){b.classList.add("hidden");return}
+    b.innerHTML=`<span>${esc(m)}</span><button class="ghost" id="bannerX" aria-label="Got it, hide this">Got it</button>`;b.classList.remove("hidden");
+    $("#bannerX").onclick=()=>{try{localStorage.setItem("sr-local-seen","1")}catch(e){}b.classList.add("hidden")};return}
+  if(lb)lb.classList.add("hidden");
+  if(!m){b.classList.add("hidden");return}b.textContent=m;b.classList.remove("hidden")}
 function strip(o){const c=Object.assign({},o);delete c.id;return c}
 function fmtTime(sec){sec=Math.round(sec||0);return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
 function ymd(ts){const d=new Date(ts||Date.now());return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -1128,9 +1164,10 @@ function renderHome(){
   <div class="heroBox"><textarea id="heroIn" rows="3" aria-label="Script or film description" placeholder="${esc(HK.ph)}">${esc(S.heroText||"")}</textarea>
   <div class="heroBar"><select id="heroProd" aria-label="Product line">${PRODUCTS.map(x=>`<option ${x===(S.heroProd||"Gold")?"selected":""}>${x}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||HK.style)?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===(S.heroAspect||HK.aspect)?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file or pull a script from Drive">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
   <div class="heroChips" role="group" aria-label="Board type">${Object.keys(GRT_KINDS).map(k=>`<button class="hchip ${k===hk?"on":""}" data-hkind="${k}" aria-pressed="${k===hk}">${esc(GRT_KINDS[k].label)}</button>`).join("")}</div></section>`;
-  $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards</h2><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div><div class="hright">${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out">⚡ Quick board</button><button class="primary" data-act="new">+ New GRT film</button></div>`:""}</div></div>${body}<footer class="homeFoot">${ps&&ps.length?rangeBar(ps,homeRange(ps)):"<span></span>"}<div class="fb"><span class="muted small">Something not working, or an idea?</span><button data-act="feedback">✉ Send feedback or report an issue</button></div></footer>`;
+  const heroMini=`<section class="heroMini" aria-label="New board from a script"><textarea id="heroIn" rows="1" aria-label="Script or film description" placeholder="Paste a script or describe a film to make a quick board…">${esc(S.heroText||"")}</textarea><select id="heroKind" aria-label="Board type">${Object.keys(GRT_KINDS).map(k=>`<option value="${k}" ${k===hk?"selected":""}>${esc(GRT_KINDS[k].label)}</option>`).join("")}</select><select id="heroProd" aria-label="Product line">${PRODUCTS.map(x=>`<option ${x===(S.heroProd||"Gold")?"selected":""}>${x}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||HK.style)?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===(S.heroAspect||HK.aspect)?"selected":""}>${k}</option>`).join("")}</select><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></section>`;
+  $("#home").innerHTML=(ps&&ps.length?"":hero)+`<div class="homeHead"><div><h2 class="boardsH">Your boards</h2><p class="muted">BAU rows and festival topicals for the production team. Build boards free, export them to Slides, then take the final shots to Flow or Veo for video.</p></div><div class="hright">${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out">⚡ Quick board</button><button class="primary" data-act="new">+ New GRT film</button></div>`:""}</div></div>${ps&&ps.length?heroMini:""}${body}<footer class="homeFoot">${ps&&ps.length?rangeBar(ps,homeRange(ps)):"<span></span>"}<div class="fb"><span class="muted small">Something not working, or an idea?</span><button data-act="feedback">✉ Send feedback or report an issue</button></div></footer>`;
   const hi=$("#heroIn");if(hi){hi.oninput=e=>{S.heroText=e.target.value};hi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();heroGo()}}}
-  $("#heroProd").onchange=e=>{S.heroProd=e.target.value};$("#heroStyle").onchange=e=>{S.heroStyle=e.target.value};$("#heroAspect").onchange=e=>{S.heroAspect=e.target.value};$("#heroGo").onclick=heroGo;renderTools();
+  $("#heroProd").onchange=e=>{S.heroProd=e.target.value};const hkS=$("#heroKind");if(hkS)hkS.onchange=e=>{S.heroKind=e.target.value;S.heroAspect=GRT_KINDS[e.target.value].aspect;const a=$("#heroAspect");if(a)a.value=S.heroAspect};$("#heroStyle").onchange=e=>{S.heroStyle=e.target.value};$("#heroAspect").onchange=e=>{S.heroAspect=e.target.value};$("#heroGo").onclick=heroGo;renderTools();
 }
 function newProjectModal(){
   openModal(`<h2>New GRT film</h2><p class="muted small" style="margin:0 0 4px">You can change all of this later.</p>
@@ -1206,18 +1243,16 @@ function stepInfo(n){const sh=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).l
   return{done:!!p.deckUrl,sub:p.deckUrl?"Deck exported":"Not exported yet"}}
 function renderSteps(){const el=$("#steps");if(!S.pid){el.innerHTML="";return}const k=S.step||1;
   el.innerHTML=`<div class="shome"><button class="ghost" data-act="home" title="All storyboards">← Storyboards</button></div><span class="sep">›</span>`
-   +STEPS.map((x,i)=>{const inf=stepInfo(x.n);return `${i?`<span class="seg ${stepInfo(x.n-1).done?"fill":""}" aria-hidden="true"></span>`:""}<button class="st ${x.n===k?"on":""} ${inf.done&&x.n!==k?"done":""}" data-step="${x.n}" ${x.n===k?'aria-current="step"':""} title="${esc(x.d)}"><span class="no">${inf.done&&x.n!==k?"✓":x.n}</span><span style="min-width:0"><b>${x.t}</b><small>${esc(inf.sub)}</small></span></button>`}).join("")
+   +STEPS.map((x,i)=>{const inf=stepInfo(x.n);return `${i?`<span class="seg ${stepInfo(x.n-1).done?"fill":""}" aria-hidden="true"></span>`:""}<button class="st ${x.n===k?"on":""} ${inf.done&&x.n!==k?"done":""}" data-step="${x.n}" ${x.n===k?'aria-current="step"':""} title="${esc(x.d)} · ${esc(inf.sub)}"><span class="no">${inf.done&&x.n!==k?"✓":x.n}</span><span style="min-width:0"><b>${x.t}</b><small>${esc(inf.sub)}</small></span></button>`}).join("")
    +`<span class="sp"></span><div class="prog" aria-hidden="true"><i style="width:${Math.round(STEPS.filter(x=>stepInfo(x.n).done).length/4*100)}%"></i></div><div class="nav2">${k>1?`<button data-step="${k-1}">‹ Back</button>`:""}${k<4?`<button class="primary" data-step="${k+1}">Next: ${STEPS[k].t} ›</button>`:""}</div>`}
-function renderProject(){renderSteps();$("#project").classList.toggle("full",S.step===1||S.step===4);renderTop();renderBrief();renderViewer();renderInspector();renderSB();renderMeter()}
+function renderProject(){renderSteps();if((S.step===2||S.step===3)&&!S.ptab)S.ptab="shot";applyTab();$("#project").classList.toggle("full",S.step===1||S.step===4);renderTop();renderBrief();renderViewer();renderInspector();renderSB();renderMeter()}
 function renderTop(){
   if(!S.pid)return;
   const p=S.project||{};
   $("#crumb").innerHTML=`<b>${esc(p.name||"Loading…")}</b>${p.product?" · "+esc(p.product):""}${p.kind==="topical"&&p.festival?" · "+esc(p.festival):p.row?" · "+esc(p.row):""}`;
   const has=S.shots.length>0;
   const k=S.step||1;const exp=`<button data-act="export" ${has?"":"disabled"} title="Export to Google Slides now">⇪ Export</button>`;
-  $("#topActions").innerHTML=(k===1?exp:"")+(k===2?`<button data-act="shotlist" ${has?"":"disabled"} title="Copy as a table to paste into Sheets">Copy shot list</button><button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>`
-   :k===3?`<button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button><button class="primary" data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button>`
-   :k===4&&p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener" style="flex:none">Open deck ↗</a>`:"")+(k===2||k===3||k===4?exp:"");renderTools();
+  $("#topActions").innerHTML=k===3?`<button class="primary" data-act="frames" ${has?"":"disabled"}>✦ Generate frames</button>`:"";void exp;renderTools();
 }
 function grp(key,title,note,body){return `<details class="grp" data-grp="${key}" ${S.grp[key]?"open":""}><summary><span class="t">${title}</span>${note?`<span class="n">${note}</span>`:""}</summary><div class="body">${body}</div></details>`}
 function imgUrl(x){return x&&/^data:image\//.test(x)?x:""}
@@ -1270,9 +1305,9 @@ function renderBrief(){
    <div class="setupGrid">${grp("film","Film","",film)+grp("cast","Cast",`${S.cast.length} model${S.cast.length===1?"":"s"}`,cast)+grp("prods","Products",`${S.products.length}`,prods)+grp("locs","Location photos",`${S.locs.length}`,locs)+grp("look","Look &amp; continuity","locked",look)+grp("treat","Treatment","in every prompt",treat)+danger}</div>
    <div class="stepFoot"><button class="primary" data-step="2">Next: Shot briefs ›</button></div>`;return}
   if(k===4){el.innerHTML=exportPage();return}
-  if(k===2){el.innerHTML=stepBanner(2)+grp("script","Script &amp; brief",(p.brief||"").trim()?"✓":"",script)+grp("scenes","Scenes",scs.length?`${scs.length} scenes`:"1 scene",scenesB);return}
+  if(k===2){applyTab();el.innerHTML=paneTabs()+stepBanner(2)+grp("script","Script &amp; brief",(p.brief||"").trim()?"✓":"",script)+grp("scenes","Scenes",scs.length?`${scs.length} scenes`:"1 scene",scenesB);return}
   const fr=S.shots.filter(x=>frameSrc(x)).length;
-  el.innerHTML=stepBanner(3)+`<div class="fbar"><small>${fr}/${S.shots.length} frames</small><div class="pg"><i style="width:${S.shots.length?Math.round(fr/S.shots.length*100):0}%"></i></div>${S.shots.length&&fr<S.shots.length?`<button data-act="nextmissing" title="Go to the next shot without a frame">Next empty ›</button>`:""}</div>`
+  applyTab();el.innerHTML=paneTabs()+stepBanner(3)+`<div class="fbar"><small>${fr}/${S.shots.length} frames</small><div class="pg"><i style="width:${S.shots.length?Math.round(fr/S.shots.length*100):0}%"></i></div>${S.shots.length&&fr<S.shots.length?`<button data-act="nextmissing" title="Go to the next shot without a frame">Next empty ›</button>`:""}</div>`
    +grp("gen","Frame generator",GENS[genOf()].short,gen);
 }
 function overlaySVG(s){if(frameSrc(s)&&!S.ovTouched)return "";
@@ -1342,7 +1377,7 @@ document.addEventListener("keydown",e=>{if(!LB.open)return;e.stopImmediatePropag
   else if(e.key==="Tab"){const f=[...$("#lb").querySelectorAll("button:not([disabled])")];if(!f.length)return;const k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus()}},true);
 
 // ---------- Resizable panels (saved per browser)
-const LAYOUT_KEY="storyroom-layout-v2";const LAYOUT_DEF={lw:380,rw:330,sbh:150};
+const LAYOUT_KEY="storyroom-layout-v3";const LAYOUT_DEF={lw:380,rw:330,sbh:124};
 function layoutLimits(k){const W=innerWidth,H=innerHeight;return k==="sbh"?[110,Math.max(140,H-320)]:[300,Math.max(320,Math.floor(W*0.45))]}
 function getLayout(){let o={};try{o=JSON.parse(localStorage.getItem(LAYOUT_KEY))||{}}catch(e){}return Object.assign({},LAYOUT_DEF,o)}
 function applyLayout(o,save){const p=$("#project");for(const k of Object.keys(LAYOUT_DEF)){const [a,b]=layoutLimits(k);o[k]=Math.round(Math.max(a,Math.min(b,+o[k]||LAYOUT_DEF[k])))}if(innerWidth>820){const room=innerWidth-420;if(o.lw>room)o.lw=Math.max(280,room)}for(const k of Object.keys(LAYOUT_DEF))p.style.setProperty("--"+k,o[k]+"px");
@@ -1386,12 +1421,7 @@ function exportPage(){const p=S.project||{};const n=S.shots.length,fr=S.shots.fi
     <button class="primary" data-act="export" ${n?"":"disabled"}>⇪ ${p.deckUrl?"Re-export":"Export"} to Google Slides</button>
     ${p.deckUrl?`<a class="btnlink" href="${esc(p.deckUrl)}" target="_blank" rel="noopener">Open deck ↗</a><button data-act="share">Share deck</button><p class="hint" style="margin:0">Last exported ${esc(ago(p.deckAt||0))}. Re-export after changes to make a fresh deck.</p>`:`<p class="hint" style="margin:0">You pick the shots before the deck is created. Unfinished shots can go in too, marked WIP.</p>`}
    </div>
-   <div class="card vstack"><h3>Other outputs</h3>
-    <button data-act="present" ${n?"":"disabled"}>▶ Play animatic</button>
-    <button data-act="shotlist" ${n?"":"disabled"}>Copy shot list for Sheets</button>
-    <button data-act="prompts" ${n?"":"disabled"}>Copy video prompts for Flow / Veo</button>
-    <p class="hint" style="margin:0">Video generation in Flow or Veo is paid, so take only the final shots there.</p>
-   </div></div></div>`}
+   </div></div>`}
 document.addEventListener("click",e=>{
   const st=e.target.closest("[data-step]");if(st&&S.pid){e.preventDefault();goStep(+st.dataset.step);return}
   const g2=e.target.closest("[data-goshot2]");if(g2){S.sel=g2.dataset.goshot2;S.igrp.script=true;S.igrp.frame=true;goStep(+g2.dataset.to);return}
@@ -1411,8 +1441,8 @@ function stepMissing(k){const ig=ignoredGaps();const keep=t=>!ig.includes(flagKe
   if(k===1)return g.filter(x=>x.step===1).map(x=>x.t);
   return stepMissingRaw(k,g).filter(keep)}
 function stepMissingRaw(k,g){
-  if(k===2){const out=g.filter(x=>x.step===2).map(x=>x.t);S.shots.filter(x=>!(x.action||"").trim()).forEach(x=>out.push(`Shot ${shotCode(x)}: action`));const cf=S.shots.filter(x=>continuityFlags(x).length).length;if(cf)out.push(`${cf} shot${cf>1?"s have":" has"} continuity warnings`);return out}
-  if(k===3)return S.shots.filter(x=>!imgUrl(x.image)).map(x=>`Shot ${shotCode(x)}: frame image`);
+  if(k===2){const out=g.filter(x=>x.step===2).map(x=>x.t);const na=S.shots.filter(x=>!(x.action||"").trim());if(na.length)out.push(`${na.length} shot${na.length>1?"s need":" needs"} an action (${na.map(shotCode).join(", ")})`);const cf=S.shots.filter(x=>continuityFlags(x).length).length;if(cf)out.push(`${cf} shot${cf>1?"s have":" has"} continuity warnings`);return out}
+  if(k===3)return[];
   return[]}
 function fillTargets(k){const p=S.project||{};const T=[];const empty=v=>!String(v==null?"":v).trim();
   const pf=(key,label,opts)=>{if(empty(p[key]))T.push({id:"p."+key,label,group:label,key,opts,get:()=>p[key],set:v=>{S.project=Object.assign({},S.project,{[key]:v})},kind:"p"})};
@@ -1426,9 +1456,13 @@ function fillTargets(k){const p=S.project||{};const T=[];const empty=v=>!String(
   if(k===2){scenes().forEach(sc=>{if(empty(sc.name))T.push({id:"sc."+sc.id,label:`Scene ${scNo(sc)} · name`,key:"name",obj:sc,kind:"scene"})});
     S.shots.forEach(x=>{if(empty(x.action))T.push({id:"sh."+x.id,label:`Shot ${shotCode(x)} · action`,key:"action",obj:x,kind:"shot"})})}
   return T}
+function paneTabs(){const k=S.step||1;if(k!==2&&k!==3)return"";const t=S.ptab||"shot";const s=selShot();const w=stepMissing(k).length;
+  return `<div class="ptabs" role="tablist" aria-label="Left panel"><button role="tab" class="${t==="shot"?"on":""}" aria-selected="${t==="shot"}" data-ptab="shot">${s?"Shot "+shotCode(s):"Shot"}</button><button role="tab" class="${t==="film"?"on":""}" aria-selected="${t==="film"}" data-ptab="film">${k===2?"Script &amp; scenes":`Generator · ${S.shots.filter(x=>frameSrc(x)).length}/${S.shots.length}`}${w?` <span class="wbadge" title="${w} to check">${w}</span>`:""}</button></div>`}
+function applyTab(){const pj=$("#project");const k=S.step||1;const on=k===2||k===3;pj.classList.toggle("tabShot",on&&(S.ptab||"shot")==="shot");pj.classList.toggle("tabFilm",on&&S.ptab==="film")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ptab]");if(!t)return;S.ptab=t.dataset.ptab;applyTab();renderBrief();renderInspector()});
 function stepBanner(k){const m=stepMissing(k);const ign=ignoredGaps().length;if(k===4)return"";if(!m.length)return ign?`<p class="hint" style="margin:10px 0">${ign} warning${ign>1?"s":""} ignored · <button class="lnkbtn" data-unign="all">Restore</button></p>`:"";const canFill=fillTargets(k).length;
-  return `<div class="sbanner" role="status"><div class="sbh"><span class="ic">⚠</span><b>${m.length} thing${m.length>1?"s":""} missing in ${STEPS[k-1].t}</b></div>
-  <ul>${m.slice(0,6).map(x=>`<li>${esc(x)} <button class="lnkbtn" data-ign="${esc(flagKey(x))}" title="Hide this warning">Ignore</button></li>`).join("")}${m.length>6?`<li>…and ${m.length-6} more</li>`:""}</ul>${ign?`<p class="hint" style="margin:0 0 8px">${ign} ignored · <button class="lnkbtn" data-unign="all">Restore</button></p>`:""}
+  return `<div class="sbanner" role="status"><div class="sbh"><span class="ic">⚠</span><b>${m.length} thing${m.length>1?"s":""} to check</b></div>
+  <details class="sbmore"><summary>See what</summary><ul>${m.slice(0,12).map(x=>`<li>${esc(x)} <button class="lnkbtn" data-ign="${esc(flagKey(x))}" title="Hide this warning">Ignore</button></li>`).join("")}${m.length>12?`<li>…and ${m.length-12} more</li>`:""}</ul>${ign?`<p class="hint" style="margin:0 0 8px">${ign} ignored · <button class="lnkbtn" data-unign="all">Restore</button></p>`:""}</details>
   <div class="row">${canFill?`<button class="primary" data-autofill="${k}">✦ Auto-fill ${canFill} empty field${canFill>1?"s":""}</button>`:""}<button data-showme="${k}">Show me</button></div></div>`}
 function showMe(k){
   if(k===3){const t=S.shots.find(x=>!imgUrl(x.image));if(t){S.sel=t.id;S.igrp.frame=true;renderProject()}return}
@@ -1690,6 +1724,10 @@ function feedbackModal(){const p=S.project;const ready=/@/.test(FEEDBACK_TO);
     setTimeout(()=>{closeModal();toast("Opening your email app. If nothing opens, copy the address and email Sushma.")},150)};
   setTimeout(()=>$("#fbMsg").focus(),30)}
 
+// give every field an accessible name from its visible label
+function labelize(root){(root||document).querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea").forEach(el=>{if(el.getAttribute("aria-label")||(el.labels&&el.labels.length)||el.id&&document.querySelector(`label[for="${el.id}"]`))return;let p=el.previousElementSibling;while(p&&!p.classList.contains("lbl"))p=p.previousElementSibling;if(!p&&el.parentElement){const q=el.parentElement.previousElementSibling;if(q&&q.classList&&q.classList.contains("lbl"))p=q;else{const r=el.parentElement.querySelector(":scope>.lbl");if(r)p=r}}const t=(p&&p.textContent.trim())||el.placeholder||"";if(t)el.setAttribute("aria-label",t.replace(/\s+/g," ").slice(0,80))})}
+new MutationObserver(()=>{clearTimeout(labelize.t);labelize.t=setTimeout(()=>labelize(),120)}).observe(document.body,{childList:true,subtree:true});
+
 function renderViewer(){
   const v=$("#viewer");const [W,H]=arOf(S.project);
   v.style.setProperty("--ar",W/H);v.style.setProperty("--arr",W+" / "+H);
@@ -1741,7 +1779,7 @@ function renderInspector(force){
   ${s.canvaUrl&&/^https:\/\/([a-z0-9-]+\.)*canva\.com\//i.test(s.canvaUrl)?`<p style="margin:10px 0 0"><a class="lnk" href="${esc(s.canvaUrl)}" target="_blank" rel="noopener">Open Canva frame ↗</a></p>`:""}`;
   const prompts=`<div class="lbl">Image prompt</div><pre class="prompt">${esc(framePrompt(s))}</pre><div class="row"><button data-act="copyimg">Copy image prompt</button></div>
   <div class="lbl">Video prompt <span>for Flow / Veo</span></div><pre class="prompt" id="promptBox">${esc(videoPrompt(s))}</pre><div class="row"><button data-act="copyprompt">Copy video prompt</button></div>`;
-  el.innerHTML=`<div class="insHead"><b>Shot ${shotCode(s)}</b></div>`
+  applyTab();el.innerHTML=paneTabs()+`<div class="insHead"><b>Shot ${shotCode(s)}</b></div>`
    +((S.step||1)===3?igrp("frame","Frame",frameSrc(s)?"✓ in":"",frame)+igrp("prompts","Prompts","copy",prompts)+(fl.length?igrp("cont","Continuity",`<span class="warn">⚠ ${fl.length}</span>`,cont):"")
      :igrp("script","Script","",script)+igrp("camera","Camera",`${s.size} · ${s.lens}mm`,camera)+igrp("cont","Continuity",fl.length?`<span class="warn">⚠ ${fl.length}</span>`:"✓",cont))
    +`<div class="row" style="margin-top:12px"><button data-act="dup">Duplicate shot</button><button class="ghost danger" data-act="delshot">Delete shot</button></div>`;
@@ -1957,7 +1995,7 @@ document.addEventListener("click",e=>{
   const ft=e.target.closest("[data-filter]");if(ft){S.filter=ft.dataset.filter;renderHome();return}
   if(e.target.closest(".pdate")){const inp=e.target.closest(".pdate").querySelector("input");e.stopPropagation();try{inp.showPicker()}catch(_){inp.focus()}return}
   const open=e.target.closest("[data-open]");if(open){const p=(S.projects||[]).find(x=>x.id===open.dataset.open);openProject(open.dataset.open,p);return}
-  const clip=e.target.closest(".clip");if(clip&&!e.target.closest("[data-act]")){S.sel=clip.dataset.id;renderSB.noScroll=true;renderViewer();renderInspector();renderSB();renderSB.noScroll=false;return}
+  const clip=e.target.closest(".clip");if(clip&&!e.target.closest("[data-act]")){S.sel=clip.dataset.id;if(S.ptab==="film"){S.ptab="shot";applyTab();renderBrief()}renderSB.noScroll=true;renderViewer();renderInspector();renderSB();renderSB.noScroll=false;return}
   const ch=e.target.closest("[data-chip]");
   if(ch){const s=selShot();if(!s)return;const k=ch.dataset.chip;const v=k==="lens"?+ch.dataset.v:ch.dataset.v;saveShot(Object.assign({},s,{[k]:v}),300);renderViewer();renderInspector();renderSB();return}
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
