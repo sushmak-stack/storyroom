@@ -83,7 +83,8 @@ body.resizing iframe,body.resizing .viewer{pointer-events:none}
 #toolsBody{overflow:auto;padding:4px 16px 28px;flex:1}
 .tsec{border-bottom:1px solid var(--line);padding:14px 0}.tsec:last-child{border-bottom:0}
 .tsec h4{margin:0 0 9px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tbtns{display:flex;flex-direction:column;gap:6px}.tbtns button{text-align:left}
+.tbtns{display:flex;flex-direction:column;gap:6px}.tbtns button{text-align:left;white-space:normal;line-height:1.3;max-width:100%;overflow-wrap:break-word}
+#toolsBody *{min-width:0}#toolsBody select,#toolsBody .grid2{max-width:100%}#toolsBody .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .tcheck{display:flex;gap:9px;align-items:center;font-size:13px;padding:4px 0}.tcheck input{width:auto}
 .tools .banner{border:1px solid #3d3120;border-radius:8px}
 body.tipsOff .side .hint:not(.warn),body.tipsOff .stack .hint:not(.warn),body.tipsOff .stephead p,body.tipsOff .stepintro{display:none}
@@ -970,7 +971,7 @@ function renderTools(){const el=$("#toolsDyn");if(!el)return;const p=S.project;c
     <button data-act="export" ${has?"":"disabled"}>⇪ Export to Google Slides</button>
     ${p.deckUrl?`<button data-act="share">Share &amp; email deck</button>`:""}
     <button data-act="frames" ${has?"":"disabled"}>✦ Generate frames (${esc(GENS[genOf()].short)})</button>
-    ${S.sample?`<button data-act="qbsketch" ${empty?"":"disabled"}>✎ Pencil-sketch ${empty} empty frame${empty===1?"":"s"} with Claude · ~${rs(empty*EST.sketch)}</button>`:""}
+    ${S.sample?`<button data-act="qbsketch" ${empty?"":"disabled"}>${empty?`✎ Sketch ${empty} empty frame${empty===1?"":"s"} · ${rs(empty*EST.sketch)}`:"✎ No empty frames to sketch"}</button>`:""}
     <button data-act="shotlist" ${has?"":"disabled"}>Copy shot list</button>
     <button data-act="prompts" ${has?"":"disabled"}>Copy all video prompts</button>
     <button data-act="imgprompts" ${has?"":"disabled"}>Copy all image prompts</button></div></div>
