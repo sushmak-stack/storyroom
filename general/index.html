@@ -98,6 +98,12 @@ details.more>summary b{color:var(--text);font-weight:500}
 .qbgrid button.primary small{color:var(--onacc);opacity:.75}
 #qbLog{font:12px/1.8 var(--mono);margin-top:10px}#qbLog .ok{color:var(--ok)}
 .qbthumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.qbthumbs img{height:54px;border-radius:4px;border:1px solid var(--line);background:#f3f0e8}
+.hero.compact{margin:14px auto 8px;gap:8px;max-width:1240px;align-items:stretch}
+.hero.compact .heroBox{max-width:none;box-shadow:none;padding:6px 8px 6px 10px;display:flex;align-items:flex-start;gap:8px}
+.hero.compact .heroBox textarea{min-height:42px;height:42px;resize:none;padding:10px 6px;transition:height .15s}.hero.compact .heroBox textarea:focus,.hero.compact .heroBox textarea.filled{height:110px}
+.hero.compact .heroBar{flex:none;flex-wrap:nowrap;padding-top:2px}.hero.compact .heroBar .sp{display:none}.hero.compact .heroChips{justify-content:flex-start}.hero.compact .hchip{padding:5px 12px;font-size:12.5px}
+@media (max-width:760px){.hero.compact .heroBox{flex-direction:column;align-items:stretch}.hero.compact .heroBar{flex-wrap:wrap}}
+.pthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero{max-width:900px;margin:8px auto 34px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .heroPill{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 14px}
 .hero h1{margin:0;font:800 clamp(30px,4.6vw,54px)/1.04 var(--serif);letter-spacing:-.02em;text-wrap:balance}.hero h1 span{color:#8d929b}
@@ -115,6 +121,7 @@ details.more>summary b{color:var(--text);font-weight:500}
 .qcrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qcrow button{padding:5px 10px;font-size:12px}.qcok{font-size:12.5px;color:var(--ok);margin:6px 0 0}
 .toolsBtn .amt.plus::after{content:" " attr(data-plus);color:var(--gold)}
 #qbLog .cost{color:var(--muted)}
+.homeFoot{margin:40px 0 8px;text-align:center;font-size:12.5px;color:var(--muted)}
 .homeBtns{display:flex;gap:8px;flex-wrap:wrap}
 .tag.quick{color:var(--gold)}
 .brief,.inspector{overflow:auto;padding:4px 16px 20px;background:var(--panel);border-right:1px solid var(--line);min-height:0}
@@ -620,7 +627,7 @@ function continuityLine(s){const pv=prevShot(s);if(!pv)return "";const n=S.shots
 function continuityFlags(s){const f=[];const pv=prevShot(s);
   const prodOnly=["Macro","Insert","Extreme close-up"].includes(s.size);
   if(S.locs.length>1&&!shotLoc(s)&&!prodOnly)f.push("No location tagged. Pick where this shot happens so the set matches the location photo.");
-  if(S.cast.length>1&&!Array.isArray(s.cast)&&!(sceneOf(s)&&Array.isArray(sceneOf(s).cast))&&!prodOnly)f.push("Who's in this shot? Tag the models so faces and outfits stay consistent.");
+  if(S.cast.length>1&&((S.project||{}).mode!=="quick"||S.cast.some(m=>imgUrl(m.photo)))&&!Array.isArray(s.cast)&&!(sceneOf(s)&&Array.isArray(sceneOf(s).cast))&&!prodOnly)f.push("Who's in this shot? Tag the models so faces and outfits stay consistent.");
   if(pv&&shotLoc(s)&&shotLoc(pv)&&shotLoc(s)!==shotLoc(pv)&&!(s.cont||"").trim())f.push(`Location changes from shot ${shotCode(pv)}. If they move, say so in the continuity note.`);
   if(pv&&pv.size===s.size&&pv.angle===s.angle)f.push(`Jump cut: same size and angle as shot ${shotCode(pv)}. Change the size or angle by at least one step.`);
   if(pv&&(s.outfit||"").trim()&&(s.outfit||"").trim()!==(pv.outfit||"").trim()&&!(s.cont||"").trim())f.push(`Outfit changes from shot ${shotCode(pv)}. If it's intentional, say why in the continuity note.`);
@@ -753,6 +760,10 @@ let MCP=null;
 async function getMcp(){if(MCP)return MCP;try{if(window.claude&&claude.use)MCP=await claude.use("mcp")}catch(e){}return MCP}
 function pickId(p){if(!p)return null;if(typeof p==="string"){const m=p.match(/"id"\s*:\s*"([^"]+)"/);return m?m[1]:null}return p.id||(p.file&&p.file.id)||null}
 function hexRgb(h){h=h.replace("#","");return{red:parseInt(h.slice(0,2),16)/255,green:parseInt(h.slice(2,4),16)/255,blue:parseInt(h.slice(4,6),16)/255}}
+function makeThumb(src){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const [W,H]=arOf(S.project);const k=360/Math.max(W,H);const c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext("2d");x.fillStyle="#f3f0e8";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src})}
+function syncThumb(){const p=S.project;if(!p||!S.pid)return;const s=S.shots.find(x=>frameSrc(x));const sig=s?`${s.id}:${(s.image||"").length}:${(s.sketch||"").length}:${p.aspect||""}`:"";
+  if(sig===(p.thumbSig||"")||S.thumbBusy===sig)return;S.thumbBusy=sig;const pid=S.pid;
+  (s?makeThumb(frameSrc(s)):Promise.resolve("")).then(d=>{if(S.thumbBusy===sig)S.thumbBusy=null;if(S.pid!==pid||d==null)return;S.project=Object.assign({},S.project,{thumb:d||"",thumbSig:sig});saveProject(800)})}
 function frameJpeg(s){return new Promise(res=>{
   if(s.image&&/^data:image\/jpeg;base64,/.test(s.image))return res(s.image.split(",")[1]);
   const src=frameSrc(s);if(!src)return res(null);
@@ -922,12 +933,38 @@ function moveShot(dragId,targetId,before){
 
 /* ---------- rendering: home ---------- */
 function showView(v){$("#home").classList.toggle("hidden",v!=="home");$("#project").classList.toggle("hidden",v!=="project");$("#stepbar").classList.toggle("hidden",v!=="project")}
+/* ---------- feedback ---------- */
+const FEEDBACK_TO="__FEEDBACK_EMAIL__";
+const FB_OK=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(FEEDBACK_TO);
+function fbContext(){const p=S.project;const where=location.hostname?location.hostname+location.pathname:"Claude artifact";
+  return [`Page: Storyroom · all clients (${where})`,p?`Film: ${p.name||"Untitled"} · step ${S.step} (${STEPS[S.step].t})${S.shots.length?` · ${S.shots.length} shots`:""}`:"Screen: home",`Browser: ${navigator.userAgent.replace(/\s*\(KHTML.*$/,"").slice(0,120)}`,`Screen size: ${innerWidth}×${innerHeight}`,`Time: ${new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}`]}
+function fbDraft(){const ty=$("#fbType").value,msg=$("#fbMsg").value.trim(),nm=$("#fbName").value.trim(),ctx=$("#fbCtx").checked;
+  const first=msg.split("\n")[0].slice(0,70);
+  return{subject:`Storyroom ${ty.toLowerCase()}: ${first||"(no summary)"}`,body:`${msg}\n\n${nm?"From: "+nm+"\n":""}${ctx?"\n--\n"+fbContext().join("\n"):""}`}}
+async function feedbackModal(){openTools(false);const mcp=FB_OK?await getMcp():null;
+  openModal(`<h2>Send feedback or report an issue</h2><p class="muted small" style="margin:0 0 6px">${FB_OK?`Goes to Sushma at <b style="color:var(--text)">${esc(FEEDBACK_TO)}</b>.`:"The feedback address hasn't been set up yet."} Say what you were doing and what happened; a screenshot in the email helps.</p>
+  <div class="grid2"><div><div class="lbl">Type</div><select id="fbType"><option>Issue</option><option>Feedback</option><option>Idea</option></select></div><div><div class="lbl">Your name <span>optional</span></div><input id="fbName" placeholder="So Sushma can reply"></div></div>
+  <div class="lbl">Message</div><textarea id="fbMsg" rows="6" placeholder="e.g. On step 3 the Gemini paste went to the wrong shot after I deleted a scene."></textarea>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fbCtx" checked style="width:auto"> Include where I was (page, film name, step, browser) to help find the problem</label>
+  <p class="hint" id="fbCtxText" style="white-space:pre-line;font-family:var(--mono);font-size:11px">${esc(fbContext().join("\n"))}</p>
+  <div class="row">${mcp?`<button class="primary" id="fbSend">✉ Send from my Gmail</button>`:""}${FB_OK?`<a class="btnlink ${mcp?"":"primary"}" id="fbMail" href="#" target="_blank" rel="noopener">Open in my email app</a>`:""}<button id="fbCopy">Copy message</button></div>
+  <p class="hint" id="fbOut">${mcp?"Send from my Gmail sends it straight away from your account.":FB_OK?`If your email app doesn't open, copy the message and email it to ${esc(FEEDBACK_TO)}.`:""}</p>
+  <div class="row"><button data-close>Close</button></div>`);
+  const upd=()=>{const d=fbDraft();const m=$("#fbMail");if(m)m.href="mailto:"+FEEDBACK_TO+"?subject="+encodeURIComponent(d.subject)+"&body="+encodeURIComponent(d.body);$("#fbCtxText").classList.toggle("hidden",!$("#fbCtx").checked)};
+  ["fbType","fbMsg","fbName","fbCtx"].forEach(id=>{$("#"+id).addEventListener("input",upd);$("#"+id).addEventListener("change",upd)});upd();
+  const m=$("#fbMail");if(m)m.addEventListener("click",e=>{if(!$("#fbMsg").value.trim()){e.preventDefault();toast("Write a message first.");$("#fbMsg").focus()}});
+  $("#fbCopy").onclick=()=>{const d=fbDraft();copyText(`${FB_OK?"To: "+FEEDBACK_TO+"\n":""}Subject: ${d.subject}\n\n${d.body}`,"Message")};
+  if(mcp)$("#fbSend").onclick=async()=>{const d=fbDraft();if(!$("#fbMsg").value.trim()){toast("Write a message first.");$("#fbMsg").focus();return}
+    const b=$("#fbSend");b.disabled=true;b.innerHTML='<span class="spin"></span>Sending…';
+    try{await mcp.callTool("Gmail","send_message",{to:[FEEDBACK_TO],subject:d.subject,body:d.body},{cache:false});$("#fbOut").innerHTML=`<span style="color:var(--ok)">Sent to ${esc(FEEDBACK_TO)}. Thank you.</span>`;b.textContent="Sent ✓";toast("Feedback sent")}
+    catch(e){b.disabled=false;b.textContent="✉ Send from my Gmail";$("#fbOut").innerHTML=`<span style="color:var(--bad)">Didn't send: ${esc(mcpErrText(e))}</span> Use Open in my email app or Copy message instead.`}};
+  setTimeout(()=>$("#fbMsg").focus(),80)}
 /* ---------- tools drawer ---------- */
 function genHint(){const g=genOf();return g==="gemini"?"Free tier at gemini.google.com, with a daily image cap. Run one Gemini chat per film so faces stay consistent.":g==="pollinations"?"Free, no login. It can't use reference photos, so faces, products and locations won't match.":g==="canva"?"Canva's AI credits run out after a few images on a free plan.":"Attach the face, product and location photos there, then paste each prompt."}
 function openTools(on){const el=$("#tools");const o=on==null?!el.classList.contains("open"):!!on;if(o)renderTools();el.classList.toggle("open",o);$("#toolsBtn").setAttribute("aria-expanded",o?"true":"false");if(o)setTimeout(()=>{const f=el.querySelector("button,select,input");if(f)f.focus()},60)}
 function renderTools(){const el=$("#toolsDyn");if(!el)return;const p=S.project;const has=S.shots.length>0;const empty=S.shots.filter(x=>!frameSrc(x)).length;
   const tips=`<label class="tcheck"><input type="checkbox" data-tool="tips" ${S.tips?"checked":""}> Show tips and help text on screen</label>`;
-  if(!S.pid||!p){el.innerHTML=`<div class="tsec"><h4>Start</h4><div class="tbtns"><button data-act="new">+ Detailed film</button><button data-act="quick">⚡ Quick board</button></div></div><div class="tsec"><h4>Help</h4>${tips}</div>`;return}
+  if(!S.pid||!p){el.innerHTML=`<div class="tsec"><h4>Start</h4><div class="tbtns"><button data-act="new">+ Detailed film</button><button data-act="quick">⚡ Quick board</button></div></div><div class="tsec"><h4>Help</h4>${tips}${FB_OK?`<div class="tbtns" style="margin-top:8px"><button data-act="feedback">✉ Send feedback or report an issue</button></div>`:""}</div>`;return}
   el.innerHTML=`<div class="tsec"><h4>Actions</h4><div class="tbtns">
     <button data-act="present" ${has?"":"disabled"}>▶ Play animatic</button>
     <button data-act="export" ${has?"":"disabled"}>⇪ Export to Google Slides</button>
@@ -940,6 +977,7 @@ function renderTools(){const el=$("#toolsDyn");if(!el)return;const p=S.project;c
   <div class="tsec"><h4>Frame generator</h4><select data-p="gen" aria-label="Frame generator">${Object.keys(GENS).map(k=>`<option value="${k}" ${k===genOf()?"selected":""}>${GENS[k].label}</option>`).join("")}</select><p class="hint">${genHint()} Cast and location images use the same generator.</p></div>
   <div class="tsec"><h4>Board type &amp; frame style</h4><div class="grid2"><select data-p="kind" aria-label="Board type"><option value="">Not set</option>${Object.keys(BOARD_KINDS).map(k=>`<option value="${k}" ${k===p.kind?"selected":""}>${esc(BOARD_KINDS[k].label)}</option>`).join("")}</select><select data-p="frameStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(p.frameStyle||"photoreal")?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select></div><p class="hint">The style goes into every Gemini prompt and Claude sketch. Photoreal sketches fall back to pencil.</p></div>
   <div class="tsec"><h4>View</h4><label class="tcheck"><input type="checkbox" data-tool="guides" ${S.guides?"checked":""}> Rule-of-thirds grid on the frame</label><label class="tcheck"><input type="checkbox" data-tool="overlay" ${S.overlay?"checked":""}> Camera-move arrows on the frame</label>${tips}</div>
+  ${FB_OK?`<div class="tsec"><h4>Help</h4><div class="tbtns"><button data-act="feedback">✉ Send feedback or report an issue</button></div></div>`:""}
   <div class="tsec"><h4>Film</h4><div class="tbtns">${p.mode==="quick"?`<button data-step="1">Go deeper: add cast, products &amp; locations</button>`:""}<button class="ghost danger" data-act="delproj">${S.confirmDel?"Click again to delete this film":"Delete film"}</button></div></div>`}
 /* ---------- steps ---------- */
 const STEPS=[null,{t:"Setup",d:"Film, cast, products, locations"},{t:"Shot briefs",d:"Script, scenes, camera"},{t:"Frames",d:"Generate every shot"},{t:"Export",d:"Approve and build the deck"}];
@@ -986,15 +1024,17 @@ function renderHome(){
     const ctabs=["All",...cl].concat(ps.some(p=>!clientOf(p))?["(No client)"]:[]);
     body=`<div class="ftabs"><span class="muted small" style="align-self:center;margin-right:4px">Client</span>${ctabs.map(x=>`<button class="chip ${x===F?"on":""}" data-filter="${esc(x)}">${esc(x)}</button>`).join("")}</div>`
      +(prods.length>1?`<div class="ftabs" style="margin-top:-8px"><span class="muted small" style="align-self:center;margin-right:4px">Product</span>${["All",...prods].map(x=>`<button class="chip ${x===PF?"on":""}" data-pfilter="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:"")
-     +(shown.length?`<div class="grid">${shown.map(p=>{const c=clientOf(p);const ini=(c||p.name||"SR").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb"><span class="ar">${esc(p.aspect||"16:9")}</span><span class="ini">${esc(ini)}</span></div><div class="pmeta"><span class="tag ${p.mode==="quick"?"quick":""}">${p.mode==="quick"?"⚡ Quick · ":""}${esc([c||"No client",sellOf(p)].filter(Boolean).join(" · "))}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)}${p.deadline?" · due "+esc(p.deadline):""} · ${esc(ago(p.updatedAt))}</span></div></div>`}).join("")}</div>`:`<div class="empty">Nothing here yet.</div>`)}
+     +(shown.length?`<div class="grid">${shown.map(p=>{const c=clientOf(p);const ini=(c||p.name||"SR").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();return`<div class="pcard" data-open="${esc(p.id)}"><div class="pthumb">${/^data:image\/(jpeg|png);base64,/.test(String(p.thumb||""))?`<img alt="" src="${esc(p.thumb)}">`:`<span class="ini">${esc(ini)}</span>`}<span class="ar">${esc(p.aspect||"16:9")}</span></div><div class="pmeta"><span class="tag ${p.mode==="quick"?"quick":""}">${p.mode==="quick"?"⚡ Quick · ":""}${esc([c||"No client",sellOf(p)].filter(Boolean).join(" · "))}</span><b>${esc(p.name||"Untitled")}</b><span>${p.shotCount||0} shots · ${fmtTime(p.runtime)}${p.deadline?" · due "+esc(p.deadline):""} · ${esc(ago(p.updatedAt))}</span></div></div>`}).join("")}</div>`:`<div class="empty">Nothing here yet.</div>`)}
   const hk=S.heroKind||"commercial";const K=BOARD_KINDS[hk];const hs=S.heroStyle||K.style;const ha=S.heroAspect||K.aspect;
-  const hero=`<section class="hero"><span class="heroPill">Storyboards from a script</span><h1>Storyboard every scene,<br><span>shot by shot.</span></h1>
-  <p class="heroSub">Paste a script or describe the action. Storyroom plans the coverage and sketches a frame for each shot in the style you pick.</p>
-  <div class="heroBox"><textarea id="heroIn" rows="3" aria-label="Script or scene description" placeholder="${esc(K.ph)}">${esc(S.heroText||"")}</textarea>
+  const compact=!!(ps&&ps.length);
+  const hero=`<section class="hero ${compact?"compact":""}">${compact?"":`<span class="heroPill">Storyboards from a script</span><h1>Storyboard every scene,<br><span>shot by shot.</span></h1>
+  <p class="heroSub">Paste a script or describe the action. Storyroom plans the coverage and sketches a frame for each shot in the style you pick.</p>`}
+  <div class="heroBox"><textarea id="heroIn" rows="${compact?1:3}" aria-label="Script or scene description" placeholder="${esc(compact?"New board: paste a script or describe a scene, then press Enter":K.ph)}">${esc(S.heroText||"")}</textarea>
   <div class="heroBar"><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===hs?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===ha?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file, pull from Drive, add a client">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
   <div class="heroChips" role="group" aria-label="Board type">${Object.keys(BOARD_KINDS).map(k=>`<button class="hchip ${k===hk?"on":""}" data-hkind="${k}" aria-pressed="${k===hk}">${esc(BOARD_KINDS[k].label)}</button>`).join("")}</div></section>`;
-  $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards</h2></div>${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out. No cast or location setup.">⚡ Quick board</button><button class="primary" data-act="new" title="Full four steps with cast, products and locations">+ Detailed film</button></div>`:""}</div>${body}`;
-  const hi=$("#heroIn");if(hi){hi.oninput=e=>{S.heroText=e.target.value};hi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();heroGo()}}}
+  $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards${ps&&ps.length?` <span class="muted" style="font:500 14px var(--sans,inherit)">${ps.length}</span>`:""}</h2></div>${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out. No cast or location setup.">⚡ Quick board</button><button class="primary" data-act="new" title="Full four steps with cast, products and locations">+ Detailed film</button></div>`:""}</div>${body}`;
+  if(FB_OK)$("#home").insertAdjacentHTML("beforeend",`<footer class="homeFoot">Feedback or an issue? <a class="lnk" href="#" data-act="feedback">Tell Sushma</a>${FB_OK?" · "+esc(FEEDBACK_TO):""}</footer>`);
+  const hi=$("#heroIn");if(hi){hi.classList.toggle("filled",!!hi.value);hi.oninput=e=>{S.heroText=e.target.value;hi.classList.toggle("filled",!!hi.value)};hi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();heroGo()}}}
   $("#heroStyle").onchange=e=>{S.heroStyle=e.target.value};$("#heroAspect").onchange=e=>{S.heroAspect=e.target.value};$("#heroGo").onclick=heroGo;
 }
 function clientOpts(cur){const l=clientList();if(cur&&!l.includes(cur))l.unshift(cur);return `<option value="">Choose client</option>`+l.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(c)}</option>`).join("")+`<option value="__new">+ New client…</option>`}
@@ -1285,7 +1325,7 @@ function renderInspector(force){
 }
 function thumb(s){const src=frameSrc(s);return src?`<img alt="" src="${src}" draggable="false">`:""}
 function renderSB(){
-  if(S.pid)renderSteps();
+  if(S.pid){renderSteps();syncThumb()}
   const el=$("#sb");if(!S.pid){el.innerHTML="";return}
   const sel=selShot();const si=sel?S.shots.indexOf(sel):-1;
   let t=0;
@@ -1476,7 +1516,7 @@ async function quickCreate(){
 async function quickStart(o){const txt=o.txt;const K=BOARD_KINDS[o.kind]||BOARD_KINDS.commercial;
   const firstLine=txt.split("\n").map(x=>x.trim()).find(x=>x&&!/\t|\|/.test(x))||"";
   const name=o.name||(firstLine.length<=60?firstLine:firstLine.slice(0,48).replace(/\s+\S*$/,"")+"…")||[o.client,K.label].filter(Boolean).join(" · ")||"Quick board";
-  const p={name,client:o.client||"",product:"",aspect:o.aspect||K.aspect,kind:o.kind||"commercial",frameStyle:o.style||K.style,approver:"",deadline:"",rtMin:o.kind==="drama"?45:15,rtMax:o.kind==="drama"?120:60,brief:txt.slice(0,20000),style:DEFAULT_STYLE,cast:"",bg:"",props:"",light:"",place:"",mode:"quick",createdAt:Date.now(),updatedAt:Date.now(),shotCount:0,runtime:0};
+  const p={name,autoName:!o.name,client:o.client||"",product:"",aspect:o.aspect||K.aspect,kind:o.kind||"commercial",frameStyle:o.style||K.style,approver:"",deadline:"",rtMin:o.kind==="drama"?45:15,rtMax:o.kind==="drama"?120:60,brief:txt.slice(0,20000),style:DEFAULT_STYLE,cast:"",bg:"",props:"",light:"",place:"",mode:"quick",createdAt:Date.now(),updatedAt:Date.now(),shotCount:0,runtime:0};
   const pid=uid();
   const ok=await Store.putProject(pid,p);if(!ok){toast("Couldn't create the board.");return}
   rememberStep(pid,3);openProject(pid,Object.assign({id:pid},p));
@@ -1487,13 +1527,13 @@ async function quickBuild(pid,txt,doSketch){
   S.qbStop=false;
   openModal(`<h2>⚡ Making the board</h2><p class="muted small" style="margin:0">Keep this tab open. You can stop at any time and keep what's done.</p><div id="qbLog"></div><div class="qbthumbs" id="qbThumbs"></div><div class="row"><button id="qbStop">Stop here</button></div>`);
   $("#qbStop").onclick=()=>{S.qbStop=true;$("#qbStop").disabled=true;$("#qbStop").textContent="Stopping after this frame…"};
-  let list=[],cast=[],setting="",tod="",product="";
+  let list=[],cast=[],setting="",tod="",product="",title="";
   const tbl=parseTable(txt);
   if(S.sample&&canSpend("imp")){
     qbLog('<span class="spin"></span>Reading the script…');
-    const K=kindOf()||BOARD_KINDS.commercial;const Q=`Plan a storyboard shot list for the ${filmFor()} from the text below. Board type: ${K.label}. ${K.plan}\n${ctx()}\n\nRules: if the text is a script, keep every dialogue, VO and super line word for word (never rewrite or invent copy, prices, offers, claims or numbers) with one shot per visual beat or table row, in order. If it is a description, plan the coverage yourself: establish with a wide, then mediums and close-ups, cutting on action, and leave dialogue and supers empty unless the text gives them. Choose a camera for each shot that tells the story and shows the product clearly. Use durations from the script if given, otherwise 2-5 seconds.\nAlso list the on-screen characters (max 4) with a short visual look and outfit taken from or consistent with the script (never a real celebrity), the main setting, the time of day if stated, and what's being sold.\nReturn JSON only: {"product":"...","setting":"...","tod":"...","cast":[{"name":"...","look":"...","dress":"..."}],"shots":[{"action":..., "dlg":"spoken line or empty", "vo":"super or empty", ${SPEC_BASE}}]}\n\nSCRIPT:\n${txt.slice(0,20000)}`;
+    const K=kindOf()||BOARD_KINDS.commercial;const Q=`Plan a storyboard shot list for the ${filmFor()} from the text below. Board type: ${K.label}. ${K.plan}\n${ctx()}\n\nRules: if the text is a script, keep every dialogue, VO and super line word for word (never rewrite or invent copy, prices, offers, claims or numbers) with one shot per visual beat or table row, in order. If it is a description, plan the coverage yourself: establish with a wide, then mediums and close-ups, cutting on action, and leave dialogue and supers empty unless the text gives them. Choose a camera for each shot that tells the story and shows the product clearly. Use durations from the script if given, otherwise 2-5 seconds.\nAlso list the on-screen characters (max 4) with a short visual look and outfit taken from or consistent with the script (never a real celebrity), the main setting, the time of day if stated, and what's being sold.\nReturn JSON only: {"title":"a 2-5 word working title for this film, no quotes, no client name","product":"...","setting":"...","tod":"...","cast":[{"name":"...","look":"...","dress":"..."}],"shots":[{"action":..., "dlg":"spoken line or empty", "vo":"super or empty", ${SPEC_BASE}}]}\n\nSCRIPT:\n${txt.slice(0,20000)}`;
     try{const r=await askJSON(Q);meter("imp",Q,LAST_OUT,0,"quick board");
-      list=((r&&r.shots)||[]).map(x=>normShot(Object.assign({},x,{dlg:String(x.dlg||"")})));cast=((r&&r.cast)||[]).slice(0,4);setting=String((r&&r.setting)||"").slice(0,160);tod=String((r&&r.tod)||"");product=String((r&&r.product)||"").slice(0,60);
+      list=((r&&r.shots)||[]).map(x=>normShot(Object.assign({},x,{dlg:String(x.dlg||"")})));cast=((r&&r.cast)||[]).slice(0,4);setting=String((r&&r.setting)||"").slice(0,160);tod=String((r&&r.tod)||"");product=String((r&&r.product)||"").slice(0,60);title=String((r&&r.title)||"").replace(/["“”]/g,"").replace(/\s+/g," ").trim().slice(0,60);
     }catch(e){if(S.pid!==pid)return;qbLog("Claude couldn't read it, so the script is split as written.")}
     const b=$("#qbLog .spin");if(b)b.parentElement.remove();
   }
@@ -1503,7 +1543,7 @@ async function quickBuild(pid,txt,doSketch){
   let o=0;for(const x of list.slice(0,40)){o+=1;const s=Object.assign(blankShot(o),x);S.shots.push(s);await Store.putShot(pid,s.id,s)}
   let no=0;for(const c of cast){no+=1;const id=uid();const m={no,name:String(c.name||"").slice(0,40),look:String(c.look||"").slice(0,200),dress:String(c.dress||"").slice(0,80),dressColor:"",dressNote:"",hair:"",photo:"",createdAt:Date.now()};S.cast.push(Object.assign({id},m));await Store.putCast(pid,id,m)}
   const todPick=TODS.find(x=>tod&&x.toLowerCase().startsWith(tod.toLowerCase().split(/[ ,]/)[0]))||"";
-  S.project=Object.assign({},S.project,{setLoc:setting,tod:todPick,product:sellOf()||product,shotCount:S.shots.length,runtime:runtime()});saveProject(0);
+  S.project=Object.assign({},S.project,{setLoc:setting,tod:todPick,product:sellOf()||product,shotCount:S.shots.length,runtime:runtime()},S.project.autoName&&title?{name:title,autoName:false}:{});saveProject(0);renderTop();
   S.sel=S.shots[0]&&S.shots[0].id;renderProject();
   qbLog(`<span class="ok">✓</span> ${S.shots.length} shots · ${fmtTime(runtime())}${cast.length?` · ${cast.length} character${cast.length>1?"s":""}`:""}${setting?" · "+esc(setting):""}`);
   if(doSketch&&S.sample)await quickSketch(pid);
@@ -1704,6 +1744,7 @@ document.addEventListener("click",e=>{
     case"quick":openTools(false);quickModal();break;
     case"tools":e.preventDefault();if(!$("#modal").classList.contains("hidden")&&b.closest("#modal"))closeModal();openTools();break;
     case"closetools":openTools(false);break;
+    case"feedback":e.preventDefault();feedbackModal();break;
     case"qbsketch":openTools(false);if(!S.sample)break;S.qbStop=false;openModal(`<h2>✎ Sketching empty frames</h2><div id="qbLog"></div><div class="qbthumbs" id="qbThumbs"></div><div class="row"><button id="qbStop">Stop here</button><button data-close>Close</button></div>`);$("#qbStop").onclick=()=>{S.qbStop=true;$("#qbStop").disabled=true};quickSketch(S.pid);break;
     case"imgprompts":{const tx=S.shots.map(s=>`Shot ${shotCode(s)}\n${framePrompt(s)}`).join("\n\n");copyText(tx,"All image prompts");break}
     case"break":breakBrief();break;
