@@ -471,11 +471,10 @@ button:not(.rz):not(.lnkbtn):not(.ptabs button),select,input:not([type=checkbox]
 .pillRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 .pill2{padding:7px 14px;min-height:0;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
 .pill2.on{background:var(--gold);border-color:var(--gold);color:#1b1112;font-weight:600}
-.setupGrid{max-width:1040px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.setupGrid{max-width:1040px;display:flex;flex-direction:column;gap:12px}
 .setupGrid>.grp.wide{grid-column:1/-1}
 .pagehead{max-width:1040px}
 .stepFoot{max-width:1040px}
-@media (max-width:820px){.setupGrid{grid-template-columns:1fr}}
 @media (min-width:0){
   /* rail applies at every width, so it shows in narrow panes too */
   #app{display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
@@ -499,6 +498,8 @@ button:not(.rz):not(.lnkbtn):not(.ptabs button),select,input:not([type=checkbox]
   #steps .nav2 button.primary{order:-1}
 }
 @media (max-width:560px){#app{grid-template-columns:128px minmax(0,1fr)}#steps .st b{font-size:12px}#steps .st small{font-size:9px}}
+.heroMini textarea{flex:1 1 100%}
+.heroMini .heroGo{margin-left:auto}
 </style>
 </head>
 <body>
@@ -1315,7 +1316,8 @@ function renderBrief(){
   <div class="lbl">Film name</div><input data-p="name" value="${esc(p.name)}">
   <div class="grid2"><div><div class="lbl">Product line</div><select data-p="product">${opts(PRODUCTS,p.product||"Gold")}</select></div><div><div class="lbl">Format</div><select data-p="aspect">${opts(Object.keys(ASPECTS),p.aspect||"16:9")}</select></div></div>
   ${(p.kind||"bau")==="bau"?`<div class="lbl">Row label</div><input data-p="row" value="${esc(p.row)}" placeholder="Gold Row 1">`:`<div class="lbl">Festival</div><input data-p="festival" value="${esc(p.festival)}"><div class="grid2"><div><div class="lbl"><span>Date</span><span class="warn">⚑ Yogesh</span></div><input type="date" data-p="festDate" value="${esc(p.festDate)}"></div><div><div class="lbl">Tier</div><select data-p="tier">${Object.keys(TIERS).map(t=>`<option value="${t}" ${String(t)===String(p.tier)?"selected":""}>Tier ${t}</option>`).join("")}</select></div></div>`}`;
-  const script=`<div class="row" style="margin-top:4px"><button data-act="importScript" style="flex:1">⇩ Paste PRISM script</button></div>
+  const script=`<div class="lbl">Language of the film</div><div class="pillRow" role="group" aria-label="Language">${FILM_LANGS.map(l=>`<button type="button" class="pill2 ${(p.lang||"Tamil")===l?"on":""}" data-plang="${l}" aria-pressed="${(p.lang||"Tamil")===l}">${l}</button>`).join("")}</div>
+  <div class="row" style="margin-top:4px"><button data-act="importScript" style="flex:1">⇩ Paste PRISM script</button></div>
   <div class="lbl">Brief / script</div><textarea data-p="brief" rows="7" placeholder="Paste the brief, script or call notes">${esc(p.brief)}</textarea>
   ${S.sample?`<button class="primary" style="width:100%;margin-top:8px" data-act="break" ${S.busy.brk||overBudget()?"disabled":""}>${S.busy.brk?'<span class="spin"></span>Breaking into shots…':"✦ Break brief into shots"+estLabel("brk",(p.brief||"").length+2500)}</button><p class="hint">Adds shots after the last one. Nothing is overwritten.</p>`:`<p class="hint">Claude features are off in this view, so add shots by hand or paste a PRISM script.</p>`}`;
   const scs=scenes();const curSc=sceneOf(selShot());
