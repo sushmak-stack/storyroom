@@ -356,6 +356,21 @@ a.lnk{color:var(--gold)}
 #stepbar>button:not(.st){width:100%}
 #stepbar>button.primary{order:10;margin-top:8px}#stepbar>button:not(.st):not(.primary){order:11}
 @media (max-width:560px){#app{grid-template-columns:128px minmax(0,1fr)}#stepbar .st b{font-size:12px}#stepbar .st small{font-size:9px}}
+/* ---- left panel tabs + rail home button (from GRT) ---- */
+.ptabs{position:sticky;top:0;z-index:3;display:flex;gap:4px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ptabs button{flex:1;padding:7px 10px;font-size:13px;font-weight:600;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--muted)}
+.ptabs button.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.ptabs .wbadge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--acc);color:var(--onacc);font:700 11px var(--mono);line-height:18px}
+.ptabs:empty{display:none}
+.project.tabShot .side>.brief{display:none}.project.tabFilm .side>.inspector{display:none}
+.project.tabShot .side>.inspector .insHead,.project.tabShot .side>.inspector>.insHead{display:none}
+#stepbar .shome button{width:100%;text-align:left}#stepbar .shome{margin:0 0 6px}
+#stepbar .prog{height:3px;margin:8px 0 4px;border-radius:2px}
+/* home prompt box: roomy textarea, no resize handle, options below */
+.hero.compact .heroBox{flex-direction:column;align-items:stretch;gap:6px}
+.hero.compact .heroBox textarea,.hero.compact .heroBox textarea:focus,.hero.compact .heroBox textarea.filled{height:104px;min-height:104px;resize:none;padding:10px 8px}
+.hero.compact .heroBar{flex-wrap:wrap;padding-top:0}.hero.compact .heroBar .sp{display:block}
+.heroBox textarea{resize:none}
 </style>
 </head>
 <body>
@@ -369,7 +384,7 @@ a.lnk{color:var(--gold)}
   <nav id="stepbar" class="stepbar hidden" aria-label="Film steps"></nav>
   <main id="home" class="home"></main>
   <main id="project" class="project hidden">
-    <div class="side" id="side"><aside class="brief" id="briefPane"></aside><aside class="inspector" id="inspector"></aside></div>
+    <div class="side" id="side"><div id="paneTabs"></div><aside class="brief" id="briefPane"></aside><aside class="inspector" id="inspector"></aside></div>
     <section class="stage">
       <div class="viewerWrap"><div class="viewer" id="viewer"></div></div>
       <div class="vnav" id="vnav"></div>
@@ -1035,9 +1050,9 @@ function stepInfo(){const N=S.shots.length,fr=S.shots.filter(x=>frameSrc(x)).len
     {s:N?`${fr} of ${N} frames`:"Needs shots",done:N>0&&fr===N},
     {s:p.deckUrl?`Deck built ${ago(p.deckAt)}`:N?`${ap} of ${N} approved`:"Not yet",done:!!p.deckUrl}]}
 function renderSteps(){const el=$("#stepbar");if(!el||!S.pid)return;const inf=stepInfo();const st=S.step;
-  el.innerHTML=[1,2,3,4].map(n=>`${n>1?'<span class="sep"></span>':""}<button class="st ${n===st?"on":""} ${inf[n].done&&n!==st?"done":""}" data-step="${n}" ${n===st?'aria-current="step"':""}><span class="n">${inf[n].done&&n!==st?"✓":n}</span><span><b>${STEPS[n].t}</b><small>${esc(inf[n].s)}</small></span></button>`).join("")
-   +`<span class="sp"></span>${st>1?`<button data-step="${st-1}">← Back</button>`:""}${st<4?`<button class="primary" data-step="${st+1}">Next: ${STEPS[st+1].t} →</button>`:""}`;
-  $("#project").classList.toggle("s1",st===1);$("#project").classList.toggle("s4",st===4)}
+  el.innerHTML=`<div class="shome"><button class="ghost" data-act="home" title="All storyboards">← Storyboards</button></div>`+[1,2,3,4].map(n=>`${n>1?'<span class="sep"></span>':""}<button class="st ${n===st?"on":""} ${inf[n].done&&n!==st?"done":""}" data-step="${n}" ${n===st?'aria-current="step"':""}><span class="n">${inf[n].done&&n!==st?"✓":n}</span><span><b>${STEPS[n].t}</b><small>${esc(inf[n].s)}</small></span></button>`).join("")
+   +`<span class="sp"></span><div class="prog" aria-hidden="true"><i style="width:${Math.round([1,2,3,4].filter(n=>inf[n].done).length/4*100)}%"></i></div>${st>1?`<button data-step="${st-1}">← Back</button>`:""}${st<4?`<button class="primary" data-step="${st+1}">Next: ${STEPS[st+1].t} →</button>`:""}`;
+  $("#project").classList.toggle("s1",st===1);$("#project").classList.toggle("s4",st===4);applyTab()}
 function stepNav(){const st=S.step;return `<div class="row stepnav">${st>1?`<button data-step="${st-1}">← ${STEPS[st-1].t}</button>`:""}${st<4?`<button class="primary" data-step="${st+1}">Next: ${st+1} · ${STEPS[st+1].t} →</button>`:""}</div>`}
 function exportPage(){const p=S.project||{};const N=S.shots.length;const fr=S.shots.filter(x=>frameSrc(x)).length;const ap=S.shots.filter(x=>x.status==="approved").length;const qc=S.shots.filter(needsQC).length;const cf=S.shots.filter(x=>continuityFlags(x).length).length;const rt=runtime();const [a,b]=rtTarget();const rtOk=N>0&&rt>=a&&rt<=b;const [W,H]=arOf(p);
   const row=(ok,txt,fix,lbl)=>`<div class="chkrow ${ok?"ok":"no"}"><span>${ok?"✓":"⚠"}</span><span class="t">${txt}</span>${!ok&&fix?`<button class="ghost" data-step="${fix}">${lbl||"Fix in step "+fix}</button>`:""}</div>`;
@@ -1073,7 +1088,7 @@ function renderHome(){
   const hero=`<section class="hero ${compact?"compact":""}">${compact?"":`<span class="heroPill">Storyboards from a script</span><h1>Storyboard every scene,<br><span>shot by shot.</span></h1>
   <p class="heroSub">Paste a script or describe the action. Storyroom plans the coverage and sketches a frame for each shot in the style you pick.</p>`}
   <div class="heroBox"><textarea id="heroIn" rows="${compact?1:3}" aria-label="Script or scene description" placeholder="${esc(compact?"New board: paste a script or describe a scene, then press Enter":K.ph)}">${esc(S.heroText||"")}</textarea>
-  <div class="heroBar"><select id="heroLang" aria-label="Film language">${FILM_LANGS.map(l=>`<option ${l===(S.heroLang||FILM_LANGS[0])?"selected":""}>${l}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===hs?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===ha?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file, pull from Drive, add a client">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
+  <div class="heroBar"><select id="heroLang" aria-label="Film language">${FILM_LANGS.map(l=>`<option value="${l}" ${l===(S.heroLang||FILM_LANGS[0])?"selected":""}>${l===FILM_LANGS[0]?"Language":l}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===hs?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===ha?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file, pull from Drive, add a client">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
   <div class="heroChips" role="group" aria-label="Board type">${Object.keys(BOARD_KINDS).map(k=>`<button class="hchip ${k===hk?"on":""}" data-hkind="${k}" aria-pressed="${k===hk}">${esc(BOARD_KINDS[k].label)}</button>`).join("")}</div></section>`;
   $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards${ps&&ps.length?` <span class="muted" style="font:500 14px var(--sans,inherit)">${ps.length}</span>`:""}</h2></div>${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out. No cast or location setup.">⚡ Quick board</button><button class="primary" data-act="new" title="Full four steps with cast, products and locations">+ Detailed film</button></div>`:""}</div>${body}`;
   if(FB_OK)$("#home").insertAdjacentHTML("beforeend",`<footer class="homeFoot">Feedback or an issue? <a class="lnk" href="#" data-act="feedback">Tell Sushma</a>${FB_OK?" · "+esc(FEEDBACK_TO):""}</footer>`);
@@ -1147,6 +1162,10 @@ function goHome(){
   try{history.replaceState(null,"","#")}catch(e){}
   renderHome();
 }
+function paneTabs(){const k=S.step||1;const el=$("#paneTabs");if(!el)return;if(k!==2&&k!==3){el.innerHTML="";return}const t=S.ptab||"shot";const s=selShot();let w=0;try{w=stepMissing(k).length}catch(e){}
+  el.innerHTML=`<div class="ptabs" role="tablist" aria-label="Left panel"><button role="tab" class="${t==="shot"?"on":""}" aria-selected="${t==="shot"}" data-ptab="shot">${s?"Shot "+shotCode(s):"Shot"}</button><button role="tab" class="${t==="film"?"on":""}" aria-selected="${t==="film"}" data-ptab="film">${k===2?"Script &amp; scenes":`Generator · ${S.shots.filter(x=>frameSrc(x)).length}/${S.shots.length}`}${w?` <span class="wbadge" title="${w} to check">${w}</span>`:""}</button></div>`}
+function applyTab(){const pj=$("#project");if(!pj)return;const k=S.step||1;const on=k===2||k===3;pj.classList.toggle("tabShot",on&&(S.ptab||"shot")==="shot");pj.classList.toggle("tabFilm",on&&S.ptab==="film");paneTabs()}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ptab]");if(!t)return;S.ptab=t.dataset.ptab;applyTab();renderBrief();renderInspector()});
 function renderProject(){renderSteps();renderTop();renderBrief();renderViewer();renderInspector();renderSB();renderMeter()}
 function renderTop(){
   if(!S.pid)return;
@@ -1178,7 +1197,7 @@ function renderBrief(){
   const film=`<div class="lbl">Film name</div><input data-p="name" value="${esc(p.name)}">
   <div class="lbl">Client</div>${S.newClient||!clientList().length?`<input data-p="client" value="${esc(p.client)}" placeholder="Client name">${clientList().length?`<p class="hint"><a class="lnk" href="#" data-act="pickclient">Pick from the client list</a></p>`:""}`:`<select data-pclient>${clientOpts(clientOf())}</select>`}
   <div class="lbl">What we're selling</div><input data-p="product" value="${esc(p.product)}" placeholder="e.g. 2BHK homes, running shoe">
-  <div class="lbl">Language of the film</div><div class="pillRow" role="group" aria-label="Language">${FILM_LANGS.map(l=>`<button type="button" class="pill2 ${(p.lang||FILM_LANGS[0])===l?"on":""}" data-plang="${l}" aria-pressed="${(p.lang||FILM_LANGS[0])===l}">${l}</button>`).join("")}</div>
+  <div class="lbl">Language of the film</div><div class="pillRow" role="group" aria-label="Language">${FILM_LANGS.map(l=>`<button type="button" class="pill2 ${(p.lang||FILM_LANGS[0])===l?"on":""}" data-plang="${l}" aria-pressed="${(p.lang||FILM_LANGS[0])===l}">${l===FILM_LANGS[0]?"Auto":l}</button>`).join("")}</div>
   <div class="grid2"><div><div class="lbl">Format</div><select data-p="aspect">${opts(Object.keys(ASPECTS),p.aspect||"16:9")}</select></div><div><div class="lbl">Approver</div><input data-p="approver" value="${esc(p.approver)}" placeholder="Who signs off"></div></div>
   <div class="grid2"><div><div class="lbl">Deadline</div><input type="date" data-p="deadline" value="${esc(p.deadline)}"></div><div><div class="lbl">Runtime target (s)</div><div style="display:flex;gap:6px;align-items:center"><input type="number" min="1" max="600" data-p="rtMin" value="${rA}" aria-label="Minimum seconds"><span class="muted">–</span><input type="number" min="1" max="600" data-p="rtMax" value="${rB}" aria-label="Maximum seconds"></div></div></div>`;
   const script=`<div class="row" style="margin-top:4px"><button data-act="importScript" style="flex:1">⇩ Paste script (table or text)</button></div>
@@ -1333,7 +1352,7 @@ const LENS_NOTE={16:"ultra-wide",24:"wide",35:"natural",50:"standard",85:"portra
 const IGRP_DEF={cont:()=>{const s=selShot();return !!(s&&continuityFlags(s).length)},camera:()=>false};
 function igrp(key,title,note,body){const o=key in S.igrp?S.igrp[key]:(IGRP_DEF[key]?IGRP_DEF[key]():false);return `<details class="grp" data-igrp="${key}" ${o?"open":""}><summary><span class="t">${title}</span>${note?`<span class="n">${note}</span>`:""}</summary><div class="body">${body}</div></details>`}
 function renderInspector(force){
-  const el=$("#inspector");const s=selShot();
+  const el=$("#inspector");const s=selShot();paneTabs();
   if(S.step===1||S.step===4){el.innerHTML="";return}
   if(!s){el.innerHTML=`<p class="muted" style="padding-top:14px">${S.step===3?"Add shots in step 2 first.":"Select a shot in the Scenebuilder to set its camera and continuity."}</p>`;return}
   const i=S.shots.indexOf(s);const busy=!!S.busy[s.id];const fl=continuityFlags(s);const ms=castOf(s);
@@ -1776,7 +1795,7 @@ document.addEventListener("click",e=>{
   const ft=e.target.closest("[data-filter]");if(ft){S.filter=ft.dataset.filter;S.pfilter="All";renderHome();return}
   const pf=e.target.closest("[data-pfilter]");if(pf){S.pfilter=pf.dataset.pfilter;renderHome();return}
   const open=e.target.closest("[data-open]");if(open){const p=(S.projects||[]).find(x=>x.id===open.dataset.open);openProject(open.dataset.open,p);return}
-  const clip=e.target.closest(".clip");if(clip&&!e.target.closest("[data-act]")){S.sel=clip.dataset.id;renderSB.noScroll=true;renderViewer();renderInspector();renderSB();renderSB.noScroll=false;return}
+  const clip=e.target.closest(".clip");if(clip&&!e.target.closest("[data-act]")){S.sel=clip.dataset.id;if(S.ptab==="film"){S.ptab="shot";applyTab();renderBrief()}renderSB.noScroll=true;renderViewer();renderInspector();renderSB();renderSB.noScroll=false;return}
   const ch=e.target.closest("[data-chip]");
   if(ch){const s=selShot();if(!s)return;const k=ch.dataset.chip;const v=k==="lens"?+ch.dataset.v:ch.dataset.v;saveShot(Object.assign({},s,{[k]:v}),300);renderViewer();renderInspector();renderSB();return}
   if(e.target.closest(".qbClose"))closeModal();
@@ -1786,6 +1805,7 @@ document.addEventListener("click",e=>{
   if(b.closest("#tools")&&!["shotlist","prompts","imgprompts","delproj","closetools"].includes(a))openTools(false);
   switch(a){
     case"new":openTools(false);newProjectModal();break;
+    case"home":goHome();break;
     case"quick":openTools(false);quickModal();break;
     case"tools":e.preventDefault();if(!$("#modal").classList.contains("hidden")&&b.closest("#modal"))closeModal();openTools();break;
     case"closetools":openTools(false);break;
