@@ -991,7 +991,7 @@ function moveShot(dragId,targetId,before){
 /* ---------- rendering: home ---------- */
 function showView(v){$("#home").classList.toggle("hidden",v!=="home");$("#project").classList.toggle("hidden",v!=="project");$("#stepbar").classList.toggle("hidden",v!=="project")}
 /* ---------- feedback ---------- */
-const FEEDBACK_TO="__FEEDBACK_EMAIL__";
+const FEEDBACK_TO="sushma.k@socialbeat.in";
 const FB_OK=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(FEEDBACK_TO);
 function fbContext(){const p=S.project;const where=location.hostname?location.hostname+location.pathname:"Claude artifact";
   return [`Page: Storyroom · all clients (${where})`,p?`Film: ${p.name||"Untitled"} · step ${S.step} (${STEPS[S.step].t})${S.shots.length?` · ${S.shots.length} shots`:""}`:"Screen: home",`Browser: ${navigator.userAgent.replace(/\s*\(KHTML.*$/,"").slice(0,120)}`,`Screen size: ${innerWidth}×${innerHeight}`,`Time: ${new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}`]}
@@ -1088,13 +1088,19 @@ function renderHome(){
   const hero=`<section class="hero ${compact?"compact":""}">${compact?"":`<span class="heroPill">Storyboards from a script</span><h1>Storyboard every scene,<br><span>shot by shot.</span></h1>
   <p class="heroSub">Paste a script or describe the action. Storyroom plans the coverage and sketches a frame for each shot in the style you pick.</p>`}
   <div class="heroBox"><textarea id="heroIn" rows="${compact?1:3}" aria-label="Script or scene description" placeholder="${esc(compact?"New board: paste a script or describe a scene, then press Enter":K.ph)}">${esc(S.heroText||"")}</textarea>
-  <div class="heroBar"><select id="heroLang" aria-label="Film language">${FILM_LANGS.map(l=>`<option value="${l}" ${l===(S.heroLang||FILM_LANGS[0])?"selected":""}>${l===FILM_LANGS[0]?"Language":l}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===hs?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===ha?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file, pull from Drive, add a client">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
+  <div class="heroBar"><select id="heroLang" aria-label="Film language">${FILM_LANGS.map(l=>`<option value="${l}" ${l===(S.heroLang||FILM_LANGS[0])?"selected":""}>${l===FILM_LANGS[0]?"Language":l}</option>`).join("")}</select><select id="heroStyle" aria-label="Frame style">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===hs?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select><span id="heroClientBox" style="display:contents">${heroClientHTML()}</span><select id="heroAspect" aria-label="Format">${Object.keys(ASPECTS).map(k=>`<option ${k===ha?"selected":""}>${k}</option>`).join("")}</select><span class="sp"></span><button class="ghost" data-act="quick" title="Upload a file, pull from Drive, add a client">More options</button><button class="primary heroGo" id="heroGo" aria-label="Make the board" title="Make the board (Enter)">↵</button></div></div>
   <div class="heroChips" role="group" aria-label="Board type">${Object.keys(BOARD_KINDS).map(k=>`<button class="hchip ${k===hk?"on":""}" data-hkind="${k}" aria-pressed="${k===hk}">${esc(BOARD_KINDS[k].label)}</button>`).join("")}</div></section>`;
   $("#home").innerHTML=hero+`<div class="homeHead"><div><h2 class="boardsH">Your boards${ps&&ps.length?` <span class="muted" style="font:500 14px var(--sans,inherit)">${ps.length}</span>`:""}</h2></div>${ps&&ps.length?`<div class="homeBtns"><button data-act="quick" title="Script in, sketched board out. No cast or location setup.">⚡ Quick board</button><button class="primary" data-act="new" title="Full four steps with cast, products and locations">+ Detailed film</button></div>`:""}</div>${body}`;
   if(FB_OK)$("#home").insertAdjacentHTML("beforeend",`<footer class="homeFoot">Feedback or an issue? <a class="lnk" href="#" data-act="feedback">Tell Sushma</a>${FB_OK?" · "+esc(FEEDBACK_TO):""}</footer>`);
   const hi=$("#heroIn");if(hi){hi.classList.toggle("filled",!!hi.value);hi.oninput=e=>{S.heroText=e.target.value;hi.classList.toggle("filled",!!hi.value)};hi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();heroGo()}}}
-  $("#heroLang").onchange=e=>{S.heroLang=e.target.value};$("#heroStyle").onchange=e=>{S.heroStyle=e.target.value};$("#heroAspect").onchange=e=>{S.heroAspect=e.target.value};$("#heroGo").onclick=heroGo;
+  $("#heroLang").onchange=e=>{S.heroLang=e.target.value};wireHeroClient();$("#heroStyle").onchange=e=>{S.heroStyle=e.target.value};$("#heroAspect").onchange=e=>{S.heroAspect=e.target.value};$("#heroGo").onclick=heroGo;
 }
+function heroClientHTML(){const l=clientList();const cur=S.heroClient||"";if(cur&&!l.includes(cur))l.unshift(cur);
+  if(!l.length||S.heroNewClient)return `<input id="heroClientIn" aria-label="Client" placeholder="Client (optional)" value="${esc(cur)}" style="width:150px">`;
+  return `<select id="heroClient" aria-label="Client"><option value="">Client</option>${l.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(c)}</option>`).join("")}<option value="__new">+ New client…</option></select>`}
+function wireHeroClient(){const sel=$("#heroClient"),inp=$("#heroClientIn");
+  if(sel)sel.onchange=e=>{if(e.target.value==="__new"){S.heroNewClient=true;S.heroClient="";$("#heroClientBox").innerHTML=heroClientHTML();wireHeroClient();const i=$("#heroClientIn");if(i)i.focus();return}S.heroClient=e.target.value};
+  if(inp)inp.oninput=e=>{S.heroClient=e.target.value}}
 function clientOpts(cur){const l=clientList();if(cur&&!l.includes(cur))l.unshift(cur);return `<option value="">Choose client</option>`+l.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(c)}</option>`).join("")+`<option value="__new">+ New client…</option>`}
 function newProjectModal(){const hasC=clientList().length>0;
   openModal(`<h2>New detailed film</h2><p class="muted small" style="margin:0 0 4px">The full four steps: cast, products and locations locked into every frame. For a fast script-to-board, use ⚡ Quick board instead.</p>
@@ -1556,14 +1562,14 @@ function castGenModal(id){const m=castById(id);if(!m)return;S.castPaste=id;const
 }
 /* ---------- quick board ---------- */
 function heroGo(){const txt=($("#heroIn").value||"").trim();if(!txt){toast("Paste a script or describe the scene first.");$("#heroIn").focus();return}
-  const k=S.heroKind||"commercial";S.heroText="";quickStart({txt,kind:k,style:$("#heroStyle").value,aspect:$("#heroAspect").value,lang:($("#heroLang")||{}).value||S.heroLang||FILM_LANGS[0],client:"",name:"",doSketch:!!S.sample})}
-function quickModal(){const hasC=clientList().length>0;
+  const k=S.heroKind||"commercial";S.heroText="";quickStart({txt,kind:k,style:$("#heroStyle").value,aspect:$("#heroAspect").value,lang:($("#heroLang")||{}).value||S.heroLang||FILM_LANGS[0],client:(S.heroClient||"").trim(),name:"",doSketch:!!S.sample})}
+function quickModal(){
   openModal(`<h2>⚡ Quick board</h2><p class="muted small" style="margin:0 0 4px">Script in, sketched board out. No cast, products or locations to set up. Claude splits the script into shots with camera, notes the characters and setting, then pencil-sketches every frame. Go deeper later if the client needs it.</p>
   <div class="lbl"><span>Script</span><span>table or text</span></div><textarea id="scriptIn" rows="9" placeholder="Paste the script here: a table from Sheets or Docs (Time, Visual, Dialogue, Super) or plain text"></textarea>
   <div class="row" style="margin-top:6px"><button id="qbUpload">⇪ Upload a script file</button><button id="driveOpen">⇩ From Google Drive</button></div>
   <input type="file" id="qbFile" accept=".txt,.md,.csv,.tsv,.text,text/plain,text/csv" hidden>
   <div id="drivePane" class="hidden" style="margin-top:8px"><div style="display:flex;gap:6px"><input id="driveQ" placeholder="Search by file name, or paste a Docs / Sheets link"><button id="driveGo" style="flex:none">Search</button></div><div id="driveRes" style="max-height:200px;overflow:auto;margin-top:6px"></div></div>
-  <div class="grid2"><div><div class="lbl">Client <span>optional</span></div>${hasC?`<select id="npClientSel">${clientOpts("")}</select>`:""}<input id="npClient" class="${hasC?"hidden":""}" placeholder="Client name" ${hasC?'style="margin-top:6px"':""}></div><div><div class="lbl">Format</div><select id="npAspect">${Object.keys(ASPECTS).map(a=>`<option>${a}</option>`).join("")}</select></div></div>
+  <input type="hidden" id="npAspect" value="${esc(S.heroAspect||BOARD_KINDS[S.heroKind||"commercial"].aspect)}">
   <div class="lbl">Film name <span>optional</span></div><input id="npName" placeholder="Taken from the script if empty">
   <div class="grid2"><div><div class="lbl">Board type</div><select id="qbKind">${Object.keys(BOARD_KINDS).map(k=>`<option value="${k}" ${k===(S.heroKind||"commercial")?"selected":""}>${esc(BOARD_KINDS[k].label)}</option>`).join("")}</select></div><div><div class="lbl">Frame style</div><select id="qbStyle">${Object.keys(FRAME_STYLES).map(k=>`<option value="${k}" ${k===(S.heroStyle||BOARD_KINDS[S.heroKind||"commercial"].style)?"selected":""}>${esc(FRAME_STYLES[k].label)}</option>`).join("")}</select></div></div>
   ${S.sample?`<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="qbSketch" checked style="width:auto"> Pencil-sketch every frame with Claude (${rs(EST.sketch)} a frame, inside the ₹500 cap)</label>`:`<p class="hint">Claude isn't available in this view, so shots are split as written and frames are left for Gemini.</p>`}
@@ -1575,7 +1581,7 @@ function quickModal(){const hasC=clientList().length>0;
   $("#qbGo").onclick=quickCreate;setTimeout(()=>$("#scriptIn").focus(),30)}
 async function quickCreate(){
   const txt=($("#scriptIn").value||"").trim();if(!txt){toast("Paste or upload a script first.");$("#scriptIn").focus();return}
-  const sel=$("#npClientSel");const client=((sel&&sel.value&&sel.value!=="__new")?sel.value:($("#npClient").value||"")).trim();
+  const client=(S.heroClient||"").trim();
   S.heroText="";quickStart({txt,client,name:$("#npName").value.trim(),kind:$("#qbKind").value,style:$("#qbStyle").value,aspect:$("#npAspect").value,doSketch:!!($("#qbSketch")&&$("#qbSketch").checked)})}
 async function quickStart(o){const txt=o.txt;const K=BOARD_KINDS[o.kind]||BOARD_KINDS.commercial;
   const firstLine=txt.split("\n").map(x=>x.trim()).find(x=>x&&!/\t|\|/.test(x))||"";
