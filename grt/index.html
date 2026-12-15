@@ -461,6 +461,42 @@ button:not(.rz):not(.lnkbtn):not(.ptabs button),select,input:not([type=checkbox]
 .pdate input{min-height:0!important}
 .ptabs+.insHead{display:none}
 .tbtns button{white-space:normal;overflow-wrap:anywhere;line-height:1.3;display:flex;align-items:center;gap:8px;text-align:left}.tbtns button .tcost{margin-left:auto;flex:none;font:11.5px var(--mono);color:var(--muted)}
+/* ---- Layout pass: left step rail, option cards, neater setup grid (charcoal theme kept) ---- */
+.eyebrow{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.kindCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:6px 0 14px}
+.kindCard{display:block;text-align:left;padding:12px 14px;min-height:0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);cursor:pointer;white-space:normal}
+.kindCard b{display:block;font-size:14px;font-weight:700}
+.kindCard small{display:block;margin-top:4px;font-size:12px;color:var(--muted);line-height:1.35}
+.kindCard.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(227,194,122,.18);background:var(--hover)}
+.pillRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pill2{padding:7px 14px;min-height:0;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.pill2.on{background:var(--gold);border-color:var(--gold);color:#1b1112;font-weight:600}
+.setupGrid{max-width:1040px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.setupGrid>.grp.wide{grid-column:1/-1}
+.pagehead{max-width:1040px}
+.stepFoot{max-width:1040px}
+@media (max-width:820px){.setupGrid{grid-template-columns:1fr}}
+@media (min-width:821px){
+  #app{display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  #app>.top{grid-column:1/-1;grid-row:1}
+  #app>#steps{grid-column:1;grid-row:2/4;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 10px;border-right:1px solid var(--line);border-bottom:0;overflow-y:auto;overflow-x:hidden}
+  #app>#banner{grid-column:2;grid-row:2}
+  #app>#home,#app>#project{grid-column:2;grid-row:3}
+  #app:has(#steps.hidden){grid-template-columns:minmax(0,1fr)}
+  #app:has(#steps.hidden)>#banner{grid-column:1;grid-row:2}
+  #app:has(#steps.hidden)>#home,#app:has(#steps.hidden)>#project{grid-column:1;grid-row:3}
+  #steps .seg,#steps .sep,#steps .sp{display:none}
+  #steps .shome{margin:0 0 6px}
+  #steps .shome button{width:100%;text-align:left}
+  #steps .st{width:100%;max-width:none;min-width:0;flex:none;border-radius:12px;padding:9px 10px;gap:10px}
+  #steps .st .no{width:26px;height:26px;font-size:13px}
+  #steps .st b{font-size:13px}
+  #steps .st small{display:block;margin:2px 0 0;font-size:10px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #steps .prog{position:static;height:3px;margin:8px 0 4px;border-radius:2px}
+  #steps .nav2{flex-direction:column;align-items:stretch;gap:6px;margin-top:8px}
+  #steps .nav2 button{width:100%}
+  #steps .nav2 button.primary{order:-1}
+}
 </style>
 </head>
 <body>
@@ -1232,6 +1268,7 @@ function goHome(){
   try{history.replaceState(null,"","#")}catch(e){}
   renderHome();
 }
+const KIND_DESC={bau:"Monthly BAU content row: Gold, Diamond or Silver",topical:"Festival or occasion topical, dated and tiered"},FILM_LANGS=["Tamil","Kannada","Telugu","English"];
 const STEPS=[{n:1,t:"Setup",d:"Cast, products, locations, look"},{n:2,t:"Shot briefs",d:"Script, scenes, camera"},{n:3,t:"Frames",d:"Generate and check frames"},{n:4,t:"Export",d:"Review and export to Slides"}];
 function stepKey(){return "storyroom-step-"+S.pid}
 function initStep(p){let v=0;try{v=+localStorage.getItem(stepKey())||0}catch(e){}if(!v)v=p&&p.shotCount?((p.frames||0)>0?3:2):1;S.step=Math.min(4,Math.max(1,v))}
@@ -1270,9 +1307,11 @@ function castCard(m){return `<div class="castcard"><div class="ctop"><div class=
 function renderBrief(){
   const p=S.project;const el=$("#briefPane");
   if(!p){el.innerHTML=`<p class="muted" style="padding-top:14px"><span class="spin"></span>Loading…</p>`;return}
-  const film=`<div class="lbl">Film name</div><input data-p="name" value="${esc(p.name)}">
+  const curKind=p.kind||"bau",curLang=p.lang||"Tamil";
+  const film=`<div class="lbl">Video type</div><div class="kindCards" role="group" aria-label="Video type">${Object.keys(KINDS).map(k=>`<button type="button" class="kindCard ${k===curKind?"on":""}" data-pkind="${k}" aria-pressed="${k===curKind}"><b>${KINDS[k]}</b><small>${KIND_DESC[k]}</small></button>`).join("")}</div>
+  <div class="lbl">Language of the film</div><div class="pillRow" role="group" aria-label="Language">${FILM_LANGS.map(l=>`<button type="button" class="pill2 ${curLang===l?"on":""}" data-plang="${l}" aria-pressed="${curLang===l}">${l}</button>`).join("")}</div>
+  <div class="lbl">Film name</div><input data-p="name" value="${esc(p.name)}">
   <div class="grid2"><div><div class="lbl">Product line</div><select data-p="product">${opts(PRODUCTS,p.product||"Gold")}</select></div><div><div class="lbl">Format</div><select data-p="aspect">${opts(Object.keys(ASPECTS),p.aspect||"16:9")}</select></div></div>
-  <div class="lbl">Type</div><select data-p="kind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${k===(p.kind||"bau")?"selected":""}>${KINDS[k]}</option>`).join("")}</select>
   ${(p.kind||"bau")==="bau"?`<div class="lbl">Row label</div><input data-p="row" value="${esc(p.row)}" placeholder="Gold Row 1">`:`<div class="lbl">Festival</div><input data-p="festival" value="${esc(p.festival)}"><div class="grid2"><div><div class="lbl"><span>Date</span><span class="warn">⚑ Yogesh</span></div><input type="date" data-p="festDate" value="${esc(p.festDate)}"></div><div><div class="lbl">Tier</div><select data-p="tier">${Object.keys(TIERS).map(t=>`<option value="${t}" ${String(t)===String(p.tier)?"selected":""}>Tier ${t}</option>`).join("")}</select></div></div>`}`;
   const script=`<div class="row" style="margin-top:4px"><button data-act="importScript" style="flex:1">⇩ Paste PRISM script</button></div>
   <div class="lbl">Brief / script</div><textarea data-p="brief" rows="7" placeholder="Paste the brief, script or call notes">${esc(p.brief)}</textarea>
@@ -1302,8 +1341,8 @@ function renderBrief(){
   <div class="lbl">Other notes</div><textarea data-p="cast" rows="2" placeholder="Anything else the frames should know">${esc(p.cast)}</textarea>`;
   const k=S.step||1;
   const danger=grp("danger","Danger zone","",`<button class="ghost danger" data-act="delproj" style="width:100%">${S.confirmDel?"Click again to delete this film":"Delete film"}</button>`);
-  if(k===1){el.innerHTML=`<div class="pagehead"><h2>Step 1 · Setup</h2><p>Who's in the film, what we're selling, where we shoot and how it should look. Everything here is locked into every frame prompt.</p></div>${stepBanner(1)}
-   <div class="setupGrid">${grp("film","Film","",film)+grp("cast","Cast",`${S.cast.length} model${S.cast.length===1?"":"s"}`,cast)+grp("prods","Products",`${S.products.length}`,prods)+grp("locs","Location photos",`${S.locs.length}`,locs)+grp("look","Look &amp; continuity","locked",look)+grp("treat","Treatment","in every prompt",treat)+danger}</div>
+  if(k===1){el.innerHTML=`<div class="pagehead"><div class="eyebrow">Step 1 of 4</div><h2>Setup</h2><p>Who's in the film, what we're selling, where we shoot and how it should look. Everything here is locked into every frame prompt.</p></div>${stepBanner(1)}
+   <div class="setupGrid">${grp("film","Film","",film).replace('class="grp"','class="grp wide"')+grp("cast","Cast",`${S.cast.length} model${S.cast.length===1?"":"s"}`,cast)+grp("prods","Products",`${S.products.length}`,prods)+grp("locs","Location photos",`${S.locs.length}`,locs)+grp("look","Look &amp; continuity","locked",look)+grp("treat","Treatment","in every prompt",treat)+danger}</div>
    <div class="stepFoot"><button class="primary" data-step="2">Next: Shot briefs ›</button></div>`;return}
   if(k===4){el.innerHTML=exportPage();return}
   if(k===2){applyTab();el.innerHTML=paneTabs()+stepBanner(2)+grp("script","Script &amp; brief",(p.brief||"").trim()?"✓":"",script)+grp("scenes","Scenes",scs.length?`${scs.length} scenes`:"1 scene",scenesB);return}
@@ -1883,6 +1922,8 @@ document.addEventListener("click",e=>{
   const cd=e.target.closest("[data-castdesc]");if(cd){describeCast(cd.dataset.castdesc);return}
   const dc=e.target.closest("[data-delcast]");if(dc){const id=dc.dataset.delcast;if(dc.dataset.sure!=="1"){dc.dataset.sure="1";dc.textContent="?";toast("Click × again to remove this model.");return}S.cast=S.cast.filter(x=>x.id!==id);Store.delCast(S.pid,id);renderBrief();renderInspector();return}
   const tp=e.target.closest("[data-tprod]");if(tp){const s=selShot();if(!s)return;const id=tp.dataset.tprod;const cur=(s.prods||[]).slice();const k=cur.indexOf(id);if(k>=0)cur.splice(k,1);else cur.push(id);saveShot(Object.assign({},s,{prods:cur}),300);renderInspector();renderSB();return}
+  const pk=e.target.closest("[data-pkind]");if(pk&&S.project){S.project=Object.assign({},S.project,{kind:pk.dataset.pkind});saveProject();renderBrief();renderTop();return}
+  const pl=e.target.closest("[data-plang]");if(pl&&S.project){S.project=Object.assign({},S.project,{lang:pl.dataset.plang});saveProject();renderBrief();return}
   const pc=e.target.closest("[data-pchip]");if(pc&&S.project){const k=pc.dataset.pchip,v=pc.dataset.v;S.project=Object.assign({},S.project,{[k]:S.project[k]===v?"":v});saveProject();renderBrief();renderInspector();return}
   const tl=e.target.closest("[data-tloc]");if(tl){const s=selShot();if(!s)return;const id=tl.dataset.tloc;saveShot(Object.assign({},s,{loc:s.loc===id?"":id}),300);renderInspector();renderSB();return}
   const dl=e.target.closest("[data-delloc]");if(dl){const id=dl.dataset.delloc;if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="?";toast("Click × again to remove this location photo.");return}S.locs=S.locs.filter(x=>x.id!==id);Store.delLoc(S.pid,id);renderBrief();renderInspector();return}
